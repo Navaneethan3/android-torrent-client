@@ -129,6 +129,9 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     }
 
     public static void showDialogLocked(Window w) {
+        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         Context context = w.getContext();
         KeyguardManager myKM = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
         if (myKM.inKeyguardRestrictedInputMode()) {
