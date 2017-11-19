@@ -522,10 +522,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public void create() {
         TorrentService.startService(context, formatHeader());
 
+        String ver = "unknown";
         try {
             PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            String version = pInfo.versionName;
-            Libtorrent.setClientVersion(context.getString(R.string.app_name) + " " + version);
+            ver = context.getString(R.string.app_name) + " " + pInfo.versionName;
         } catch (PackageManager.NameNotFoundException e) {
         }
 
@@ -533,7 +533,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         Libtorrent.torrentStorageSet(this);
 
-        if (!Libtorrent.create()) {
+        if (!Libtorrent.create(ver)) {
             throw new RuntimeException(Libtorrent.error());
         }
 
