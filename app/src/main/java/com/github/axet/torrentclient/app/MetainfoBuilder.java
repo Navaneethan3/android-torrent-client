@@ -1,7 +1,6 @@
 package com.github.axet.torrentclient.app;
 
 import android.content.ContentResolver;
-import android.content.Context;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 

@@ -12,13 +12,11 @@ import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
+import android.view.Window;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -34,11 +32,6 @@ import com.github.axet.torrentclient.widgets.Pieces;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.regex.Pattern;
 
 import libtorrent.Libtorrent;
 
@@ -145,6 +138,10 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
                 update();
             }
         });
+
+        Window w = d.getWindow();
+        MainActivity.showDialogLocked(w);
+
         return d;
     }
 
@@ -289,7 +286,12 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
                         update();
                     }
                 });
-                e.show();
+                AlertDialog d = e.create();
+
+                Window w = d.getWindow();
+                MainActivity.showDialogLocked(w);
+
+                d.show();
             }
         });
 

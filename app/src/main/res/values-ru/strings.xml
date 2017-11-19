@@ -130,4 +130,17 @@
     <string name="add_favorites">Add Favorites</string>
     <string name="add_favorites_text">Добавить (%1$d) к списку?</string>
     <string name="migrating_data">Мигрирование данных</string>
+
+    <string name="pref_announce_title">Список трекеров</string>
+    <string name="pref_announce_summary">Список трекеров для новых торрентов</string>
+    <string name="pref_torrentdialog_title">Диалог для торрентов</string>
+    <string name="pref_torrentdialog_summary">Всегда поакзывать \'Диалог для торрентов\'</string>
+    <string name="pref_boot_title">Запускать при старте</string>
+    <string name="pref_boot_summary">Запускать клиент при старте телефона</string>
+    <string name="pref_wifi_title">Wifi режим</string>
+    <string name="pref_wifi_summary">Скачивать только при включенном Wifi</string>
+    <string name="pref_optimization_title">Отключить оптимизацию батареи</string>
+    <string name="pref_optimization_summary">Предотвращать удаление программы из памяти телефона</string>
+    <string name="pref_theme_title">Тема приложения</string>
+    <string name="pref_theme_summary">Установить тему приложения (dark / light)</string>
 </resources>

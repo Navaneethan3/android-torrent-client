@@ -131,4 +131,17 @@
     <string name="add_favorites">Add Favorites</string>
     <string name="add_favorites_text">Add (%1$d) to favorites?</string>
     <string name="migrating_data">Migrating data</string>
+
+    <string name="pref_announce_title">Announces List</string>
+    <string name="pref_announce_summary">Initial announce trackers list for newly created torrents</string>
+    <string name="pref_torrentdialog_title">Open Torrent Dialogs</string>
+    <string name="pref_torrentdialog_summary">Show \'Open Torrent Dialog\' evey time</string>
+    <string name="pref_boot_title">Start At Boot</string>
+    <string name="pref_boot_summary">Start Torrent Client at boot</string>
+    <string name="pref_wifi_title">Wifi Only</string>
+    <string name="pref_wifi_summary">Work on wifi connection only</string>
+    <string name="pref_optimization_title">Disable Battery Optimization</string>
+    <string name="pref_optimization_summary">Prevent app to be removed from memory</string>
+    <string name="pref_theme_title">Application Theme</string>
+    <string name="pref_theme_summary">Set application theme (dark / light)</string>
 </resources>

@@ -15,11 +15,9 @@ import android.widget.TextView;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
-import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.services.TorrentService;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;

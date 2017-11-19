@@ -8,33 +8,33 @@
     <com.github.axet.torrentclient.widgets.MultiEditListPreference
         android:defaultValue="udp://tracker.openbittorrent.com:80\nudp://tracker.kicks-ass.net:80/announce"
         android:key="announces_list"
-        android:summary="Initial announce trackers list for newly created torrents"
-        android:title="Announces List" />
+        android:summary="@string/pref_announce_summary"
+        android:title="@string/pref_announce_title" />
 
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="dialog"
-        android:summary="Show 'Open Torrent Dialog' evey time"
-        android:title="Open Torrent Dialogs" />
+        android:summary="@string/pref_torrentdialog_summary"
+        android:title="@string/pref_torrentdialog_title" />
 
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="start_at_boot"
-        android:summary="Start Torrent Client at boot"
-        android:title="Start At Boot" />
+        android:summary="@string/pref_boot_summary"
+        android:title="@string/pref_boot_title" />
 
     <CheckBoxPreference
         android:defaultValue="true"
         android:key="wifi"
-        android:summary="Work on wifi connection only"
-        android:title="Wifi Only" />
+        android:summary="@string/pref_wifi_summary"
+        android:title="@string/pref_wifi_title" />
 
     <com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat
         android:defaultValue="false"
         android:key="optimization"
         android:persistent="false"
-        android:summary="Prevent app to be removed from memory"
-        android:title="Disable Battery Optimization" />
+        android:summary="@string/pref_optimization_summary"
+        android:title="@string/pref_optimization_title" />
 
     <ListPreference
         android:defaultValue="Theme_White"
@@ -43,7 +43,6 @@
         android:key="theme"
         android:negativeButtonText="@null"
         android:positiveButtonText="@null"
-        android:summary="Set application theme (dark / light)"
-        android:title="Application Theme" />
-
+        android:summary="@string/pref_theme_summary"
+        android:title="@string/pref_theme_title" />
 </PreferenceScreen>

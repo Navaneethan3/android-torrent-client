@@ -123,9 +123,18 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
                 WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
-        // enable popup keyboard
+        // enable popup keyboard when locked
         w.addFlags(android.view.WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+    }
+
+    public static void showDialogLocked(Window w) {
+        Context context = w.getContext();
+        KeyguardManager myKM = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+        if (myKM.inKeyguardRestrictedInputMode()) {
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
+            w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        }
     }
 
     public static void startActivity(Context context) {
@@ -181,7 +190,12 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                 torrents.notifyDataSetChanged();
             }
         });
-        e.show();
+        AlertDialog d = e.create();
+
+        Window w = d.getWindow();
+        showDialogLocked(w);
+
+        d.show();
     }
 
     public MainApplication getApp() {
@@ -257,7 +271,12 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                         addMagnet(ff);
                     }
                 });
-                f.show();
+                AlertDialog d = f.create();
+
+                Window w = d.getWindow();
+                MainActivity.showDialogLocked(w);
+
+                d.show();
                 fab.collapse();
             }
         });
