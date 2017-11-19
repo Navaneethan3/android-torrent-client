@@ -16,16 +16,13 @@ import android.support.v7.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.Button;
 
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.fragments.DetailsFragment;
-import com.github.axet.torrentclient.fragments.InfoFragment;
-import com.github.axet.torrentclient.fragments.FilesFragment;
-import com.github.axet.torrentclient.fragments.PeersFragment;
 import com.github.axet.torrentclient.fragments.PlayerFragment;
-import com.github.axet.torrentclient.fragments.TrackersFragment;
 import com.github.axet.torrentclient.navigators.Torrents;
 
 import java.util.HashMap;
@@ -168,6 +165,10 @@ public class TorrentDialogFragment extends DialogFragment implements MainActivit
                 )
                 .setView(createView(LayoutInflater.from(getContext()), null, savedInstanceState))
                 .create();
+
+        Window w = d.getWindow();
+        MainActivity.showLocked(w);
+
         d.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override
             public void onShow(DialogInterface dialog) {

@@ -3,8 +3,6 @@ package com.github.axet.torrentclient.widgets;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.TypedArray;
-import android.os.Bundle;
-import android.os.Environment;
 import android.os.Parcelable;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.preference.DialogPreference;
@@ -13,6 +11,7 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.ListView;
@@ -20,6 +19,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.torrentclient.R;
+import com.github.axet.torrentclient.activities.MainActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -152,7 +152,12 @@ public class MultiEditListPreference extends DialogPreference {
                         trackers.add(d.getText());
                     }
                 });
-                d.show();
+                AlertDialog dd = d.create();
+
+                Window w = dd.getWindow();
+                MainActivity.showDialogLocked(w);
+
+                dd.show();
             }
         });
     }

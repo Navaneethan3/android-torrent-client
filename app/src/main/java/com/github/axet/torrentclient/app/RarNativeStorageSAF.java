@@ -1,10 +1,6 @@
 package com.github.axet.torrentclient.app;
 
-import android.annotation.TargetApi;
-import android.content.ContentResolver;
-import android.database.Cursor;
 import android.net.Uri;
-import android.provider.DocumentsContract;
 
 import java.io.File;
 import java.io.FileNotFoundException;

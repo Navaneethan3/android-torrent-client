@@ -86,7 +86,6 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             saveDelay();
         }
     };
-    ;
 
     BroadcastReceiver wifiReciver;
 
@@ -1236,6 +1235,32 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
                 File f = new File(t.path.getPath(), path);
                 delete(f);
+            } else {
+                throw new RuntimeException("unknown uri");
+            }
+        } catch (IllegalArgumentException e) {
+            t.ejected = true;
+            t.stop();
+            throw e;
+        }
+    }
+
+    @Override
+    public void rename(String hash, String s1, String s2) throws Exception {
+        Log.d(TAG, "rename " + s1 + " " + s2);
+        Torrent t;
+        synchronized (hashs) {
+            t = hashs.get(hash);
+        }
+        try {
+            String s = t.path.getScheme();
+            if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+                Uri u = child(t.path, s1);
+                rename(u, s2);
+            } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+                File f1 = new File(t.path.getPath(), s1);
+                File f2 = new File(t.path.getPath(), s2);
+                f1.renameTo(f2);
             } else {
                 throw new RuntimeException("unknown uri");
             }

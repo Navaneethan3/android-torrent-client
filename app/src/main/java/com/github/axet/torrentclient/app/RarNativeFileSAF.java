@@ -1,10 +1,8 @@
 package com.github.axet.torrentclient.app;
 
-import android.content.ContentProviderClient;
 import android.content.ContentResolver;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
-import android.os.RemoteException;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;

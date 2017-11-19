@@ -15,11 +15,13 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
 import com.github.axet.torrentclient.R;
+import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
 
 public class RatesDialogFragment extends DialogFragment {
@@ -40,7 +42,6 @@ public class RatesDialogFragment extends DialogFragment {
         super.onStart();
 
     }
-
 
     @Override
     public Dialog onCreateDialog(final Bundle savedInstanceState) {
@@ -75,6 +76,9 @@ public class RatesDialogFragment extends DialogFragment {
                 )
                 .setView(createView(LayoutInflater.from(getContext()), null, savedInstanceState))
                 .create();
+
+        Window w = d.getWindow();
+        MainActivity.showLocked(w);
 
         return d;
     }

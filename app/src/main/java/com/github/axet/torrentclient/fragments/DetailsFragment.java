@@ -13,7 +13,6 @@ import android.view.ViewGroup;
 
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
 
 import java.util.HashMap;
 import java.util.Map;

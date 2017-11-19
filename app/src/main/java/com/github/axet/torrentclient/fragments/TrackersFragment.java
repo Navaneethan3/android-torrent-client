@@ -1,19 +1,14 @@
 package com.github.axet.torrentclient.fragments;
 
-import android.app.AlertDialog;
-import android.content.Context;
 import android.content.DialogInterface;
-import android.database.DataSetObserver;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
+import android.view.Window;
 import android.widget.BaseAdapter;
-import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -24,7 +19,6 @@ import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.wget.SpeedInfo;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import libtorrent.Libtorrent;
 import libtorrent.Tracker;
@@ -290,7 +284,12 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                         update();
                     }
                 });
-                e.show();
+                AlertDialog d = e.create();
+
+                Window w = d.getWindow();
+                MainActivity.showDialogLocked(w);
+
+                d.show();
             }
         });
 

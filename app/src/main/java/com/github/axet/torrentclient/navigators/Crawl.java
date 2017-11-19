@@ -11,10 +11,8 @@ import android.database.sqlite.SQLiteQueryBuilder;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.provider.BaseColumns;
-import android.support.annotation.NonNull;
 import android.util.Log;
 import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
@@ -32,7 +30,6 @@ import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.SearchEngine;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 

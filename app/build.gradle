@@ -62,7 +62,7 @@ dependencies {
     compile('com.github.axet:wget:1.4.2') {
         exclude group: 'com.thoughtworks.xstream', module: 'xstream'
     }
-    compile 'com.github.axet:libtorrent:0.13.15@aar' // compile project(":libtorrent") // API 15+
+    compile 'com.github.axet:libtorrent:0.13.16@aar' // compile project(":libtorrent") // API 15+
     compile('com.github.axet:java-unrar:1.7.0-3') {
         exclude group: 'commons-logging', module: 'commons-logging'
     }

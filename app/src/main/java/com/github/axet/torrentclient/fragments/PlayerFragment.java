@@ -2,8 +2,6 @@ package com.github.axet.torrentclient.fragments;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -20,13 +18,11 @@ import android.widget.ListView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import com.github.axet.androidlibrary.app.Storage;
 import com.github.axet.androidlibrary.services.FileProvider;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
-import com.github.axet.torrentclient.services.TorrentContentProvider;
 
 import org.apache.commons.io.FilenameUtils;
 
