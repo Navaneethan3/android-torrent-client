@@ -1032,8 +1032,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     }
 
     public void createTorrent() {
-        final OpenFileDialog f = new OpenFileDialog(MainActivity.this, OpenFileDialog.DIALOG_TYPE.BOOTH);
-        f.setReadonly(true);
+        final OpenFileDialog f = new OpenFileDialog(MainActivity.this, OpenFileDialog.DIALOG_TYPE.BOOTH, true);
 
         String path = "";
 
