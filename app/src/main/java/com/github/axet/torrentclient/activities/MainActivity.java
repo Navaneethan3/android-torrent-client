@@ -173,8 +173,14 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
             Toast.makeText(this, R.string.stop_checking, Toast.LENGTH_SHORT).show();
             return;
         }
-        Libtorrent.checkTorrent(t);
+        Storage.Torrent tt = storage.find(t);
+        checkTorrent(tt);
         Toast.makeText(this, R.string.start_checking, Toast.LENGTH_SHORT).show();
+    }
+
+    public void checkTorrent(Storage.Torrent t) {
+        t.check = false;
+        Libtorrent.checkTorrent(t.t);
     }
 
     public void renameDialog(final Long f) {

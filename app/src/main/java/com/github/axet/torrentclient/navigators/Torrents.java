@@ -599,8 +599,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
         if (t.check || t.altered(storage)) {
             Toast.makeText(main, R.string.torrent_altered, Toast.LENGTH_LONG).show();
-            t.check = false;
-            Libtorrent.checkTorrent(t.t);
+            main.checkTorrent(t);
             return;
         }
 
