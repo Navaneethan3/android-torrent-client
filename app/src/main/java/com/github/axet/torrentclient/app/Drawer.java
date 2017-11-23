@@ -32,6 +32,7 @@ import android.widget.Toast;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.StoragePathPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
@@ -78,6 +79,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     Context context;
     MainActivity main;
     Handler handler = new Handler();
+    OpenChoicer choicer;
 
     View navigationHeader;
     com.mikepenz.materialdrawer.Drawer drawer;
@@ -760,15 +762,24 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
         if (id == R.id.nav_add) {
             Uri u = getApp().getStorage().getStoragePath();
-            if (Build.VERSION.SDK_INT >= 21 && StoragePathPreferenceCompat.showStorageAccessFramework(main, u.toString(), MainActivity.PERMISSIONS)) {
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                intent.setType("*/*");
-                main.startActivityForResult(intent, MainActivity.RESULT_ADD_ENGINE_URL);
-            } else if (Storage.permitted(main, PERMISSIONS, MainActivity.RESULT_ADD_ENGINE)) {
-                openNavFiles();
-            }
+            String path = MainApplication.getPreferenceLastPath(context);
+            if (path.startsWith(ContentResolver.SCHEME_FILE))
+                u = Uri.fromFile(new File(path));
+            choicer = new OpenChoicer(OpenFileDialog.DIALOG_TYPE.FILE_DIALOG, true) {
+                @Override
+                public void onResult(Uri uri) {
+                    String s = uri.getScheme();
+                    if (s.equals(ContentResolver.SCHEME_FILE)) {
+                        File f = new File(uri.getPath());
+                        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+                        shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, f.getParent()).commit();
+                    }
+                    save(uri);
+                }
+            };
+            choicer.setPermissionsDialog(main, PERMISSIONS, MainActivity.RESULT_ADD_ENGINE);
+            choicer.setStorageAccessFramework(main, MainActivity.RESULT_ADD_ENGINE_URL);
+            choicer.show(u);
             return true; // prevent close drawer
         }
         return true;
@@ -791,37 +802,11 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
     @TargetApi(21)
     public void onActivityResult(int resultCode, Intent data) {
-        if (resultCode != Activity.RESULT_OK)
-            return;
-        Uri uri = data.getData();
-        final int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-        ContentResolver resolver = context.getContentResolver();
-        resolver.takePersistableUriPermission(uri, takeFlags);
-        save(uri);
+        choicer.onActivityResult(resultCode, data);
     }
 
-    public void openNavFiles() {
-        final OpenFileDialog f = new OpenFileDialog(context, OpenFileDialog.DIALOG_TYPE.FILE_DIALOG, true);
-
-        String path = "";
-
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-
-        if (path == null || path.isEmpty()) {
-            path = MainApplication.getPreferenceLastPath(context);
-        }
-
-        f.setCurrentPath(new File(path));
-        f.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                File p = f.getCurrentPath();
-                shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, p.getParent()).commit();
-                Uri u = Uri.fromFile(p);
-                save(u);
-            }
-        });
-        f.show();
+    public void onRequestPermissionsResult(String[] permissions, int[] grantResults) {
+        choicer.onRequestPermissionsResult(permissions, grantResults);
     }
 
     void save(Uri p) {

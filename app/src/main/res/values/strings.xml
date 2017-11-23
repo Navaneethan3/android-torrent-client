@@ -13,7 +13,6 @@
 
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
-    <string name="not_permitted">Not permitted</string>
     <string name="free">%1$s free · ↓ %2$s · ↑ %3$s</string>
     <string name="per_second">/s</string>
     <string name="size_tab">"Size:"</string>
