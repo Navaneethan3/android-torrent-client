@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
 import android.support.v4.content.ContextCompat;
@@ -21,6 +22,7 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.StoragePathPreferenceCompat;
 import com.github.axet.torrentclient.R;
@@ -36,6 +38,9 @@ import java.util.ArrayList;
 import libtorrent.Libtorrent;
 
 public class AddDialogFragment extends DialogFragment implements MainActivity.TorrentFragmentInterface {
+    public static final int RESULT_FILE = 1;
+    public static final int RESULT_PERMS = 1;
+
     View v;
     View header;
     ListView list;
@@ -54,6 +59,8 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
 
     ArrayList<FilesFragment.TorFile> files = new ArrayList<>();
     FilesFragment.Files adapter;
+
+    OpenChoicer choicer;
 
     Button positive;
 
@@ -214,39 +221,16 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         browse.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final OpenFileDialog f = new OpenFileDialog(getContext(), OpenFileDialog.DIALOG_TYPE.FOLDER_DIALOG);
-
                 Uri u = Uri.parse(getArguments().getString("path"));
-
-                String s = u.getScheme();
-
-                if (Build.VERSION.SDK_INT >= 21 && StoragePathPreferenceCompat.showStorageAccessFramework(getActivity(), u.toString(), MainActivity.PERMISSIONS)) {
-                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-                            | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
-                    startActivityForResult(intent, 1);
-                    return;
-                }
-
-                if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                    u = Uri.fromFile(storage.fallbackStorage());
-                    s = u.getScheme();
-                }
-
-                if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                    f.setCurrentPath(new File(u.getPath()));
-                    f.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            File p = f.getCurrentPath();
-                            Uri u = Uri.fromFile(p);
-                            setPath(u);
-                        }
-                    });
-                    f.show();
-                }
+                choicer = new OpenChoicer(OpenFileDialog.DIALOG_TYPE.FOLDER_DIALOG, false) {
+                    @Override
+                    public void onResult(Uri uri) {
+                        setPath(uri);
+                    }
+                };
+                choicer.setPermissionsDialog(AddDialogFragment.this, MainActivity.PERMISSIONS, RESULT_PERMS);
+                choicer.setStorageAccessFramework(AddDialogFragment.this, RESULT_FILE);
+                choicer.show(u);
             }
         });
 
@@ -422,10 +406,18 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         switch (requestCode) {
-            case 1:
-                if (resultCode != Activity.RESULT_OK)
-                    return;
-                setPath(data.getData());
+            case RESULT_FILE:
+                choicer.onActivityResult(resultCode, data);
+                break;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        switch (requestCode) {
+            case RESULT_PERMS:
+                choicer.onRequestPermissionsResult(permissions, grantResults);
                 break;
         }
     }

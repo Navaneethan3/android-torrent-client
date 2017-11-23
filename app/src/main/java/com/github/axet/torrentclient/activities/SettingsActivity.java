@@ -267,7 +267,7 @@ public class SettingsActivity extends AppCompatActivity implements SharedPrefere
 
             switch (requestCode) {
                 case 1:
-                    s.onRequestPermissionsResult();
+                    s.onRequestPermissionsResult(permissions, grantResults);
                     break;
             }
         }

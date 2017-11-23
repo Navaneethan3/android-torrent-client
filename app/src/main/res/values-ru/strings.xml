@@ -8,7 +8,6 @@
 
     <string name="navigation_drawer_open">Открыть навигационную панель</string>
     <string name="navigation_drawer_close">Закрыть навигационную панель</string>
-    <string name="not_permitted">Доступ запрещен</string>
     <string name="free">%1$s свободно · ↓ %2$s · ↑ %3$s</string>
     <string name="per_second">/с</string>
     <string name="size_tab">Размер:</string>

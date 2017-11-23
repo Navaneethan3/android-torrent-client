@@ -41,7 +41,9 @@ import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
+import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.OpenStorageChoicer;
 import com.github.axet.androidlibrary.widgets.StoragePathPreferenceCompat;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.app.Drawer;
@@ -118,6 +120,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     View fab_stop;
     TextView fab_status;
     Storage storage;
+    OpenChoicer choicer;
 
     public static void showLocked(Window w) {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
@@ -243,9 +246,43 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         create.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (Storage.permitted(MainActivity.this, PERMISSIONS, RESULT_CREATE_TORRENT)) {
-                    createTorrent();
+                String path = "";
+
+                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
+
+                if (path == null || path.isEmpty()) {
+                    path = MainApplication.getPreferenceLastPath(MainActivity.this);
                 }
+
+                Uri u = Uri.fromFile(new File(path));
+
+                choicer = new OpenChoicer(OpenFileDialog.DIALOG_TYPE.BOOTH, true) {
+                    @Override
+                    public void onResult(Uri uri) {
+                        File p = new File(uri.getPath());
+                        shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, p.getParent()).commit();
+
+                        String path = p.getPath();
+                        File parent = new File(path).getParentFile();
+                        if (parent == null) {
+                            parent = new File("/");
+                            path = ".";
+                        }
+                        try {
+                            File f = new File(path);
+                            path = f.getCanonicalPath(); // resolve symlink
+                        } catch (IOException e) {
+                            // ignore
+                        }
+
+                        final Uri pp = Uri.fromFile(parent);
+
+                        createTorrent(pp, Uri.fromFile(new File(path)));
+                    }
+                };
+                choicer.setPermissionsDialog(MainActivity.this, PERMISSIONS, RESULT_CREATE_TORRENT);
+                choicer.show(u);
+
                 fab.collapse();
             }
         });
@@ -254,15 +291,52 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
                 Uri u = storage.getStoragePath();
-                if (Build.VERSION.SDK_INT >= 21 && StoragePathPreferenceCompat.showStorageAccessFramework(MainActivity.this, u.toString(), PERMISSIONS)) {
-                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    intent.setType("*/*");
-                    startActivityForResult(intent, RESULT_ADD_TORRENT);
-                } else if (Storage.permitted(MainActivity.this, PERMISSIONS, RESULT_ADD_TORRENT)) {
-                    addTorrent();
-                }
+                String path = MainApplication.getPreferenceLastPath(MainActivity.this);
+                if (path.startsWith(ContentResolver.SCHEME_FILE))
+                    u = Uri.fromFile(new File(path));
+                choicer = new OpenChoicer(OpenFileDialog.DIALOG_TYPE.FILE_DIALOG, false) {
+                    @Override
+                    public void onResult(Uri uri) {
+                        String s = uri.getScheme();
+                        if (s.equals(ContentResolver.SCHEME_FILE)) {
+                            File f = new File(uri.getPath());
+                            shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, f.getParent()).commit();
+                        }
+                        byte[] buf;
+                        boolean show = shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false);
+                        Uri u = storage.getStoragePath();
+                        if (s.equals(ContentResolver.SCHEME_FILE)) { // we open torrent on top file
+                            try {
+                                File p = new File(uri.getPath());
+                                File f = new File(p.getPath());
+                                buf = FileUtils.readFileToByteArray(f);
+                                if (!f.canWrite())
+                                    show = true;
+                                File pp = p.getParentFile();
+                                if (pp.canWrite()) { // we adding file from folder with RW access, use storage current folder
+                                    u = Uri.fromFile(pp);
+                                }
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                        } else if (s.equals(ContentResolver.SCHEME_CONTENT)) { // we open torrent at default location
+                            try {
+                                ContentResolver resolver = getContentResolver();
+                                buf = IOUtils.toByteArray(resolver.openInputStream(uri));
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                        } else {
+                            throw new RuntimeException("unkonwn uri");
+                        }
+                        addTorrentFromBytes(u, buf, show);
+                    }
+                };
+                choicer.setPermissionsDialog(MainActivity.this, PERMISSIONS, RESULT_ADD_TORRENT);
+                choicer.setStorageAccessFramework(MainActivity.this, RESULT_ADD_TORRENT);
+                choicer.show(u);
                 fab.collapse();
             }
         });
@@ -766,22 +840,9 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         switch (requestCode) {
             case RESULT_ADD_ENGINE:
-                if (!Storage.permitted(this, permissions)) {
-                    Toast.makeText(this, R.string.not_permitted, Toast.LENGTH_SHORT).show();
-                }
-                drawer.openNavFiles();
-                break;
             case RESULT_CREATE_TORRENT:
-                if (!Storage.permitted(this, PERMISSIONS)) {
-                    Toast.makeText(this, R.string.not_permitted, Toast.LENGTH_SHORT).show();
-                }
-                createTorrent();
-                break;
             case RESULT_ADD_TORRENT:
-                if (!Storage.permitted(this, PERMISSIONS)) {
-                    Toast.makeText(this, R.string.not_permitted, Toast.LENGTH_SHORT).show();
-                }
-                addTorrent();
+                choicer.onRequestPermissionsResult(permissions, grantResults);
                 break;
         }
     }
@@ -804,19 +865,8 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
 
         switch (requestCode) {
             case RESULT_ADD_ENGINE_URL:
-                drawer.onActivityResult(resultCode, data);
-                break;
             case RESULT_ADD_TORRENT:
-                if (resultCode != RESULT_OK)
-                    return;
-                try {
-                    Uri u = data.getData();
-                    ContentResolver resolver = getContentResolver();
-                    byte[] buf = IOUtils.toByteArray(resolver.openInputStream(u));
-                    addTorrentFromBytes(storage.getStoragePath(), buf, shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false));
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+                drawer.onActivityResult(resultCode, data);
                 break;
         }
     }
@@ -1031,46 +1081,6 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         fragment.show(getSupportFragmentManager(), "");
     }
 
-    public void createTorrent() {
-        final OpenFileDialog f = new OpenFileDialog(MainActivity.this, OpenFileDialog.DIALOG_TYPE.BOOTH, true);
-
-        String path = "";
-
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
-
-        if (path == null || path.isEmpty()) {
-            path = MainApplication.getPreferenceLastPath(MainActivity.this);
-        }
-
-        f.setCurrentPath(new File(path));
-        f.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                File p = f.getCurrentPath();
-
-                shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, p.getParent()).commit();
-
-                String path = p.getPath();
-                File parent = new File(path).getParentFile();
-                if (parent == null) {
-                    parent = new File("/");
-                    path = ".";
-                }
-                try {
-                    File f = new File(path);
-                    path = f.getCanonicalPath(); // resolve symlink
-                } catch (IOException e) {
-                    // ignore
-                }
-
-                final Uri pp = Uri.fromFile(parent);
-
-                createTorrent(pp, Uri.fromFile(new File(path)));
-            }
-        });
-        f.show();
-    }
-
     public void createTorrent(final Uri pp, Uri u) {
         final ProgressDialog progress = new ProgressDialog(MainActivity.this);
         progress.setOwnerActivity(MainActivity.this);
@@ -1247,46 +1257,5 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         if (torrents == null)
             return; // delayed init
         show(torrents);
-    }
-
-    public void addTorrent() {
-        final OpenFileDialog f = new OpenFileDialog(MainActivity.this, OpenFileDialog.DIALOG_TYPE.FILE_DIALOG);
-
-        String path = "";
-
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
-
-        if (path == null || path.isEmpty()) {
-            path = MainApplication.getPreferenceLastPath(MainActivity.this);
-        }
-
-        f.setCurrentPath(new File(path));
-        f.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                File p = f.getCurrentPath();
-
-                shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, p.getParent()).commit();
-
-                try {
-                    File f = new File(p.getPath());
-                    byte[] buf = FileUtils.readFileToByteArray(f);
-                    boolean show = shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false);
-                    if (!f.canWrite())
-                        show = true;
-                    File pp = p.getParentFile();
-                    Uri u;
-                    if (!pp.canWrite()) { // we adding file from folder with readonly access, use storage as default storage
-                        u = storage.getStoragePath();
-                    } else {
-                        u = Uri.fromFile(pp);
-                    }
-                    addTorrentFromBytes(u, buf, show);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        });
-        f.show();
     }
 }
