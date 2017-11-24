@@ -300,23 +300,19 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                     @Override
                     public void onResult(Uri uri) {
                         String s = uri.getScheme();
-                        if (s.equals(ContentResolver.SCHEME_FILE)) {
-                            File f = new File(uri.getPath());
-                            shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, f.getParent()).commit();
-                        }
                         byte[] buf;
                         boolean show = shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false);
                         Uri u = storage.getStoragePath();
                         if (s.equals(ContentResolver.SCHEME_FILE)) { // we open torrent on top file
+                            File f = new File(uri.getPath());
+                            File p = f.getParentFile();
+                            shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, p.getAbsolutePath()).commit();
                             try {
-                                File p = new File(uri.getPath());
-                                File f = new File(p.getPath());
                                 buf = FileUtils.readFileToByteArray(f);
                                 if (!f.canWrite())
                                     show = true;
-                                File pp = p.getParentFile();
-                                if (pp.canWrite()) { // we adding file from folder with RW access, use storage current folder
-                                    u = Uri.fromFile(pp);
+                                if (p.canWrite()) { // we adding file from folder with RW access, use storage current folder
+                                    u = Uri.fromFile(p);
                                 }
                             } catch (IOException e) {
                                 throw new RuntimeException(e);
