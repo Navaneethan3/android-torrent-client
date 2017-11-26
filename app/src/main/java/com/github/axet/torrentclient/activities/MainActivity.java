@@ -835,10 +835,12 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         switch (requestCode) {
-            case RESULT_ADD_ENGINE:
             case RESULT_CREATE_TORRENT:
             case RESULT_ADD_TORRENT:
                 choicer.onRequestPermissionsResult(permissions, grantResults);
+                break;
+            case RESULT_ADD_ENGINE:
+                drawer.onRequestPermissionsResult(permissions, grantResults);
                 break;
         }
     }
@@ -857,11 +859,11 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-
         switch (requestCode) {
-            case RESULT_ADD_ENGINE_URL:
             case RESULT_ADD_TORRENT:
+                choicer.onActivityResult(resultCode, data);
+                break;
+            case RESULT_ADD_ENGINE_URL:
                 drawer.onActivityResult(resultCode, data);
                 break;
         }

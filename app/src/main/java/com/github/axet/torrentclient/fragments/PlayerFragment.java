@@ -233,8 +233,9 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                 if (index != -1) {
                     String type = files.getFileType(index);
                     if (!TorrentPlayer.isSupported(type)) {
-                        Uri uri = files.getItem(index).uri;
-                        openIntent(uri, type);
+                        TorrentPlayer.PlayerFile file = files.getItem(index);
+                        Uri uri = file.uri;
+                        openIntent(uri, type, file.getName());
                         return;
                     }
                 }
@@ -375,9 +376,12 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         return v;
     }
 
-    void openIntent(Uri uri, String type) {
-        Intent intent = new Intent();
+    void openIntent(Uri uri, String type, String name) {
+        Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(uri, type);
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{""});
+        intent.putExtra(Intent.EXTRA_SUBJECT, name);
+        intent.putExtra(Intent.EXTRA_STREAM, uri);
         FileProvider.grantPermissions(getContext(), intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         startActivity(intent);
     }
