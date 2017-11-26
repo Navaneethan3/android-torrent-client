@@ -379,9 +379,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     void openIntent(Uri uri, String type, String name) {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(uri, type);
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{""});
-        intent.putExtra(Intent.EXTRA_SUBJECT, name);
-        intent.putExtra(Intent.EXTRA_STREAM, uri);
         FileProvider.grantPermissions(getContext(), intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         startActivity(intent);
     }
