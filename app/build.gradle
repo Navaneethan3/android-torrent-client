@@ -13,8 +13,8 @@ android {
         applicationId "com.github.axet.torrentclient"
         minSdkVersion 15
         targetSdkVersion 23 // 24+ unable to open file:// links
-        versionCode 544
-        versionName "3.4.60"
+        versionCode 545
+        versionName "3.4.61"
     }
     signingConfigs {
         release {
@@ -53,7 +53,7 @@ android {
 dependencies {
     compile fileTree(dir: 'libs', include: ['*.jar'])
     testCompile 'junit:junit:4.12'
-    compile 'com.github.axet:android-library:1.15.4' // compile project(':android-library')
+    compile 'com.github.axet:android-library:1.15.7' // compile project(':android-library')
     compile 'com.android.support:design:25.3.1'
     compile 'org.apache.commons:commons-math3:3.6.1'
     compile 'com.getbase:floatingactionbutton:1.10.1' // API 14+

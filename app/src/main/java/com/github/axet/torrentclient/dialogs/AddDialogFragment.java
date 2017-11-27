@@ -39,7 +39,6 @@ import libtorrent.Libtorrent;
 
 public class AddDialogFragment extends DialogFragment implements MainActivity.TorrentFragmentInterface {
     public static final int RESULT_FILE = 1;
-    public static final int RESULT_PERMS = 1;
 
     View v;
     View header;
@@ -228,7 +227,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
                         setPath(uri);
                     }
                 };
-                choicer.setPermissionsDialog(AddDialogFragment.this, MainActivity.PERMISSIONS, RESULT_PERMS);
+                choicer.setPermissionsDialog(AddDialogFragment.this, MainActivity.PERMISSIONS, RESULT_FILE);
                 choicer.setStorageAccessFramework(AddDialogFragment.this, RESULT_FILE);
                 choicer.show(u);
             }
@@ -416,7 +415,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         switch (requestCode) {
-            case RESULT_PERMS:
+            case RESULT_FILE:
                 choicer.onRequestPermissionsResult(permissions, grantResults);
                 break;
         }

@@ -77,7 +77,6 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     public static final String[] PERMISSIONS = new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
 
     public static final int RESULT_ADD_ENGINE = 2;
-    public static final int RESULT_ADD_ENGINE_URL = 3;
     public static final int RESULT_ADD_TORRENT = 4;
     public static final int RESULT_CREATE_TORRENT = 5;
 
@@ -863,7 +862,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
             case RESULT_ADD_TORRENT:
                 choicer.onActivityResult(resultCode, data);
                 break;
-            case RESULT_ADD_ENGINE_URL:
+            case RESULT_ADD_ENGINE:
                 drawer.onActivityResult(resultCode, data);
                 break;
         }
