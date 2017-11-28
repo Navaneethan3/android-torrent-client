@@ -897,7 +897,7 @@ public class Crawl extends Search {
                 @Override
                 public void run() {
                     gridUpdate();
-                    searchCrawl(s, search.toLowerCase(EN), url, done);
+                    searchCrawl(s, search, url, done);
                 }
             });
         } else {

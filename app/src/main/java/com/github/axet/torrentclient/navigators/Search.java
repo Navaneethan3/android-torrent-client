@@ -510,22 +510,20 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
     public void setEngine(SearchEngine engine) {
         this.engine = engine;
-        this.engine_favs = engine.getMap("favs");
-        if (this.engine_favs != null) {
-            String query = this.engine_favs.get("query");
+        this.engine_favs = getEngine("favs", Crawl.CrawlDbHelper.FAVS);
+        this.engine_crawl = getEngine("crawl", Crawl.CrawlDbHelper.SEARCH);
+    }
+
+    public Map<String, String> getEngine(String key, String q) {
+        Map<String, String> e = engine.getMap(key);
+        if (e != null) {
+            String query = e.get("query");
             if (query == null || query.isEmpty()) {
-                query = Crawl.CrawlDbHelper.FAVS;
-                this.engine_favs.put("query", query);
+                query = q;
+                e.put("query", query);
             }
         }
-        this.engine_crawl = engine.getMap("crawl");
-        if (this.engine_crawl != null) {
-            String query = this.engine_crawl.get("query");
-            if (query == null || query.isEmpty()) {
-                query = Crawl.CrawlDbHelper.SEARCH;
-                this.engine_crawl.put("query", query);
-            }
-        }
+        return e;
     }
 
     public SearchEngine getEngine() {
@@ -736,7 +734,9 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                 request(new Runnable() {
                     @Override
                     public void run() {
-                        search(search, searchText.getText().toString(), new Runnable() {
+                        String s = searchText.getText().toString();
+                        s = s.toLowerCase(EN);
+                        search(search, s, new Runnable() {
                             @Override
                             public void run() {
                                 requestCancel(); // destory looper thread
@@ -819,7 +819,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         toolbar_favs_name = (TextView) toolbar_favs.findViewById(R.id.search_header_toolbar_favs_name);
         final View toolbar_search = header.findViewById(R.id.search_header_toolbar_search);
         final Map<String, String> news = engine.getMap("news");
-        final Map<String, String> top = engine.getMap("top");
+        final Map<String, String> top = getEngine("top", Crawl.CrawlDbHelper.SEARCH);
         if (news == null && top == null) {
             toolbar.setVisibility(View.GONE);
         }
@@ -832,13 +832,17 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                 public void onClick(View v) {
                     clearList();
                     selectToolbar(toolbar_favs);
-                    gridUpdate(engine_favs);
-                    search(engine_favs, null, engine_favs.get("get"), null, new Runnable() {
+                    request(new Runnable() {
                         @Override
                         public void run() {
-                            updateFooterButtons();
+                            search(engine_favs, null, new Runnable() {
+                                @Override
+                                public void run() {
+                                    requestCancel(); // destory looper thread
+                                }
+                            });
                         }
-                    });
+                    }, null);
                 }
             });
         }
@@ -2130,7 +2134,6 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         int count = 0;
 
         if (search != null) {
-            search = search.toLowerCase(EN);
             Cursor c = db.getWordMatches(engine.getName(), search, null, order, this.list.size(), CRAWL_SHOW + 1);
             while (c != null) {
                 count++;
