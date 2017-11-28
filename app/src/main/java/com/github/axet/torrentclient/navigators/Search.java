@@ -104,6 +104,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     WebViewCustom web;
     SearchEngine engine;
     Map<String, String> engine_favs;
+    Map<String, String> engine_crawl;
     Handler handler;
 
     String lastSearch; // last search request
@@ -145,7 +146,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
     // 'load more' button helpers
     Map<String, String> nextSearch;
-    String next;
+    String nextUrl;
     String nextType;
     String nextText;
     ArrayList<String> nextLast = new ArrayList<>();
@@ -510,6 +511,21 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     public void setEngine(SearchEngine engine) {
         this.engine = engine;
         this.engine_favs = engine.getMap("favs");
+        if (this.engine_favs != null) {
+            String query = this.engine_favs.get("query");
+            if (query == null || query.isEmpty()) {
+                query = Crawl.CrawlDbHelper.FAVS;
+                this.engine_favs.put("query", query);
+            }
+        }
+        this.engine_crawl = engine.getMap("crawl");
+        if (this.engine_crawl != null) {
+            String query = this.engine_crawl.get("query");
+            if (query == null || query.isEmpty()) {
+                query = Crawl.CrawlDbHelper.SEARCH;
+                this.engine_crawl.put("query", query);
+            }
+        }
     }
 
     public SearchEngine getEngine() {
@@ -585,7 +601,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                 request(new Runnable() {
                     @Override
                     public void run() {
-                        search(nextSearch, nextType, next, nextText, new Runnable() {
+                        search(nextSearch, nextType, nextUrl, nextText, new Runnable() {
                             @Override
                             public void run() {
                                 requestCancel(); // destory looper thread
@@ -815,8 +831,14 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                 @Override
                 public void onClick(View v) {
                     clearList();
-                    selectToolbar(toolbar.findViewById(R.id.search_header_toolbar_favs));
-                    favsLoad(engine_favs, engine_favs.get("get"));
+                    selectToolbar(toolbar_favs);
+                    gridUpdate(engine_favs);
+                    search(engine_favs, null, engine_favs.get("get"), null, new Runnable() {
+                        @Override
+                        public void run() {
+                            updateFooterButtons();
+                        }
+                    });
                 }
             });
         }
@@ -1062,7 +1084,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     void updateFooterButtons() {
         Thread thread = this.thread;
 
-        if (next == null) {
+        if (nextUrl == null) {
             footer.setVisibility(View.GONE);
         } else {
             footer.setVisibility(View.VISIBLE);
@@ -1146,7 +1168,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     void clearList() {
         clearDownloads();
         Search.this.list.clear();
-        Search.this.next = null;
+        Search.this.nextUrl = null;
         Search.this.nextLast.clear();
         Search.this.nextText = null;
         footer.setVisibility(View.GONE);
@@ -1929,7 +1951,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                 }
             }
         }
-        this.next = next;
+        this.nextUrl = next;
         this.nextSearch = s;
         this.nextType = type;
         this.nextText = null;
@@ -2124,7 +2146,8 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                     break;
             }
         } else {
-            Cursor c = db.search(engine.getName(), order, this.list.size(), CRAWL_SHOW + 1);
+            String q = s.get("query");
+            Cursor c = db.query(q, engine.getName(), order, this.list.size(), CRAWL_SHOW + 1);
             while (c != null) {
                 count++;
                 if (count > CRAWL_SHOW) {
@@ -2140,9 +2163,10 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
             }
         }
 
-        this.next = next;
-        this.nextText = nextText;
         this.nextSearch = s;
+        this.nextUrl = next;
+        this.nextText = nextText;
+        this.nextType = null;
 
         notifyDataSetChanged();
 
@@ -2151,43 +2175,6 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
         if (done != null)
             done.run();
-    }
-
-    void favsLoad(Map<String, String> s, String order) {
-        String select = gridUpdate(s);
-        gridUpdate();
-
-        String next = null;
-        String nextText = null;
-
-        int count = 0;
-
-        Cursor c = db.favs(engine.getName(), order, this.list.size(), Crawl.CRAWL_SHOW + 1);
-        while (c != null) {
-            count++;
-            if (count > Crawl.CRAWL_SHOW) {
-                next = order;
-                nextText = null;
-                break;
-            }
-            SearchItem item = db.getSearchItem(s, c);
-            if (item != null)
-                this.list.add(item);
-            if (!c.moveToNext())
-                break;
-        }
-
-        this.next = next;
-        this.nextText = nextText;
-        this.nextSearch = s;
-        this.nextType = null;
-
-        updateFooterButtons();
-
-        if (count > 0)
-            hideKeyboard();
-
-        notifyDataSetChanged();
     }
 
     void favsSave(SearchItem item) {
@@ -2207,7 +2194,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         if (engine_favs == nextSearch) {
             db.favsAllUpdate(engine.getName(), false);
             list.clear();
-            next = null;
+            nextUrl = null;
         } else {
             for (SearchItem item : list) {
                 item.fav = false;

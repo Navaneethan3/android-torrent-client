@@ -14,6 +14,7 @@
     "date": "b"
   },
   "crawl": {
+    "query": "engine = ?",
     "get": "crawls",
     "list": "tbody tr.o, tr.e",
     "title": "td.l",
@@ -60,6 +61,7 @@
     "update": "details"
   },
   "favs": {
+    "query": "engine = ? and fav = 1",
     "get": "substr(date,-4,4)||case substr(date,-8,3) when 'Jan' then '01' when 'Feb' then '02' when 'Mar' then '03' when 'Apr' then '04' when 'May' then '05' when 'Jun' then '06' when 'Jul' then '07' when 'Aug' then '08' when 'Sep' then '09' when 'Oct' then '10' when 'Nov' then '11' when 'Dec' then '12' end ||substr('00'||trim(substr(date,1,2)),-2,2) desc",
     "grid": "crawl",
     "update": "details"

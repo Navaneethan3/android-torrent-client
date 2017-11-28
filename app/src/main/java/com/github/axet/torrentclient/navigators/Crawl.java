@@ -160,6 +160,7 @@ public class Crawl extends Search {
         public static final int DATABASE_VERSION = 3;
         public static final String DATABASE_NAME = "crawl.db";
 
+        public static String SEARCH = CrawlEntry.COLUMN_ENGINE + " = ?";
         public static String FAVS = CrawlEntry.COLUMN_ENGINE + " = ? and " + CrawlEntry.COLUMN_FAV + " = 1";
         public static String WORDMATCHES = IndexEntry.TABLE_NAME + "." + IndexEntry.COL_ENGINE + " = ? AND " + IndexEntry.COL_WORD + " MATCH ?";
         public static String INDEXQUERY = IndexEntry.TABLE_NAME + " INNER JOIN " + CrawlEntry.TABLE_NAME + " ON " + IndexEntry.TABLE_NAME + "." + IndexEntry.COL_CRAWL + "=" + CrawlEntry.TABLE_NAME + "." + CrawlEntry._ID;
@@ -308,14 +309,8 @@ public class Crawl extends Search {
             return s;
         }
 
-        public Cursor search(String engine, String order, int offset, int limit) {
-            Cursor c = query(CrawlEntry.COLUMN_ENGINE + " = ?", new String[]{engine}, null, order, offset + ", " + limit);
-            return c;
-        }
-
-        public Cursor favs(String engine, String order, int offset, int limit) {
-            Cursor c = query(FAVS, new String[]{engine}, null, order, offset + ", " + limit);
-            return c;
+        public Cursor query(String q, String engine, String order, int offset, int limit) {
+            return query(q, new String[]{engine}, null, order, offset + ", " + limit);
         }
 
         public long favsCount(String engine) {
@@ -517,7 +512,7 @@ public class Crawl extends Search {
                 s = new State();
             s.name = key;
             s.url = crawls.get(key);
-            s.s = engine.getMap("crawl");
+            s.s = engine_crawl;
             this.crawls.put(key, s);
         }
         for (String key : new TreeSet<>(this.crawls.keySet())) { // drop old engines
