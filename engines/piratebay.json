@@ -44,7 +44,6 @@
     "next": "#content a[href^='/search']:has(img[src$='next.gif']):regex(.*href=\"([^\"]*).*)"
   },
   "favs": {
-    "query": "engine = ? and fav = 1",
     "get": "last desc",
     "list": "crawl"
   }
