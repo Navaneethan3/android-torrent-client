@@ -21,6 +21,7 @@
     "js": "if(document.querySelectorAll('a[href*=userdetails]').length==0) {\n  alert('Not Logged In');\n}"
   },
   "crawl": {
+    "query": "engine = ?",
     "get": "crawls",
     "list": ".entry",
     "title": ".entry_header_full a",
@@ -52,6 +53,7 @@
     "update": "details"
   },
   "favs": {
+    "query": "engine = ? and fav = 1",
     "get": "substr(date,7,4)||substr(date,4,2)||substr(date,1,2)||substr(date,12,5) desc",
     "grid": "crawl",
     "details_js": "var ee = document.querySelectorAll('a[href*=details]')\nfor(var i = 0; i < ee.length; i++) {\n  var e = ee[i];\n  e.href = e.href.replace('details.php', 'download.php')\n}",
