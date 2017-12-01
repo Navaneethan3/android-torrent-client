@@ -50,6 +50,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
     TextView name;
     View pathButton;
     View renameButton;
+    ImageView renameButtonView;
     ImageButton pathImage;
     ImageView check;
     TextView downloaded;
@@ -144,6 +145,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
                 getMain().renameDialog(t);
             }
         });
+        renameButtonView = (ImageView) v.findViewById(R.id.torrent_status_rename_button);
 
         pathImage = (ImageButton) v.findViewById(R.id.torrent_path_image);
 
@@ -173,9 +175,13 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         if (Libtorrent.metaTorrent(t)) {
             meta.setVisibility(View.GONE);
             parts.setVisibility(View.VISIBLE);
+            renameButton.setEnabled(true);
+            renameButtonView.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
         } else {
             meta.setVisibility(View.VISIBLE);
             parts.setVisibility(View.GONE);
+            renameButton.setEnabled(false);
+            renameButtonView.setColorFilter(Color.GRAY);
         }
 
         final Runnable checkUpdate = new Runnable() {
@@ -214,7 +220,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
 
         pview.setTorrent(t);
 
-        name.setText(Libtorrent.torrentName(t));
+        MainApplication.setTextNA(name, Libtorrent.torrentName(t));
 
         MainApplication.setTextNA(size, !Libtorrent.metaTorrent(t) ? "" : MainApplication.formatSize(getContext(), Libtorrent.torrentBytesLength(t)));
 
