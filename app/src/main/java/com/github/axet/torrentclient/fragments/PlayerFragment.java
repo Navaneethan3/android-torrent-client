@@ -19,6 +19,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.services.FileProvider;
+import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -88,7 +89,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             }
 
             if (player != null && player.getPlaying() == i) {
-                view.setBackgroundColor(Color.YELLOW);
+                view.setBackgroundColor(ThemeUtils.getThemeColor(getContext(), R.attr.player_selection));
             } else {
                 if (selected == i) {
                     view.setBackgroundColor(Color.LTGRAY);
