@@ -103,11 +103,12 @@
                     android:id="@+id/search_header_toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
-                    android:layout_marginRight="5dp"
+                    android:layout_marginLeft="2dp"
+                    android:layout_marginRight="2dp"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingBottom="2dp">
 
                     <ImageButton
                         android:id="@+id/search_header_toolbar_news"
