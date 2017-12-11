@@ -34,8 +34,8 @@
 
                 <ImageView
                     android:id="@+id/torrent_state_image"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:layout_gravity="center"
                     android:src="@drawable/play"
                     android:tint="?attr/colorAccent"

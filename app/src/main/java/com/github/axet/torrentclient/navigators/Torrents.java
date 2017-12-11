@@ -342,7 +342,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                     text = "Seed";
                     break;
             }
-            PorterDuffColorFilter filter = new PorterDuffColorFilter(0xb0000000 | (0xFFFFFF & color), PorterDuff.Mode.MULTIPLY);
+            PorterDuffColorFilter filter = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
             stateImage.setColorFilter(filter);
 
             if (t.fail()) {
