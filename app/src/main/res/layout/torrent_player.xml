@@ -43,7 +43,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_margin="5dp"
-            android:background="@drawable/roundlabel_light"
+            android:background="?attr/roundlabel"
             android:src="@drawable/ic_skip_previous_black_24dp"
             android:tint="@android:color/white" />
 
@@ -52,7 +52,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_margin="5dp"
-            android:background="@drawable/roundlabel_light"
+            android:background="?attr/roundlabel"
             android:src="@drawable/play"
             android:tint="@android:color/white" />
 
@@ -61,7 +61,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_margin="5dp"
-            android:background="@drawable/roundlabel_light"
+            android:background="?attr/roundlabel"
             android:src="@drawable/ic_skip_next_black_24dp"
             android:tint="@android:color/white" />
     </LinearLayout>

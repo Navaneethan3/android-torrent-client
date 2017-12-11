@@ -7,5 +7,6 @@
     <attr name="side_nav_bar" format="reference" />
     <attr name="search_rating_bg" format="reference" />
     <attr name="round_corners" format="reference" />
+    <attr name="roundlabel" format="reference" />
     <attr name="player_selection" format="color" />
 </resources>

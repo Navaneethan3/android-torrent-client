@@ -475,8 +475,7 @@ public class Crawl extends Search {
         progressRefresh = new AppCompatImageView(context);
         progressRefresh.setImageResource(R.drawable.ic_refresh_black_24dp);
         int accent = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
-        PorterDuffColorFilter filter2 = new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN);
-        progressRefresh.setColorFilter(filter2);
+        progressRefresh.setColorFilter(new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN));
         int d = (int) getContext().getResources().getDimension(R.dimen.toolbar_button_size);
         progressFrame.addView(progressRefresh, new LinearLayout.LayoutParams(d, d));
         progressBar = new ProgressBar(context);
