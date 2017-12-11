@@ -98,7 +98,7 @@
                 android:layout_marginBottom="5dp"
                 android:layout_marginLeft="5dp"
                 android:layout_marginRight="5dp"
-                android:background="?attr/secondBackground"
+                android:background="?attr/colorButtonNormal"
                 android:orientation="vertical"
                 android:padding="5dp">
 

@@ -247,7 +247,7 @@
                     android:layout_marginLeft="5dp"
                     android:layout_marginRight="5dp"
                     android:layout_span="2"
-                    android:background="?attr/secondBackground"
+                    android:background="?attr/colorButtonNormal"
                     android:padding="3dp"
                     android:text="la la la" />
             </TableRow>

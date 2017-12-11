@@ -39,7 +39,7 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:layout_below="@id/space_left_group"
-        android:background="#ffececec" />
+        android:background="?attr/colorButtonNormal" />
 
     <TextView
         android:id="@+id/empty_list"

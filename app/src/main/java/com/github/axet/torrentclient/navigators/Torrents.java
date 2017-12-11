@@ -323,7 +323,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                     break;
                 case Libtorrent.StatusPaused:
                     d = ContextCompat.getDrawable(getContext(), R.drawable.ic_pause_24dp);
-                    color = ThemeUtils.getThemeColor(getContext(), R.attr.secondBackground);
+                    color = ThemeUtils.getThemeColor(getContext(), R.attr.colorButtonNormal);
                     text = p + "%";
                     break;
                 case Libtorrent.StatusQueued:
