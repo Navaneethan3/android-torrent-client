@@ -25,10 +25,10 @@
 
         </com.github.axet.androidlibrary.widgets.PathMax>
 
-        <ImageView
+        <ImageButton
             android:id="@+id/torrent_trackers_trash"
-            android:layout_width="@dimen/toolbar_button_size"
-            android:layout_height="@dimen/toolbar_button_size"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:src="@drawable/ic_delete_black_24dp"
             android:tint="?attr/colorAccent" />
     </LinearLayout>
@@ -53,8 +53,6 @@
                 android:layout_height="wrap_content"
                 android:paddingLeft="10dp"
                 android:text="23 June 2016 at 15:12 (Error announce tracker for data torrent P:123)" />
-
-
         </TableRow>
 
         <TableRow>
