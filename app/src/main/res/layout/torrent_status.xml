@@ -60,7 +60,7 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageButton
+                        <ImageView
                             android:id="@+id/torrent_status_rename_button"
                             android:layout_width="@dimen/toolbar_button_size"
                             android:layout_height="@dimen/toolbar_button_size"
@@ -124,7 +124,7 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageButton
+                        <ImageView
                             android:layout_width="@dimen/toolbar_button_size"
                             android:layout_height="@dimen/toolbar_button_size"
                             android:layout_gravity="center"
@@ -188,7 +188,7 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageButton
+                        <ImageView
                             android:id="@+id/torrent_path_image"
                             android:layout_width="@dimen/toolbar_button_size"
                             android:layout_height="@dimen/toolbar_button_size"
