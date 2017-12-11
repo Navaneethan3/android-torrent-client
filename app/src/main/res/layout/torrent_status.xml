@@ -60,13 +60,11 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageView
+                        <ImageButton
                             android:id="@+id/torrent_status_rename_button"
-                            android:layout_width="@dimen/toolbar_button_size"
-                            android:layout_height="@dimen/toolbar_button_size"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:background="@android:color/transparent"
-                            android:button="@android:color/transparent"
                             android:src="@drawable/ic_create_black_24dp"
                             android:tint="?attr/colorAccent" />
                     </FrameLayout>
@@ -124,12 +122,10 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageView
-                            android:layout_width="@dimen/toolbar_button_size"
-                            android:layout_height="@dimen/toolbar_button_size"
+                        <ImageButton
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:background="@android:color/transparent"
-                            android:button="@android:color/transparent"
                             android:src="@drawable/ic_content_copy_black_24dp"
                             android:tint="?attr/colorAccent" />
                     </FrameLayout>
@@ -188,13 +184,11 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageView
+                        <ImageButton
                             android:id="@+id/torrent_path_image"
-                            android:layout_width="@dimen/toolbar_button_size"
-                            android:layout_height="@dimen/toolbar_button_size"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:background="@android:color/transparent"
-                            android:button="@android:color/transparent"
                             android:src="@drawable/ic_folder_open_black_24dp"
                             android:tint="?attr/colorAccent" />
                     </FrameLayout>
