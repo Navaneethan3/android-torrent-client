@@ -4,8 +4,6 @@
     <color name="colorPrimaryDark">#303F9F</color>
     <color name="colorAccentLight">#FF4081</color>
     <color name="colorAccentDark">#FF80CBC4</color>
-    <color name="secondBackgroundLight">#c2c2c2</color>
-    <color name="secondBackgroundDark">#545454</color>
     <color name="unreadLight">#ffeea3</color>
     <color name="unreadDark">#5e5320</color>
 </resources>

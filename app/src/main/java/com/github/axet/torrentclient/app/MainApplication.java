@@ -242,7 +242,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     }
 
     public static int getActionbarColor(Context context) {
-        int colorId = MainApplication.getTheme(context, R.attr.colorPrimary, R.attr.secondBackground);
+        int colorId = MainApplication.getTheme(context, R.attr.colorPrimary, R.attr.colorButtonNormal);
         int color = ThemeUtils.getThemeColor(context, colorId);
         return color;
     }

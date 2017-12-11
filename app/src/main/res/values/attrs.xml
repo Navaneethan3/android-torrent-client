@@ -2,7 +2,6 @@
 <resources>
     <attr name="unreadColor" format="color" />
     <attr name="titleColor" format="color" />
-    <attr name="secondBackground" format="color" />
     <attr name="menu_labels_style" format="reference" />
     <attr name="roundprogress_style" format="reference" />
     <attr name="side_nav_bar" format="reference" />
