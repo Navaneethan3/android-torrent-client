@@ -89,7 +89,6 @@
                         android:src="@drawable/ic_stop_black_24dp"
                         android:tint="?attr/colorAccent" />
                 </FrameLayout>
-
             </LinearLayout>
 
             <LinearLayout
@@ -112,8 +111,8 @@
 
                     <ImageButton
                         android:id="@+id/search_header_toolbar_news"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="@dimen/toolbar_button_size"
+                        android:layout_height="@dimen/toolbar_button_size"
                         android:layout_gravity="center"
                         android:background="?attr/search_rating_bg"
                         android:button="@android:color/transparent"
@@ -133,8 +132,8 @@
                         android:clipToPadding="false">
 
                         <ImageButton
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_width="@dimen/toolbar_button_size"
+                            android:layout_height="@dimen/toolbar_button_size"
                             android:layout_gravity="center"
                             android:background="?attr/search_rating_bg"
                             android:button="@android:color/transparent"
@@ -172,7 +171,5 @@
         android:id="@+id/search_header_message_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-    </LinearLayout>
+        android:orientation="vertical"></LinearLayout>
 </LinearLayout>
