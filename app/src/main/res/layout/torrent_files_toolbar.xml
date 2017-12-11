@@ -25,7 +25,7 @@
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <ImageButton
+        <ImageView
             android:layout_width="@dimen/toolbar_button_size"
             android:layout_height="@dimen/toolbar_button_size"
             android:layout_gravity="center"
@@ -53,7 +53,7 @@
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <ImageButton
+        <ImageView
             android:layout_width="@dimen/toolbar_button_size"
             android:layout_height="@dimen/toolbar_button_size"
             android:layout_gravity="center"
@@ -81,7 +81,7 @@
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <ImageButton
+        <ImageView
             android:layout_width="@dimen/toolbar_button_size"
             android:layout_height="@dimen/toolbar_button_size"
             android:layout_gravity="center"

@@ -57,9 +57,10 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageButton
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                        <ImageView
+                            android:layout_width="@dimen/toolbar_button_size"
+                            android:layout_height="@dimen/toolbar_button_size"
+                            android:layout_gravity="center"
                             android:src="@drawable/ic_create_black_24dp"
                             android:tint="?attr/colorAccent" />
                     </FrameLayout>
@@ -121,9 +122,10 @@
                         android:layout_gravity="center_vertical"
                         android:clipChildren="false">
 
-                        <ImageButton
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                        <ImageView
+                            android:layout_width="@dimen/toolbar_button_size"
+                            android:layout_height="@dimen/toolbar_button_size"
+                            android:layout_gravity="center"
                             android:src="@drawable/ic_folder_open_black_24dp"
                             android:tint="?attr/colorAccent" />
                     </FrameLayout>
@@ -264,9 +266,7 @@
                 android:layout_height="1dp"
                 android:layout_margin="5dp"
                 android:background="@color/colorPrimary" />
-
         </LinearLayout>
-
     </LinearLayout>
 
     <include

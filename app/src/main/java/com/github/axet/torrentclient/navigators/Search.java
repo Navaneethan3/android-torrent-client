@@ -13,7 +13,7 @@ import android.os.Looper;
 import android.preference.PreferenceManager;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
-import android.support.v7.widget.AppCompatImageButton;
+import android.support.v7.widget.AppCompatImageView;
 import android.text.Html;
 import android.util.Base64;
 import android.util.Log;
@@ -1041,7 +1041,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         toolbarIndex = -1;
         for (int i = 0; i < toolbar.getChildCount(); i++) {
             View c = toolbar.getChildAt(i);
-            AppCompatImageButton cc = getCheckBox(c);
+            AppCompatImageView cc = getCheckBox(c);
             if (c == v) {
                 toolbarIndex = i;
                 int[] states = new int[]{
@@ -1057,18 +1057,18 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         }
     }
 
-    AppCompatImageButton getCheckBox(View v) {
+    AppCompatImageView getCheckBox(View v) {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
                 View c = getCheckBox(g.getChildAt(i));
                 if (c != null) {
-                    return (AppCompatImageButton) c;
+                    return (AppCompatImageView) c;
                 }
             }
         }
-        if (v instanceof AppCompatImageButton) {
-            return (AppCompatImageButton) v;
+        if (v instanceof AppCompatImageView) {
+            return (AppCompatImageView) v;
         }
         return null;
     }

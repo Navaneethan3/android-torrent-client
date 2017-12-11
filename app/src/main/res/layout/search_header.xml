@@ -109,7 +109,7 @@
                     android:orientation="horizontal"
                     android:paddingBottom="2dp">
 
-                    <ImageButton
+                    <ImageView
                         android:id="@+id/search_header_toolbar_news"
                         android:layout_width="@dimen/toolbar_button_size"
                         android:layout_height="@dimen/toolbar_button_size"
@@ -131,7 +131,7 @@
                         android:clipChildren="false"
                         android:clipToPadding="false">
 
-                        <ImageButton
+                        <ImageView
                             android:layout_width="@dimen/toolbar_button_size"
                             android:layout_height="@dimen/toolbar_button_size"
                             android:layout_gravity="center"
@@ -151,10 +151,10 @@
                             android:text="10200" />
                     </FrameLayout>
 
-                    <ImageButton
+                    <ImageView
                         android:id="@+id/search_header_toolbar_search"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="@dimen/toolbar_button_size"
+                        android:layout_height="@dimen/toolbar_button_size"
                         android:layout_gravity="center"
                         android:background="?attr/search_rating_bg"
                         android:button="@android:color/transparent"

@@ -51,7 +51,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
     View pathButton;
     View renameButton;
     ImageView renameButtonView;
-    ImageButton pathImage;
+    ImageView pathImage;
     ImageView check;
     TextView downloaded;
     TextView uploaded;
@@ -147,7 +147,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         });
         renameButtonView = (ImageView) v.findViewById(R.id.torrent_status_rename_button);
 
-        pathImage = (ImageButton) v.findViewById(R.id.torrent_path_image);
+        pathImage = (ImageView) v.findViewById(R.id.torrent_path_image);
 
         myKM = (KeyguardManager) getContext().getSystemService(Context.KEYGUARD_SERVICE);
 
