@@ -21,8 +21,8 @@
         android:paddingLeft="20dp">
 
         <ImageView
-            android:layout_width="15dp"
-            android:layout_height="15dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:src="@drawable/ic_close_24dp"
             android:tint="?attr/colorAccent"
             android:tintMode="?attr/colorAccent" />

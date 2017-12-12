@@ -11,7 +11,7 @@ import android.database.sqlite.SQLiteQueryBuilder;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.provider.BaseColumns;
-import android.support.v7.widget.AppCompatImageView;
+import android.support.v7.widget.AppCompatImageButton;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -472,7 +472,7 @@ public class Crawl extends Search {
         super.install(list);
         LinearLayout toolbar = (LinearLayout) header.findViewById(R.id.search_header_toolbar_parent);
         progressFrame = new FrameLayout(context);
-        progressRefresh = new AppCompatImageView(context);
+        progressRefresh = new AppCompatImageButton(context);
         progressRefresh.setImageResource(R.drawable.ic_refresh_black_24dp);
         int accent = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
         progressRefresh.setColorFilter(new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN));

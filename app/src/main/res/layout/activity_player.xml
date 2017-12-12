@@ -14,5 +14,5 @@
         android:keepScreenOn="true"
         app:use_controller="false" />
 
-    <include layout="@layout/player_controls" />
+    <include layout="@layout/fullscreen_player" />
 </FrameLayout>
