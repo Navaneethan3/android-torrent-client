@@ -8,7 +8,6 @@
         android:id="@+id/recording_base"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="5dp"
         android:orientation="vertical">
 
         <RelativeLayout
@@ -85,7 +84,6 @@
                 android:layout_toRightOf="@id/torrent_play"
                 android:padding="5dp"
                 android:text="Left: 3d 11h 5m 30s · ↓ 1.5Mb/s · ↑ 0.6Mb/s" />
-
         </RelativeLayout>
 
         <FrameLayout
@@ -96,6 +94,7 @@
                 android:id="@+id/recording_player"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp"
                 android:layout_marginLeft="5dp"
                 android:layout_marginRight="5dp"
                 android:background="?attr/colorButtonNormal"
