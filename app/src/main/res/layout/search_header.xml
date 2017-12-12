@@ -149,7 +149,7 @@
                             android:text="10200" />
                     </FrameLayout>
 
-                    <ImageView
+                    <ImageButton
                         android:id="@+id/search_header_toolbar_search"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="#b1b1b1">
+        android:background="?attr/colorButtonNormal">
 
         <ImageView
             android:id="@+id/search_item_image"

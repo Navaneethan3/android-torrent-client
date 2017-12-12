@@ -13,7 +13,6 @@ import android.os.Looper;
 import android.preference.PreferenceManager;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
-import android.support.v7.widget.AppCompatImageView;
 import android.text.Html;
 import android.util.Base64;
 import android.util.Log;
@@ -28,6 +27,7 @@ import android.webkit.JsResult;
 import android.webkit.WebView;
 import android.widget.BaseAdapter;
 import android.widget.GridView;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -1041,7 +1041,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         toolbarIndex = -1;
         for (int i = 0; i < toolbar.getChildCount(); i++) {
             View c = toolbar.getChildAt(i);
-            AppCompatImageView cc = getCheckBox(c);
+            ImageView cc = getCheckBox(c);
             if (c == v) {
                 toolbarIndex = i;
                 int[] states = new int[]{
@@ -1057,18 +1057,18 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         }
     }
 
-    AppCompatImageView getCheckBox(View v) {
+    ImageButton getCheckBox(View v) {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
-                View c = getCheckBox(g.getChildAt(i));
+                ImageButton c = getCheckBox(g.getChildAt(i));
                 if (c != null) {
-                    return (AppCompatImageView) c;
+                    return c;
                 }
             }
         }
-        if (v instanceof AppCompatImageView) {
-            return (AppCompatImageView) v;
+        if (v instanceof ImageButton) {
+            return (ImageButton) v;
         }
         return null;
     }
