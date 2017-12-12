@@ -31,6 +31,7 @@ import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
@@ -470,11 +471,12 @@ public class Crawl extends Search {
 
     public void install(final HeaderGridView list) {
         super.install(list);
+        int accent = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
         LinearLayout toolbar = (LinearLayout) header.findViewById(R.id.search_header_toolbar_parent);
         progressFrame = new FrameLayout(context);
         progressRefresh = new AppCompatImageButton(context);
+        progressRefresh.setBackgroundResource(android.R.color.transparent);
         progressRefresh.setImageResource(R.drawable.ic_refresh_black_24dp);
-        int accent = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
         progressRefresh.setColorFilter(new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN));
         int p24 = ThemeUtils.dp2px(getContext(), 24);
         progressFrame.addView(progressRefresh, new LinearLayout.LayoutParams(p24, p24));
@@ -485,7 +487,9 @@ public class Crawl extends Search {
         progressStatus.setTextSize(6);
         progressStatus.setGravity(Gravity.CENTER);
         progressFrame.addView(progressStatus, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-        toolbar.addView(progressFrame, 0, new AbsListView.LayoutParams(p24, p24));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER;
+        toolbar.addView(progressFrame, 0, lp);
         progressBar.setVisibility(View.GONE);
         progressRefresh.setVisibility(View.VISIBLE);
         progressRefresh.setOnClickListener(new View.OnClickListener() {
