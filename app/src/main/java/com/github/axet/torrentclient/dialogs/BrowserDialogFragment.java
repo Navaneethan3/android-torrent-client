@@ -284,7 +284,7 @@ public class BrowserDialogFragment extends DialogFragment implements MainActivit
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url.startsWith("magnet")) {
+                if (url.startsWith(OpenIntentDialogFragment.SCHEME_MAGNET)) {
                     getMainActivity().addMagnet(url);
                     return true;
                 }

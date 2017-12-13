@@ -225,7 +225,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
                         setPath(uri);
                     }
                 };
-                choicer.setPermissionsDialog(AddDialogFragment.this, MainActivity.PERMISSIONS, RESULT_FILE);
+                choicer.setPermissionsDialog(AddDialogFragment.this, Storage.PERMISSIONS_RW, RESULT_FILE);
                 choicer.setStorageAccessFramework(AddDialogFragment.this, RESULT_FILE);
                 choicer.show(u);
             }

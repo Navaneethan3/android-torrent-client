@@ -68,6 +68,8 @@ public class TorrentPlayer {
     public static final String PLAYER_STOP = TorrentPlayer.class.getCanonicalName() + ".PLAYER_STOP";
     public static final String PLAYER_PAUSE = TorrentPlayer.class.getCanonicalName() + ".PLAYER_PAUSE";
 
+    public static String CONTENTTYPE_PDF = "application/pdf";
+
     Context context;
     Storage.Torrent torrent;
     ArrayList<PlayerFile> files = new ArrayList<>();
@@ -321,7 +323,7 @@ public class TorrentPlayer {
 
     public static boolean isSupported(String type) {
         if (type != null && !type.isEmpty()) {
-            String[] skip = new String[]{"image/", "text/", "application/pdf"}; // MediaPlayer will open jpg and wait forever
+            String[] skip = new String[]{"image/", "text/", CONTENTTYPE_PDF}; // MediaPlayer will open jpg and wait forever
             for (String s : skip) {
                 if (type.startsWith(s))
                     return false;

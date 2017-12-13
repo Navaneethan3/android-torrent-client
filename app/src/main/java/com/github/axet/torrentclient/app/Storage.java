@@ -60,8 +60,6 @@ import libtorrent.StatsTorrent;
 public class Storage extends com.github.axet.androidlibrary.app.Storage implements FileStorageTorrent {
     public static final String TAG = Storage.class.getSimpleName();
 
-    public static final String[] PERMISSIONS = new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
-
     public static final long SAVE_INTERVAL = AlarmManager.MIN1;
     public static final int HASH_LEN = 40;
 
@@ -734,7 +732,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     public boolean isExternalStoragePermitted() {
-        return permitted(context, PERMISSIONS);
+        return permitted(context, PERMISSIONS_RW);
     }
 
     public File fallbackStorage() {
@@ -743,7 +741,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         // Starting in KITKAT, no permissions are required to read or write to the returned path;
         // it's always accessible to the calling app.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
-            if (!permitted(context, PERMISSIONS))
+            if (!permitted(context, PERMISSIONS_RW))
                 return internal;
         }
 
@@ -785,7 +783,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         } else {
             f = new File(path);
         }
-        if (!permitted(context, PERMISSIONS))
+        if (!permitted(context, PERMISSIONS_RW))
             return Uri.fromFile(getLocalStorage());
         else
             return Uri.fromFile(super.getStoragePath(f));

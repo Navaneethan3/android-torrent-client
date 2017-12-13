@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.app.MainApplication;
 
 import java.io.IOException;
@@ -117,8 +118,8 @@ public class HttpProxyClient extends HttpClient {
         http = new MySocketFactory(PlainConnectionSocketFactory.getSocketFactory());
         https = new MySocketFactory(SSLConnectionSocketFactory.getSocketFactory());
         Registry<ConnectionSocketFactory> socketFactoryRegistry = RegistryBuilder.<ConnectionSocketFactory>create()
-                .register("http", http)
-                .register("https", https)
+                .register(WebViewCustom.SCHEME_HTTP, http)
+                .register(WebViewCustom.SCHEME_HTTPS, https)
                 .build();
         PoolingHttpClientConnectionManager conn = new PoolingHttpClientConnectionManager(socketFactoryRegistry);
         builder.setConnectionManager(conn);

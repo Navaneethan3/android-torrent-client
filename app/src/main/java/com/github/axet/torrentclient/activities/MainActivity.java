@@ -72,8 +72,6 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         DialogInterface.OnDismissListener, SharedPreferences.OnSharedPreferenceChangeListener {
     public final static String TAG = MainActivity.class.getSimpleName();
 
-    public static final String[] PERMISSIONS = new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
-
     public static final int RESULT_ADD_ENGINE = 2;
     public static final int RESULT_ADD_TORRENT = 4;
     public static final int RESULT_CREATE_TORRENT = 5;
@@ -277,7 +275,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                         createTorrent(pp, Uri.fromFile(new File(path)));
                     }
                 };
-                choicer.setPermissionsDialog(MainActivity.this, PERMISSIONS, RESULT_CREATE_TORRENT);
+                choicer.setPermissionsDialog(MainActivity.this, Storage.PERMISSIONS_RW, RESULT_CREATE_TORRENT);
                 choicer.show(u);
 
                 fab.collapse();
@@ -327,7 +325,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                         addTorrentFromBytes(u, buf, show);
                     }
                 };
-                choicer.setPermissionsDialog(MainActivity.this, PERMISSIONS, RESULT_ADD_TORRENT);
+                choicer.setPermissionsDialog(MainActivity.this, Storage.PERMISSIONS_RW, RESULT_ADD_TORRENT);
                 choicer.setStorageAccessFramework(MainActivity.this, RESULT_ADD_TORRENT);
                 choicer.show(u);
                 fab.collapse();
@@ -441,7 +439,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                 if (Build.VERSION.SDK_INT >= 21) {
                     migrateLocalStorage();
                 } else {
-                    if (Storage.permitted(MainActivity.this, PERMISSIONS)) {
+                    if (Storage.permitted(MainActivity.this, Storage.PERMISSIONS_RW)) {
                         migrateLocalStorage();
                     } else {
                         // with no permission we can't choise files to 'torrent', or select downloaded torrent
@@ -761,7 +759,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
             add.setVisibility(View.GONE);
             create.setVisibility(View.GONE);
         } else {
-            if (Storage.permitted(this, PERMISSIONS)) {
+            if (Storage.permitted(this, Storage.PERMISSIONS_RW)) {
                 add.setVisibility(View.VISIBLE);
                 create.setVisibility(View.VISIBLE);
             }

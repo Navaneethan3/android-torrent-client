@@ -1,6 +1,9 @@
 package com.github.axet.torrentclient.dialogs;
 
 import android.app.Activity;
+import android.content.ContentProvider;
+import android.content.ContentResolver;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -13,7 +16,9 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.app.MainApplication;
 
 import org.apache.commons.io.IOUtils;
 
@@ -25,6 +30,9 @@ import java.net.URLConnection;
 import java.net.URLDecoder;
 
 public class OpenIntentDialogFragment extends DialogFragment {
+
+    public static final String SCHEME_MAGNET = "magnet";
+
     Handler handler = new Handler();
     Thread t;
 
@@ -66,7 +74,7 @@ public class OpenIntentDialogFragment extends DialogFragment {
         if (activity == null) // when app was destoryed
             return;
 
-        if (str.startsWith("magnet")) {
+        if (str.startsWith(SCHEME_MAGNET)) {
             handler.post(new Runnable() {
                 @Override
                 public void run() {
@@ -78,7 +86,7 @@ public class OpenIntentDialogFragment extends DialogFragment {
             return;
         }
 
-        if (str.startsWith("content")) {
+        if (str.startsWith(ContentResolver.SCHEME_CONTENT)) {
             try {
                 Uri uri = Uri.parse(str);
                 final byte[] buf = IOUtils.toByteArray(activity.getContentResolver().openInputStream(uri));
@@ -96,7 +104,7 @@ public class OpenIntentDialogFragment extends DialogFragment {
             return;
         }
 
-        if (str.startsWith("http")) {
+        if (str.startsWith(WebViewCustom.SCHEME_HTTP)) {
             try {
                 URL url = new URL(str);
                 URLConnection conn = url.openConnection();
@@ -116,11 +124,11 @@ public class OpenIntentDialogFragment extends DialogFragment {
             return;
         }
 
-        if (str.startsWith("file")) {
+        if (str.startsWith(ContentResolver.SCHEME_FILE)) {
             Uri uri = Uri.parse(str);
             try {
                 String path = uri.getEncodedPath();
-                final String s = URLDecoder.decode(path, "UTF-8");
+                final String s = URLDecoder.decode(path, MainApplication.UTF8);
                 final byte[] buf = IOUtils.toByteArray(new FileInputStream(new File(s)));
                 handler.post(new Runnable() {
                     @Override
