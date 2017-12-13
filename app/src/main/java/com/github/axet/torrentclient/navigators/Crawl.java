@@ -479,7 +479,7 @@ public class Crawl extends Search {
         progressRefresh.setImageResource(R.drawable.ic_refresh_black_24dp);
         progressRefresh.setColorFilter(new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN));
         int p24 = ThemeUtils.dp2px(getContext(), 24);
-        progressFrame.addView(progressRefresh, new LinearLayout.LayoutParams(p24, p24));
+        progressFrame.addView(progressRefresh);
         progressBar = new ProgressBar(context);
         progressBar.setIndeterminate(true);
         progressFrame.addView(progressBar);
@@ -487,7 +487,7 @@ public class Crawl extends Search {
         progressStatus.setTextSize(6);
         progressStatus.setGravity(Gravity.CENTER);
         progressFrame.addView(progressStatus, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(p24, p24);
         lp.gravity = Gravity.CENTER;
         toolbar.addView(progressFrame, 0, lp);
         progressBar.setVisibility(View.GONE);
