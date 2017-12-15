@@ -211,7 +211,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
         Boolean u = unread.get(t);
         if (u != null && u)
-            convertView.setBackgroundColor(ThemeUtils.getThemeColor(getContext(), R.attr.unreadColor));
+            convertView.setBackgroundColor(ThemeUtils.getColor(getContext(), R.attr.unreadColor));
         else
             convertView.setBackgroundColor(0);
 
@@ -324,7 +324,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                     break;
                 case Libtorrent.StatusPaused:
                     d = ContextCompat.getDrawable(getContext(), R.drawable.ic_pause_24dp);
-                    color = ThemeUtils.getThemeColor(getContext(), R.attr.colorButtonNormal);
+                    color = ThemeUtils.getColor(getContext(), R.attr.colorButtonNormal);
                     text = p + "%";
                     break;
                 case Libtorrent.StatusQueued:
@@ -334,12 +334,12 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                     break;
                 case Libtorrent.StatusDownloading:
                     d = ContextCompat.getDrawable(getContext(), R.drawable.play);
-                    color = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
+                    color = ThemeUtils.getColor(getContext(), R.attr.colorAccent);
                     text = p + "%";
                     break;
                 case Libtorrent.StatusSeeding:
                     d = ContextCompat.getDrawable(getContext(), R.drawable.play);
-                    color = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
+                    color = ThemeUtils.getColor(getContext(), R.attr.colorAccent);
                     text = "Seed";
                     break;
             }
@@ -348,7 +348,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
             if (t.fail()) {
                 d = ContextCompat.getDrawable(getContext(), R.drawable.ic_exclamation);
-                int color2 = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
+                int color2 = ThemeUtils.getColor(getContext(), R.attr.colorAccent);
                 PorterDuffColorFilter filter2 = new PorterDuffColorFilter(color2, PorterDuff.Mode.SRC_IN);
                 stateImage.setColorFilter(filter2);
             }
@@ -380,7 +380,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                 rename.setColorFilter(Color.GRAY);
                 rename.setOnClickListener(null);
             } else {
-                rename.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
+                rename.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
             }
 
             final ImageView open = (ImageView) convertView.findViewById(R.id.recording_player_open);
@@ -405,7 +405,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                 open.setColorFilter(Color.GRAY);
                 open.setOnClickListener(null);
             } else {
-                open.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
+                open.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
             }
 
             final View share = convertView.findViewById(R.id.recording_player_share);

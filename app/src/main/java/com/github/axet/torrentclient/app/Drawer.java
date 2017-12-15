@@ -349,7 +349,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                         });
                         viewHolder.trash.setColorFilter(Color.GRAY);
                     } else {
-                        viewHolder.trash.setColorFilter(ThemeUtils.getThemeColor(context, R.attr.colorAccent));
+                        viewHolder.trash.setColorFilter(ThemeUtils.getColor(context, R.attr.colorAccent));
                     }
                 }
             };
@@ -401,7 +401,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                     viewHolder.refresh.setColorFilter(Color.GRAY);
                     viewHolder.update.setEnabled(false);
                 } else {
-                    viewHolder.refresh.setColorFilter(ThemeUtils.getThemeColor(context, R.attr.colorAccent));
+                    viewHolder.refresh.setColorFilter(ThemeUtils.getColor(context, R.attr.colorAccent));
                     viewHolder.update.setEnabled(true);
                 }
                 withEnabled(!locked);
