@@ -1448,7 +1448,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                     main.addMagnet(item.magnet);
                 }
             });
-            magnet.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
+            magnet.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
         }
 
         ImageView torrent = (ImageView) convertView.findViewById(R.id.search_item_torrent);
@@ -1488,7 +1488,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
                     }, null);
                 }
             });
-            torrent.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
+            torrent.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
         }
 
         if (item.details != null) {

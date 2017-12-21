@@ -89,7 +89,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             }
 
             if (player != null && player.getPlaying() == i) {
-                view.setBackgroundColor(ThemeUtils.getColor(getContext(), R.attr.player_selection));
+                view.setBackgroundColor(ThemeUtils.getThemeColor(getContext(), R.attr.player_selection));
             } else {
                 if (selected == i) {
                     view.setBackgroundColor(Color.LTGRAY);

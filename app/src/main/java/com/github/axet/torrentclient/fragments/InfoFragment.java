@@ -169,14 +169,14 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             pathImage.setColorFilter(Color.GRAY);
         } else {
             pathButton.setEnabled(true);
-            pathImage.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
+            pathImage.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
         }
 
         if (Libtorrent.metaTorrent(t)) {
             meta.setVisibility(View.GONE);
             parts.setVisibility(View.VISIBLE);
             renameButton.setEnabled(true);
-            renameButtonView.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
+            renameButtonView.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
         } else {
             meta.setVisibility(View.VISIBLE);
             parts.setVisibility(View.GONE);
@@ -191,7 +191,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
                 switch (s) {
                     case Libtorrent.StatusChecking:
                         check.setImageDrawable(ContextCompat.getDrawable(getContext(), R.drawable.ic_stop_black_24dp));
-                        check.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
+                        check.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
                         check.setEnabled(true);
                         break;
                     case Libtorrent.StatusDownloading:
@@ -203,7 +203,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
                         break;
                     default:
                         check.setImageDrawable(ContextCompat.getDrawable(getContext(), R.drawable.ic_done_all_black_24dp));
-                        check.setColorFilter(ThemeUtils.getColor(getContext(), R.attr.colorAccent));
+                        check.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
                         check.setEnabled(true);
                         break;
                 }

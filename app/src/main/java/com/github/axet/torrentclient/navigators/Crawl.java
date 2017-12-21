@@ -471,7 +471,7 @@ public class Crawl extends Search {
 
     public void install(final HeaderGridView list) {
         super.install(list);
-        int accent = ThemeUtils.getColor(getContext(), R.attr.colorAccent);
+        int accent = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
         LinearLayout toolbar = (LinearLayout) header.findViewById(R.id.search_header_toolbar_parent);
         progressFrame = new FrameLayout(context);
         progressRefresh = new AppCompatImageButton(context);
