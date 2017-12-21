@@ -1,6 +1,5 @@
 package com.github.axet.torrentclient.activities;
 
-import android.Manifest;
 import android.app.KeyguardManager;
 import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
@@ -11,16 +10,19 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
+import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -43,6 +45,7 @@ import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.app.Drawer;
 import com.github.axet.torrentclient.app.EnginesManager;
@@ -71,8 +74,6 @@ import libtorrent.Libtorrent;
 public class MainActivity extends AppCompatActivity implements AbsListView.OnScrollListener,
         DialogInterface.OnDismissListener, SharedPreferences.OnSharedPreferenceChangeListener {
     public final static String TAG = MainActivity.class.getSimpleName();
-
-    public static final String[] PERMISSIONS = new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
 
     public static final int RESULT_ADD_ENGINE = 2;
     public static final int RESULT_ADD_TORRENT = 4;
@@ -277,7 +278,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                         createTorrent(pp, Uri.fromFile(new File(path)));
                     }
                 };
-                choicer.setPermissionsDialog(MainActivity.this, PERMISSIONS, RESULT_CREATE_TORRENT);
+                choicer.setPermissionsDialog(MainActivity.this, Storage.PERMISSIONS_RW, RESULT_CREATE_TORRENT);
                 choicer.show(u);
 
                 fab.collapse();
@@ -327,7 +328,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                         addTorrentFromBytes(u, buf, show);
                     }
                 };
-                choicer.setPermissionsDialog(MainActivity.this, PERMISSIONS, RESULT_ADD_TORRENT);
+                choicer.setPermissionsDialog(MainActivity.this, Storage.PERMISSIONS_RW, RESULT_ADD_TORRENT);
                 choicer.setStorageAccessFramework(MainActivity.this, RESULT_ADD_TORRENT);
                 choicer.show(u);
                 fab.collapse();
@@ -441,7 +442,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                 if (Build.VERSION.SDK_INT >= 21) {
                     migrateLocalStorage();
                 } else {
-                    if (Storage.permitted(MainActivity.this, PERMISSIONS)) {
+                    if (Storage.permitted(MainActivity.this, Storage.PERMISSIONS_RW)) {
                         migrateLocalStorage();
                     } else {
                         // with no permission we can't choise files to 'torrent', or select downloaded torrent
@@ -761,7 +762,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
             add.setVisibility(View.GONE);
             create.setVisibility(View.GONE);
         } else {
-            if (Storage.permitted(this, PERMISSIONS)) {
+            if (Storage.permitted(this, Storage.PERMISSIONS_RW)) {
                 add.setVisibility(View.VISIBLE);
                 create.setVisibility(View.VISIBLE);
             }
@@ -946,7 +947,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
         if (shared.getBoolean(MainApplication.PREFERENCE_SPEEDLIMIT, false))
-            turtle.setColorFilter(0xff017aff);
+            turtle.setColorFilter(ThemeUtils.getColor(this, R.color.turtle));
         else
             turtle.setColorFilter(Color.GRAY);
 

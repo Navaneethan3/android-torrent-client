@@ -58,7 +58,7 @@
     <string name="creator_tab">Creator:</string>
     <string name="created_on_tab">Created On:</string>
     <string name="comment_tab">Comment:</string>
-    <string name="transfering">Transfering</string>
+    <string name="transfering">Transferring</string>
     <string name="status_tab">Status:</string>
     <string name="progress_tab">Progress:</string>
     <string name="downloaded_tab">Downloaded:</string>

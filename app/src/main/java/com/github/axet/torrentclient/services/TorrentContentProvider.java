@@ -45,12 +45,16 @@ import java.util.HashSet;
 public class TorrentContentProvider extends StorageProvider {
     public static String TAG = TorrentContentProvider.class.getSimpleName();
 
-    protected static ProviderInfo info;
+    public static final String CONTENTTYPE_OCTETSTREAM = "application/octet-stream";
+    public static final String CONTENTTYPE_OPUS = "audio/opus";
+    public static final String CONTENTTYPE_OGG = "audio/ogg";
 
-    public static String FILE_PREFIX = "player";
-    public static String FILE_SUFFIX = ".tmp";
+    public static final String FILE_PREFIX = "player";
+    public static final String FILE_SUFFIX = ".tmp";
 
     public static int HASH_SIZE = 40;
+
+    protected static ProviderInfo info;
 
     HashMap<TorrentPlayer, Long> players = new HashMap<>();
     Runnable refresh = new Runnable() {
@@ -68,13 +72,13 @@ public class TorrentContentProvider extends StorageProvider {
     public static String getTypeByName(String fileName) {
         String ext = Storage.getExt(fileName);
         if (ext == null || ext.isEmpty()) {
-            return "application/octet-stream"; // replace 'null'
+            return CONTENTTYPE_OCTETSTREAM; // replace 'null'
         }
         switch (ext) {
             case "opus":
-                return "audio/opus"; // android missing
+                return CONTENTTYPE_OPUS; // android missing
             case "ogg":
-                return "audio/ogg"; // replace 'application/ogg'
+                return CONTENTTYPE_OGG; // replace 'application/ogg'
         }
         return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
     }

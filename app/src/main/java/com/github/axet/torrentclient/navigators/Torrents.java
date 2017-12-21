@@ -28,6 +28,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.axet.androidlibrary.animations.RemoveItemAnimation;
+import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.PopupShareActionProvider;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
@@ -318,7 +319,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             switch (Libtorrent.torrentStatus(t.t)) {
                 case Libtorrent.StatusChecking:
                     d = ContextCompat.getDrawable(getContext(), R.drawable.ic_pause_24dp);
-                    color = Color.YELLOW;
+                    color = ThemeUtils.getThemeColor(getContext(), R.attr.player_selection);
                     text = p + "%";
                     break;
                 case Libtorrent.StatusPaused:
@@ -414,7 +415,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                     shareProvider = new PopupShareActionProvider(getContext(), share);
 
                     Intent emailIntent = new Intent(Intent.ACTION_SEND);
-                    emailIntent.setType("text/plain");
+                    emailIntent.setType(HttpClient.CONTENTTYPE_TEXT);
                     emailIntent.putExtra(Intent.EXTRA_EMAIL, "");
                     emailIntent.putExtra(Intent.EXTRA_SUBJECT, Libtorrent.torrentName(t.t));
                     emailIntent.putExtra(Intent.EXTRA_TEXT, Libtorrent.torrentMagnet(t.t));

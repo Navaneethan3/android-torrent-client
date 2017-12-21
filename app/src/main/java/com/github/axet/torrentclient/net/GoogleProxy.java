@@ -1,6 +1,7 @@
 package com.github.axet.torrentclient.net;
 
 import com.github.axet.androidlibrary.crypto.MD5;
+import com.github.axet.androidlibrary.widgets.WebViewCustom;
 
 import cz.msebera.android.httpclient.HttpRequest;
 import cz.msebera.android.httpclient.client.methods.HttpUriRequest;
@@ -11,7 +12,7 @@ public class GoogleProxy implements Proxy {
 
     public GoogleProxy(HttpProxyClient client) {
         //setProxy("compress.googlezip.net", 80, "http");
-        client.setProxy("compress.googlezip.net", 443, "https");
+        client.setProxy("compress.googlezip.net", 443, WebViewCustom.SCHEME_HTTPS);
         //setProxy("proxy.googlezip.net", 80, "http");
         //setProxy("proxy.googlezip.net", 443, "https");
     }
@@ -24,7 +25,7 @@ public class GoogleProxy implements Proxy {
     public void filter(HttpRequest request, HttpContext context) {
         if (request instanceof HttpUriRequest) {
             HttpUriRequest uri = (HttpUriRequest) request;
-            if (uri.getURI().getScheme().equals("https")) { // Google Data Saver plugin does not work for sites on https
+            if (uri.getURI().getScheme().equals(WebViewCustom.SCHEME_HTTPS)) { // Google Data Saver plugin does not work for sites on https
                 HttpProxyClient.clear(request, context);
             } else {
                 authHeader(request);

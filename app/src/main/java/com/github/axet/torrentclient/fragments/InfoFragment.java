@@ -20,6 +20,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
+import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -236,7 +237,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         comment.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (!c.startsWith("http"))
+                if (!c.startsWith(WebViewCustom.SCHEME_HTTP))
                     return;
 
                 AlertDialog.Builder builder = new AlertDialog.Builder(getContext());

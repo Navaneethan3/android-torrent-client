@@ -23,6 +23,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 
 public class EnginesManager {
@@ -124,7 +125,7 @@ public class EnginesManager {
 
     public Search add(File f) {
         try {
-            String json = IOUtils.toString(new FileInputStream(f), MainApplication.UTF8);
+            String json = IOUtils.toString(new FileInputStream(f), Charset.defaultCharset());
             return add(f.toURI().toString(), json);
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -138,7 +139,7 @@ public class EnginesManager {
                 return add(new File(f.getPath()));
             }
             ContentResolver res = context.getContentResolver();
-            String json = IOUtils.toString(res.openInputStream(f), MainApplication.UTF8);
+            String json = IOUtils.toString(res.openInputStream(f), Charset.defaultCharset());
             return add(f.toString(), json);
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -242,7 +243,7 @@ public class EnginesManager {
             try {
                 Uri uri = res(R.raw.google);
                 InputStream is = context.getContentResolver().openInputStream(uri);
-                String json = IOUtils.toString(is, MainApplication.UTF8);
+                String json = IOUtils.toString(is, Charset.defaultCharset());
                 add(uri.toString(), json);
             } catch (IOException e) {
                 Log.d(TAG, "Unable set default engine", e);

@@ -14,6 +14,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -40,16 +41,16 @@ public class SearchEngine {
 
             if (uri.getScheme().equals(ContentResolver.SCHEME_FILE)) {
                 InputStream is = context.getContentResolver().openInputStream(uri);
-                json = IOUtils.toString(is, MainApplication.UTF8);
+                json = IOUtils.toString(is, Charset.defaultCharset());
             } else if (uri.getScheme().equals(ContentResolver.SCHEME_ANDROID_RESOURCE)) { // app assests
                 InputStream is = context.getContentResolver().openInputStream(uri);
-                json = IOUtils.toString(is, MainApplication.UTF8);
+                json = IOUtils.toString(is, Charset.defaultCharset());
             } else if (Build.VERSION.SDK_INT >= 21 && uri.getScheme().equals(ContentResolver.SCHEME_CONTENT)) { // saf
                 final int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
                 ContentResolver resolver = context.getContentResolver();
                 resolver.takePersistableUriPermission(uri, takeFlags);
                 InputStream is = context.getContentResolver().openInputStream(uri);
-                json = IOUtils.toString(is, MainApplication.UTF8);
+                json = IOUtils.toString(is, Charset.defaultCharset());
             } else {
                 HttpClient client = new HttpClient();
                 HttpClient.DownloadResponse w = client.getResponse(null, url);
