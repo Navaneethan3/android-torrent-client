@@ -13,8 +13,8 @@ android {
         applicationId "com.github.axet.torrentclient"
         minSdkVersion 15
         targetSdkVersion 23 // 24+ unable to send file:// Intent's
-        versionCode 573
-        versionName "3.4.85"
+        versionCode 574
+        versionName "3.4.86"
     }
     signingConfigs {
         release {
