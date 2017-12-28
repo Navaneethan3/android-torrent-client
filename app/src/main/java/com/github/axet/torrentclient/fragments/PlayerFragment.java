@@ -242,8 +242,9 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                 }
                 if (app.player != null && app.player != player) {
                     boolean p = app.player.isPlaying();
-                    app.playerStop();
+                    app.playerClose();
                     if (p) { // if were playing show play button; else start playing current
+                        app.playerStop();
                         playUpdate(false);
                         return;
                     }
@@ -481,9 +482,9 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         boolean playing = false;
         final MainApplication app = ((MainApplication) getContext().getApplicationContext());
         if (app.player != null && app.player != player) {
-            playing = app.player.getPlaying() != -1;
+            playing = app.player.isPlayingSound();
         } else if (player != null) {
-            playing = player.getPlaying() != -1;
+            playing = player.isPlayingSound();
         }
         playUpdate(playing);
     }

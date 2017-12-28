@@ -153,6 +153,13 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
         };
     }
 
+    public void playerClose() {
+        if (player != null) {
+            player.close();
+            player = null;
+        }
+    }
+
     public void playerStop() {
         if (player != null) {
             player.notifyStop();
