@@ -7,8 +7,11 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.support.v4.app.Fragment;
+import android.support.v7.widget.PopupMenu;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -50,6 +53,24 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     TextView playerDur;
     SeekBar seek;
     Handler handler = new Handler();
+
+    public static void openIntent(Context context, Uri uri, String type, String name) {
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, type);
+        FileProvider.grantPermissions(context, intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        context.startActivity(intent);
+    }
+
+    public static void shareIntent(Context context, Uri uri, String type, String name) {
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType(type);
+        intent.putExtra(Intent.EXTRA_STREAM, uri);
+        intent.putExtra(Intent.EXTRA_EMAIL, "");
+        intent.putExtra(Intent.EXTRA_SUBJECT, name);
+        intent.putExtra(Intent.EXTRA_TEXT, "Shared via " + context.getString(R.string.app_name));
+        FileProvider.grantPermissions(context, intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        context.startActivity(intent);
+    }
 
     public class Files extends BaseAdapter {
         public int selected = -1;
@@ -235,8 +256,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     String type = files.getFileType(index);
                     if (!TorrentPlayer.isSupported(type)) {
                         TorrentPlayer.PlayerFile file = files.getItem(index);
-                        Uri uri = file.uri;
-                        openIntent(uri, type, file.getName());
+                        openIntent(getContext(), file.uri, type, file.getName());
                         return;
                     }
                 }
@@ -324,6 +344,32 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                 playUpdate();
             }
         });
+        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, final int position, long id) {
+                PopupMenu popup = new PopupMenu(getContext(), view);
+                MenuInflater inflater = popup.getMenuInflater();
+                inflater.inflate(R.menu.menu_player, popup.getMenu());
+                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+                    @Override
+                    public boolean onMenuItemClick(MenuItem item) {
+                        TorrentPlayer.PlayerFile f = files.getItem(position);
+                        String type = TorrentPlayer.getType(f);
+                        if (item.getItemId() == R.id.action_open) {
+                            openIntent(getContext(), f.uri, type, f.getName());
+                            return true;
+                        }
+                        if (item.getItemId() == R.id.action_share) {
+                            shareIntent(getContext(), f.uri, type, f.getName());
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+                popup.show();
+                return true;
+            }
+        });
 
         playerPos.setText(MainApplication.formatDuration(getContext(), 0));
         playerDur.setText(MainApplication.formatDuration(getContext(), 0));
@@ -376,13 +422,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         }
 
         return v;
-    }
-
-    void openIntent(Uri uri, String type, String name) {
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(uri, type);
-        FileProvider.grantPermissions(getContext(), intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        startActivity(intent);
     }
 
     public void openPlayer(long t) {

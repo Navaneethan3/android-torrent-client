@@ -62,7 +62,6 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     Context context;
     MainActivity main;
-    PopupShareActionProvider shareProvider;
     TorrentDialogFragment dialog;
     HeaderGridView list;
     Map<Storage.Torrent, Boolean> unread = new HashMap<>();
@@ -412,16 +411,13 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             share.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    shareProvider = new PopupShareActionProvider(getContext(), share);
-
+                    PopupShareActionProvider shareProvider = new PopupShareActionProvider(getContext(), share);
                     Intent emailIntent = new Intent(Intent.ACTION_SEND);
                     emailIntent.setType(HttpClient.CONTENTTYPE_TEXT);
                     emailIntent.putExtra(Intent.EXTRA_EMAIL, "");
                     emailIntent.putExtra(Intent.EXTRA_SUBJECT, Libtorrent.torrentName(t.t));
                     emailIntent.putExtra(Intent.EXTRA_TEXT, Libtorrent.torrentMagnet(t.t));
-
                     shareProvider.setShareIntent(emailIntent);
-
                     shareProvider.show();
                 }
             });
