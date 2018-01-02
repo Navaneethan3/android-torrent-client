@@ -67,7 +67,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         intent.putExtra(Intent.EXTRA_STREAM, uri);
         intent.putExtra(Intent.EXTRA_EMAIL, "");
         intent.putExtra(Intent.EXTRA_SUBJECT, name);
-        intent.putExtra(Intent.EXTRA_TEXT, "Shared via " + context.getString(R.string.app_name));
+        intent.putExtra(Intent.EXTRA_TEXT, context.getString(R.string.shared_via, context.getString(R.string.app_name)));
         FileProvider.grantPermissions(context, intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         context.startActivity(intent);
     }
