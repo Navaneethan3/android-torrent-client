@@ -74,6 +74,7 @@ public class TorrentContentProvider extends StorageProvider {
         if (ext == null || ext.isEmpty()) {
             return CONTENTTYPE_OCTETSTREAM; // replace 'null'
         }
+        ext = ext.toLowerCase();
         switch (ext) {
             case "opus":
                 return CONTENTTYPE_OPUS; // android missing
