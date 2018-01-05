@@ -600,6 +600,16 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             return;
         }
 
+        long free = storage.getFree(t.path);
+        long left = storage.getPendingOnDiskRemaining(t);
+
+        if (free < left) {
+            Toast.makeText(main, R.string.no_space_left, Toast.LENGTH_LONG).show();
+            main.checkTorrent(t);
+            t.readonly = true;
+            return;
+        }
+
         storage.start(t);
     }
 }

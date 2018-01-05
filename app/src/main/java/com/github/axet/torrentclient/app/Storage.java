@@ -1035,6 +1035,26 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         return false;
     }
 
+    public long getPendingOnDiskRemaining(Torrent t) {
+        long size = 0;
+        long l = Libtorrent.torrentFilesCount(t.t);
+        for (int k = 0; k < l; k++) {
+            libtorrent.File f = Libtorrent.torrentFiles(t.t, k);
+            if (f.getCheck()) {
+                size += f.getLength();
+                String s = t.path.getScheme();
+                if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+                    Uri file = child(t.path, f.getPath());
+                    size -= getLength(file);
+                } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+                    File file = new File(t.path.getPath(), f.getPath());
+                    size -= file.length();
+                }
+            }
+        }
+        return size;
+    }
+
     public void start(Torrent t) {
         t.start();
         saveDelay();
