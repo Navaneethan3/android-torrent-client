@@ -1,4 +1,4 @@
-package com.github.axet.torrentclient.app;
+package com.github.axet.torrentclient.widgets;
 
 import android.Manifest;
 import android.annotation.TargetApi;
@@ -36,15 +36,13 @@ import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.app.EnginesManager;
+import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.SearchEngine;
 import com.github.axet.torrentclient.navigators.Search;
 import com.github.axet.torrentclient.navigators.Torrents;
 import com.github.axet.torrentclient.net.GoogleProxy;
 import com.github.axet.torrentclient.net.TorProxy;
-import com.github.axet.torrentclient.widgets.AddDrawerItem;
-import com.github.axet.torrentclient.widgets.ProgressDrawerItem;
-import com.github.axet.torrentclient.widgets.ProxyDrawerItem;
-import com.github.axet.torrentclient.widgets.SearchDrawerItem;
-import com.github.axet.torrentclient.widgets.SectionPlusDrawerItem;
 import com.mikepenz.fastadapter.adapters.ItemAdapter;
 import com.mikepenz.materialdrawer.DrawerBuilder;
 import com.mikepenz.materialdrawer.model.PrimaryDrawerItem;
