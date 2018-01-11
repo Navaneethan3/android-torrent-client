@@ -29,14 +29,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="?attr/search_rating_bg"
+            android:background="?attr/toolbar_icon_bg"
             android:clickable="false"
             android:gravity="center"
             android:src="@drawable/ic_select_all_black_24dp"
             android:tint="?attr/colorAccent" />
 
         <TextView
-            style="@style/tops_style_light"
+            style="@style/toolbar_icon_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -56,14 +56,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="?attr/search_rating_bg"
+            android:background="?attr/toolbar_icon_bg"
             android:clickable="false"
             android:gravity="center"
             android:src="@drawable/ic_select_all_black_24dp"
             android:tint="?attr/colorAccent" />
 
         <TextView
-            style="@style/tops_style_light"
+            style="@style/toolbar_icon_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -83,14 +83,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="?attr/search_rating_bg"
+            android:background="?attr/toolbar_icon_bg"
             android:clickable="false"
             android:gravity="center"
             android:src="@drawable/ic_delete_black_24dp"
             android:tint="?attr/colorAccent" />
 
         <TextView
-            style="@style/tops_style_light"
+            style="@style/toolbar_icon_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

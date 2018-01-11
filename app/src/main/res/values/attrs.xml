@@ -3,9 +3,7 @@
     <attr name="unreadColor" format="color" />
     <attr name="titleColor" format="color" />
     <attr name="menu_labels_style" format="reference" />
-    <attr name="roundprogress_style" format="reference" />
     <attr name="side_nav_bar" format="reference" />
-    <attr name="search_rating_bg" format="reference" />
     <attr name="round_corners" format="reference" />
     <attr name="roundlabel" format="reference" />
     <attr name="player_selection" format="color" />

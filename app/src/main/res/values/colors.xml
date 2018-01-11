@@ -3,8 +3,6 @@
     <color name="turtle">#007aff</color>
     <color name="colorPrimary">#3F51B5</color>
     <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccentLight">#FF4081</color>
-    <color name="colorAccentDark">#FF80CBC4</color>
     <color name="unreadLight">#ffeea3</color>
     <color name="unreadDark">#5e5320</color>
 </resources>

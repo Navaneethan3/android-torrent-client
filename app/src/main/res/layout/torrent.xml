@@ -26,11 +26,11 @@
                     android:layout_width="50dp"
                     android:layout_height="50dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/roundprogress_bg"
+                    android:background="@drawable/progressbar_round"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="65"
-                    android:progressDrawable="?attr/roundprogress_style" />
+                    android:progressDrawable="?attr/progressbar_round" />
 
                 <ImageView
                     android:id="@+id/torrent_state_image"
