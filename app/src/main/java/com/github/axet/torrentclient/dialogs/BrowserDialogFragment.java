@@ -3,6 +3,7 @@ package com.github.axet.torrentclient.dialogs;
 import android.app.Activity;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.support.v4.view.ViewPager;
 import android.util.Log;
 import android.webkit.WebView;
 
@@ -13,6 +14,9 @@ import com.github.axet.torrentclient.net.HttpProxyClient;
 
 public class BrowserDialogFragment extends com.github.axet.androidlibrary.widgets.BrowserDialogFragment implements MainActivity.TorrentFragmentInterface {
     public static String TAG = BrowserDialogFragment.class.getSimpleName();
+
+    ViewPager pager;
+    Thread thread;
 
     public static BrowserDialogFragment create(String head, String url, String cookies, String js, String js_post) {
         BrowserDialogFragment f = new BrowserDialogFragment();
@@ -112,5 +116,10 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
         HttpProxyClient http = new HttpProxyClient();
         http.update(getContext());
         return http;
+    }
+
+    @Override
+    public void onErrorMessage(String msg) {
+        ((MainActivity) getActivity()).post(msg);
     }
 }
