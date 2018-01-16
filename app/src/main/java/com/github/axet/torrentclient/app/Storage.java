@@ -1,6 +1,5 @@
 package com.github.axet.torrentclient.app;
 
-import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -27,6 +26,7 @@ import android.widget.ProgressBar;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
+import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.services.TorrentService;
 import com.github.axet.wget.SpeedInfo;
@@ -50,6 +50,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import libtorrent.Buffer;
 import libtorrent.BytesInfo;
@@ -57,8 +59,15 @@ import libtorrent.FileStorageTorrent;
 import libtorrent.Libtorrent;
 import libtorrent.StatsTorrent;
 
+// am broadcast -a com.github.axet.torrentclient.ADD_TORRENT -e url DCD05728CAC719C8E26F0768DD0AD59CB5964009
 public class Storage extends com.github.axet.androidlibrary.app.Storage implements FileStorageTorrent {
     public static final String TAG = Storage.class.getSimpleName();
+
+    public static final String ACTION_ADD_TORRENT = BuildConfig.APPLICATION_ID + ".ADD_TORRENT";
+    public static final String ACTION_STOP_TORRENT = BuildConfig.APPLICATION_ID + ".STOP_TORRENT";
+    public static final String ACTION_START_TORRENT = BuildConfig.APPLICATION_ID + ".START_TORRENT";
+    public static final String ACTION_DELETE_TORRENT = BuildConfig.APPLICATION_ID + ".DELETE_TORRENT";
+    public static final String REMOTE_ACTION = Storage.class.getCanonicalName() + ".REMOTE_ACTION";
 
     public static final long SAVE_INTERVAL = AlarmManager.MIN1;
     public static final int HASH_LEN = 40;
@@ -85,10 +94,94 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         }
     };
 
+    BroadcastReceiver remoteCommands = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null)
+                return;
+            String a = intent.getAction();
+            if (a == null)
+                return;
+            String url = intent.getStringExtra("url");
+            if (url == null)
+                return;
+            if (a.equals(ACTION_ADD_TORRENT)) {
+                for (String s : splitMagnets(url)) {
+                    try {
+                        Storage.Torrent tt = addMagnet(s);
+                        tt.start();
+                        Log.d(TAG, "torrent added: " + magnetHash(s));
+                    } catch (RuntimeException e) {
+                        Log.d(TAG, "unable add magnet", e);
+                    }
+                }
+            }
+            if (a.equals(ACTION_STOP_TORRENT)) {
+                for (String s : splitMagnets(url)) {
+                    String h = magnetHash(s);
+                    if (h != null) {
+                        Storage.Torrent tt = find(h);
+                        if (tt == null) {
+                            Log.d(TAG, "torrent not found: " + magnetHash(s));
+                        } else {
+                            tt.stop();
+                            Log.d(TAG, "torrent stopped: " + magnetHash(s));
+                        }
+                    }
+                }
+            }
+            if (a.equals(ACTION_START_TORRENT)) {
+                for (String s : splitMagnets(url)) {
+                    String h = magnetHash(s);
+                    if (h != null) {
+                        Storage.Torrent tt = find(h);
+                        if (tt == null) {
+                            Log.d(TAG, "torrent not found: " + magnetHash(s));
+                        } else {
+                            tt.start();
+                            Log.d(TAG, "torrent started: " + magnetHash(s));
+                        }
+                    }
+                }
+            }
+            if (a.equals(ACTION_DELETE_TORRENT)) {
+                for (String s : splitMagnets(url)) {
+                    String h = magnetHash(s);
+                    if (h != null) {
+                        Storage.Torrent tt = find(h);
+                        if (tt == null) {
+                            Log.d(TAG, "torrent not found: " + magnetHash(s));
+                        } else {
+                            if (Libtorrent.metaTorrent(tt.t)) {
+                                Uri f = child(tt.path, tt.name());
+                                delete(f);
+                            }
+                            remove(tt);
+                            Log.d(TAG, "torrent removed: " + magnetHash(s));
+                        }
+                    }
+                }
+            }
+            Intent intent1 = new Intent(REMOTE_ACTION);
+            context.sendBroadcast(intent1);
+        }
+    };
+
     BroadcastReceiver wifiReciver;
 
     WifiManager.MulticastLock mcastLock;
     protected static MulticastSocket socket;
+
+    public static String magnetHash(String mag) {
+        if (mag.length() == HASH_LEN)
+            return mag;
+        Pattern p = Pattern.compile("xt=urn:btih:([\\w]{" + HASH_LEN + "})");
+        Matcher m = p.matcher(mag);
+        if (m.find()) {
+            return m.group(1);
+        }
+        return null;
+    }
 
     public static void migrateLocalStorageDialog(Context context, final Handler handler, final Storage storage) {
         int dp10 = ThemeUtils.dp2px(context, 10);
@@ -614,6 +707,12 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             }
         };
         context.registerReceiver(wifiReciver, wifiFilter);
+        IntentFilter rr = new IntentFilter();
+        rr.addAction(ACTION_ADD_TORRENT);
+        rr.addAction(ACTION_DELETE_TORRENT);
+        rr.addAction(ACTION_START_TORRENT);
+        rr.addAction(ACTION_STOP_TORRENT);
+        context.registerReceiver(remoteCommands, rr);
 
         if (active()) {
             saveDelay();
@@ -695,6 +794,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         if (wifiReciver != null) {
             context.unregisterReceiver(wifiReciver);
             wifiReciver = null;
+        }
+        if (remoteCommands != null) {
+            context.unregisterReceiver(remoteCommands);
+            remoteCommands = null;
         }
 
         TorrentService.stopService(context);
@@ -950,12 +1053,11 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             s = s.trim();
             if (s.isEmpty())
                 continue;
-            int len = HASH_LEN;
-            if (s.length() % len == 0) {
+            if (s.length() % HASH_LEN == 0) {
                 int index = 0;
                 // check all are 40 bytes hex strings
                 while (index < s.length()) {
-                    String mag = s.substring(index, index + len);
+                    String mag = s.substring(index, index + HASH_LEN);
                     index += mag.length();
                     try {
                         new BigInteger(mag, 16);
@@ -1075,9 +1177,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     public Torrent find(String hash) {
+        hash = hash.toLowerCase();
         for (int i = 0; i < torrents.size(); i++) {
             Torrent tt = torrents.get(i);
-            if (tt.hash.equals(hash))
+            if (tt.hash.toLowerCase().equals(hash))
                 return tt;
         }
         return null;
