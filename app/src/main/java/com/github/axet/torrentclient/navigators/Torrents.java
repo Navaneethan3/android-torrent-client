@@ -123,15 +123,20 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                 if (a.equals(PLAY)) {
                     Storage.Torrent t = storage.find(intent.getLongExtra("torrent", -1));
                     play(t);
-                } else if (a.equals(STOP)) {
+                }
+                if (a.equals(STOP)) {
                     Storage.Torrent t = storage.find(intent.getLongExtra("torrent", -1));
                     stop(t);
+                }
+                if (a.equals(Storage.REMOTE_ACTION)) {
+                    notifyDataSetChanged();
                 }
             }
         };
         IntentFilter fi = new IntentFilter();
         fi.addAction(PLAY);
         fi.addAction(STOP);
+        fi.addAction(Storage.REMOTE_ACTION);
         getContext().registerReceiver(receiver, fi);
     }
 
