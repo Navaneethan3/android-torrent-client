@@ -114,13 +114,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:background="?attr/search_rating_bg"
+                        android:background="?attr/toolbar_icon_bg"
                         android:clickable="false"
                         android:gravity="center"
                         android:src="@drawable/ic_fiber_new_black_24dp"
                         android:tint="?attr/colorAccent" />
 
-                    <include layout="@layout/search_rating" />
+                    <include layout="@layout/toolbar_icon" />
 
                     <FrameLayout
                         android:id="@+id/search_header_toolbar_favs"
@@ -134,7 +134,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:background="?attr/search_rating_bg"
+                            android:background="?attr/toolbar_icon_bg"
                             android:clickable="false"
                             android:gravity="center"
                             android:src="@drawable/ic_star_black_24dp"
@@ -142,7 +142,7 @@
 
                         <TextView
                             android:id="@+id/search_header_toolbar_favs_name"
-                            style="@style/tops_style_light"
+                            style="@style/toolbar_icon_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
@@ -154,7 +154,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:background="?attr/search_rating_bg"
+                        android:background="?attr/toolbar_icon_bg"
                         android:clickable="false"
                         android:gravity="center"
                         android:src="@drawable/ic_search_black_24dp"

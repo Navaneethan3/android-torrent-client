@@ -68,7 +68,7 @@ public class TorrentPlayer {
     public static final String PLAYER_STOP = TorrentPlayer.class.getCanonicalName() + ".PLAYER_STOP";
     public static final String PLAYER_PAUSE = TorrentPlayer.class.getCanonicalName() + ".PLAYER_PAUSE";
 
-    public static String CONTENTTYPE_PDF = "application/pdf";
+    public static final String CONTENTTYPE_PDF = "application/pdf";
 
     Context context;
     Storage.Torrent torrent;
@@ -312,7 +312,7 @@ public class TorrentPlayer {
     Decoder[] DECODERS = new Decoder[]{RAR, ZIP};
 
     public static String getType(PlayerFile f) {
-        return TorrentContentProvider.getTypeByName(f.getName());
+        return Storage.getTypeByName(f.getName());
     }
 
     public static boolean isVideo(String type) {

@@ -869,7 +869,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         }
         for (int i = toolbar.getChildCount() - 1; i >= 0; i--) {
             View v = toolbar.getChildAt(i);
-            if (v.getId() == R.id.search_header_toolbar_tops) {
+            if (v.getId() == R.id.toolbar_icon) {
                 toolbar.removeView(v);
             }
         }
@@ -1004,9 +1004,11 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
         for (String key : tops.keySet()) {
             final String url = tops.get(key);
-            View v = inflater.inflate(R.layout.search_rating, null);
+            View v = inflater.inflate(R.layout.toolbar_icon, null);
             v.setTag(key);
-            TextView text = (TextView) v.findViewById(R.id.search_header_toolbar_tops_name);
+            ImageView iv = (ImageView) v.findViewById(R.id.toolbar_icon_image);
+            iv.setImageResource(R.drawable.ic_sort_black_24dp);
+            TextView text = (TextView) v.findViewById(R.id.toolbar_icon_text);
             text.setText(key);
             v.setOnClickListener(new View.OnClickListener() {
                 @Override

@@ -6,7 +6,7 @@
         android:title="@string/storage_path" />
 
     <com.github.axet.torrentclient.widgets.MultiEditListPreference
-        android:defaultValue="udp://tracker.openbittorrent.com:80\nudp://tracker.kicks-ass.net:80/announce"
+        android:defaultValue="udp://tracker.openbittorrent.com:80\nudp://tracker.leechers-paradise.org:6969"
         android:key="announces_list"
         android:summary="@string/pref_announce_summary"
         android:title="@string/pref_announce_title" />

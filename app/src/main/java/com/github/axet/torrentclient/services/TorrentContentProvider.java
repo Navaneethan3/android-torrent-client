@@ -45,14 +45,10 @@ import java.util.HashSet;
 public class TorrentContentProvider extends StorageProvider {
     public static String TAG = TorrentContentProvider.class.getSimpleName();
 
-    public static final String CONTENTTYPE_OCTETSTREAM = "application/octet-stream";
-    public static final String CONTENTTYPE_OPUS = "audio/opus";
-    public static final String CONTENTTYPE_OGG = "audio/ogg";
-
     public static final String FILE_PREFIX = "player";
     public static final String FILE_SUFFIX = ".tmp";
 
-    public static int HASH_SIZE = 40;
+    public static final int HASH_SIZE = 40;
 
     protected static ProviderInfo info;
 
@@ -66,22 +62,7 @@ public class TorrentContentProvider extends StorageProvider {
 
     public static String getTypeByPath(String filePath) {
         String ext = MimeTypeMap.getFileExtensionFromUrl(Uri.encode(filePath));
-        return getTypeByName(ext);
-    }
-
-    public static String getTypeByName(String fileName) {
-        String ext = Storage.getExt(fileName);
-        if (ext == null || ext.isEmpty()) {
-            return CONTENTTYPE_OCTETSTREAM; // replace 'null'
-        }
-        ext = ext.toLowerCase();
-        switch (ext) {
-            case "opus":
-                return CONTENTTYPE_OPUS; // android missing
-            case "ogg":
-                return CONTENTTYPE_OGG; // replace 'application/ogg'
-        }
-        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+        return Storage.getTypeByName(ext);
     }
 
     public static Uri getUriForFile(String hash, String file) {
