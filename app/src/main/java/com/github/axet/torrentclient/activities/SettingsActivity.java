@@ -24,6 +24,7 @@ import android.support.v7.preference.PreferenceFragmentCompat;
 import android.view.MenuItem;
 import android.widget.Toast;
 
+import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.StoragePathPreferenceCompat;
 import com.github.axet.torrentclient.R;
@@ -44,7 +45,7 @@ import java.io.File;
  * href="http://developer.android.com/guide/topics/ui/settings.html">Settings
  * API Guide</a> for more information on developing a Settings UI.
  */
-public class SettingsActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class SettingsActivity extends AppCompatThemeActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     public static final int RESULT_STORAGE = 1;
 
@@ -81,10 +82,6 @@ public class SettingsActivity extends AppCompatActivity implements SharedPrefere
         }
     };
 
-    int getAppTheme() {
-        return MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark);
-    }
-
     /**
      * Helper method to determine if the device has an extra-large screen. For
      * example, 10" tablets are extra-large.
@@ -116,14 +113,16 @@ public class SettingsActivity extends AppCompatActivity implements SharedPrefere
     }
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(newBase);
+        createTheme(MainApplication.PREFERENCE_THEME, R.string.Theme_Dark, R.style.AppThemeLight, R.style.AppThemeDark);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
-        setTheme(getAppTheme());
         super.onCreate(savedInstanceState);
 
         setupActionBar();
-
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-        shared.registerOnSharedPreferenceChangeListener(this);
 
         getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new GeneralPreferenceFragment()).commit();
     }
@@ -161,11 +160,6 @@ public class SettingsActivity extends AppCompatActivity implements SharedPrefere
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals(MainApplication.PREFERENCE_THEME)) {
-            finish();
-            startActivity(new Intent(this, SettingsActivity.class));
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        }
         if (key.equals(MainApplication.PREFERENCE_STORAGE)) {
             String path = sharedPreferences.getString(MainApplication.PREFERENCE_STORAGE, "");
 
@@ -195,8 +189,6 @@ public class SettingsActivity extends AppCompatActivity implements SharedPrefere
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-        shared.unregisterOnSharedPreferenceChangeListener(this);
     }
 
     @Override

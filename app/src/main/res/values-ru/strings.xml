@@ -2,7 +2,7 @@
     <string name="app_name">Торрент Клиент</string>
 
     <string-array name="themes">
-        <item>Тема Светлая (по умолчанию)</item>
+        <item>Тема Светлая</item>
         <item>Тема Темная</item>
     </string-array>
 
@@ -144,4 +144,5 @@
     <string name="pref_theme_summary">Установить тему приложения (dark / light)</string>
     <string name="open">Открыть</string>
     <string name="no_space_left">Недостаточно свободного места</string>
+    <string name="menu_search">Поиск</string>
 </resources>

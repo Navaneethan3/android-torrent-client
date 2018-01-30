@@ -17,7 +17,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
 import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
 import android.view.Menu;
@@ -39,12 +38,13 @@ import com.getbase.floatingactionbutton.FloatingActionsMenu;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
+import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.SearchView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
-import com.github.axet.torrentclient.widgets.Drawer;
 import com.github.axet.torrentclient.app.EnginesManager;
 import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.MetainfoBuilder;
@@ -57,6 +57,7 @@ import com.github.axet.torrentclient.dialogs.RatesDialogFragment;
 import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
 import com.github.axet.torrentclient.navigators.Torrents;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
+import com.github.axet.torrentclient.widgets.Drawer;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -68,7 +69,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import libtorrent.Libtorrent;
 
-public class MainActivity extends AppCompatActivity implements AbsListView.OnScrollListener,
+public class MainActivity extends AppCompatThemeActivity implements AbsListView.OnScrollListener,
         DialogInterface.OnDismissListener, SharedPreferences.OnSharedPreferenceChangeListener {
     public final static String TAG = MainActivity.class.getSimpleName();
 
@@ -89,8 +90,6 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     Handler handler;
 
     Drawer drawer;
-
-    int themeId;
 
     // not delared locally - used from two places
     FloatingActionsMenu fab;
@@ -162,7 +161,21 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     public interface NavigatorInterface {
         void install(HeaderGridView list);
 
+        void search(String q);
+
+        void searchClose();
+
+        boolean onCreateOptionsMenu(Menu menu);
+
+        boolean onOptionsItemSelected(MenuItem item);
+
         void remove(HeaderGridView list);
+    }
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(newBase);
+        createTheme(MainApplication.PREFERENCE_THEME, R.string.Theme_Dark, R.style.AppThemeLight_NoActionBar, R.style.AppThemeDark_NoActionBar);
     }
 
     public void checkTorrent(long t) {
@@ -209,18 +222,8 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         return (MainApplication) getApplication();
     }
 
-    public void setAppTheme(int id) {
-        super.setTheme(id);
-        themeId = id;
-    }
-
-    int getAppTheme() {
-        return MainApplication.getTheme(this, R.style.AppThemeLight_NoActionBar, R.style.AppThemeDark_NoActionBar);
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        setAppTheme(getAppTheme());
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate");
 
@@ -599,7 +602,55 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
             }
         }
 
+        MenuItem search = menu.findItem(R.id.action_search);
+        final SearchView searchView = (SearchView) search.getActionView();
+        searchView.setOnQueryTextListener(new android.support.v7.widget.SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                searchView.clearFocus();
+                Adapter a = getAdapter();
+                if (a != null && a instanceof MainActivity.NavigatorInterface) {
+                    ((MainActivity.NavigatorInterface) a).search(query);
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
+        searchView.setOnCloseListener(new android.support.v7.widget.SearchView.OnCloseListener() {
+            @Override
+            public boolean onClose() {
+                Adapter a = getAdapter();
+                if (a != null && a instanceof MainActivity.NavigatorInterface) {
+                    ((MainActivity.NavigatorInterface) a).searchClose();
+                }
+                return true;
+            }
+        });
+
+        menu.findItem(R.id.action_home).setVisible(false);
+        menu.findItem(R.id.action_login).setVisible(false);
+
+        ListAdapter a = getAdapter();
+        if (a instanceof NavigatorInterface) {
+            ((NavigatorInterface) a).onCreateOptionsMenu(menu);
+        }
+
         return true;
+    }
+
+    ListAdapter getAdapter() {
+        ListAdapter a = list.getAdapter();
+        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
+            a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
+        }
+        if (a != null && a instanceof HeaderViewListAdapter) {
+            a = ((HeaderViewListAdapter) a).getWrappedAdapter();
+        }
+        return a;
     }
 
     public void close() {
@@ -737,6 +788,11 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
             return true;
         }
 
+        ListAdapter a = getAdapter();
+        if (a instanceof NavigatorInterface) {
+            return ((NavigatorInterface) a).onOptionsItemSelected(item);
+        }
+
         return super.onOptionsItemSelected(item);
     }
 
@@ -767,12 +823,6 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
 
         migrateLocalStorage();
 
-        if (themeId != getAppTheme()) {
-            finish();
-            MainActivity.startActivity(this);
-            return;
-        }
-
         refreshUI = new Runnable() {
             @Override
             public void run() {
@@ -781,10 +831,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
                 if (dialog != null)
                     dialog.update();
 
-                ListAdapter a = list.getAdapter();
-                if (a != null && a instanceof HeaderViewListAdapter) {
-                    a = ((HeaderViewListAdapter) a).getWrappedAdapter();
-                }
+                ListAdapter a = getAdapter();
                 if (a instanceof TorrentFragmentInterface) {
                     ((TorrentFragmentInterface) a).update();
                 }
@@ -930,10 +977,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
         if (dialog != null)
             dialog.close();
         dialog = null;
-        ListAdapter a = list.getAdapter();
-        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
-            a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
-        }
+        ListAdapter a = getAdapter();
         if (a instanceof DialogInterface.OnDismissListener) {
             ((DialogInterface.OnDismissListener) a).onDismiss(dialogInterface);
         }
@@ -1186,10 +1230,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     }
 
     public boolean active(ListAdapter s) {
-        Adapter a = list.getAdapter();
-        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
-            a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
-        }
+        Adapter a = getAdapter();
         return s == a;
     }
 
@@ -1215,11 +1256,7 @@ public class MainActivity extends AppCompatActivity implements AbsListView.OnScr
     }
 
     public void show(NavigatorInterface nav) {
-        Adapter a = list.getAdapter();
-        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
-            a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
-        }
-
+        Adapter a = getAdapter();
         if (a != null && a instanceof MainActivity.NavigatorInterface) {
             ((MainActivity.NavigatorInterface) a).remove(list);
         }
