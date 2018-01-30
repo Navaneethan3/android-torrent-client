@@ -17,6 +17,7 @@ import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.PopupMenu;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -41,6 +42,7 @@ import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -60,6 +62,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     int selected = -1;
 
+    ArrayList<Storage.Torrent> filter = null;
     Context context;
     MainActivity main;
     TorrentDialogFragment dialog;
@@ -155,8 +158,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
     }
 
     public void updateStorage() {
-        for (int i = 0; i < getCount(); i++) {
-            Storage.Torrent t = getItem(i);
+        for (int i = 0; i < storage.count(); i++) {
+            Storage.Torrent t = storage.torrent(i);
             if (Libtorrent.torrentActive(t.t)) {
                 t.update();
             }
@@ -181,11 +184,15 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     @Override
     public int getCount() {
+        if (filter != null)
+            return filter.size();
         return storage.count();
     }
 
     @Override
     public Storage.Torrent getItem(int i) {
+        if (filter != null)
+            return filter.get(i);
         return storage.torrent(i);
     }
 
@@ -522,6 +529,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         }
 
         storage.clearUnreadCount();
+
+        main.invalidateOptionsMenu();
     }
 
     public void remove(HeaderGridView list) {
@@ -616,5 +625,37 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         }
 
         storage.start(t);
+    }
+
+    @Override
+    public void search(String q) {
+        q = q.toLowerCase();
+        filter = new ArrayList<>();
+        for (int i = 0; i < storage.count(); i++) {
+            Storage.Torrent t = storage.torrent(i);
+            if (t.name().toLowerCase().contains(q))
+                filter.add(t);
+            else if (t.hash.toLowerCase().contains(q))
+                filter.add(t);
+        }
+        notifyDataSetChanged();
+    }
+
+    @Override
+    public void searchClose() {
+        filter = null;
+        notifyDataSetChanged();
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        return false;
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        menu.findItem(R.id.action_home).setVisible(false);
+        menu.findItem(R.id.action_login).setVisible(false);
+        return true;
     }
 }

@@ -2,13 +2,13 @@
     <string name="app_name">Torrent Client</string>
 
     <string-array name="themes">
-        <item>Theme White (default)</item>
+        <item>Theme White</item>
         <item>Theme Dark</item>
     </string-array>
 
     <string-array name="themes_values" translatable="false">
-        <item>Theme_White</item>
-        <item>Theme_Dark</item>
+        <item>@string/Theme_Light</item>
+        <item>@string/Theme_Dark</item>
     </string-array>
 
     <string name="navigation_drawer_open">Open navigation drawer</string>
@@ -145,4 +145,5 @@
     <string name="pref_theme_summary">Set application theme (dark / light)</string>
     <string name="open">Open</string>
     <string name="no_space_left">No space left</string>
+    <string name="menu_search">Search</string>
 </resources>

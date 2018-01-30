@@ -18,6 +18,8 @@ import android.util.Base64;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -124,14 +126,13 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     };
     ProgressBar header_progress; // progressbar / button
     View header_stop; // stop image
-    View header_search; // search button
-    TextView searchText;
 
     ViewGroup toolbar;
     View toolbar_news;
     View toolbar_favs;
     TextView toolbar_favs_name;
     int toolbarIndex = -1;
+    View toolbar_search;
 
     // footer data
     View footer;
@@ -699,22 +700,8 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         }
         messageProgress();
 
-        searchText = (TextView) header.findViewById(R.id.search_header_text);
-        header_search = header.findViewById(R.id.search_header_search);
         header_progress = (ProgressBar) header.findViewById(R.id.search_header_progress);
         header_stop = header.findViewById(R.id.search_header_stop);
-
-        searchText.setText(lastSearch);
-        searchText.setOnEditorActionListener(new TextView.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    header_search.performClick();
-                    return true;
-                }
-                return false;
-            }
-        });
 
         header_progress.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -723,101 +710,11 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
             }
         });
 
-        updateHeaderButtons();
-
-        final Map<String, String> search = engine.getMap("search");
-        header_search.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                clearList();
-                selectToolbar(toolbar.findViewById(R.id.search_header_toolbar_search));
-                request(new Runnable() {
-                    @Override
-                    public void run() {
-                        String s = searchText.getText().toString();
-                        s = s.toLowerCase(EN);
-                        search(search, s, new Runnable() {
-                            @Override
-                            public void run() {
-                                requestCancel(); // destory looper thread
-                            }
-                        });
-                    }
-                }, null);
-            }
-        });
-
-        View home = header.findViewById(R.id.search_header_home);
-        home.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (dialog != null)
-                    return;
-
-                Map<String, String> home = Search.this.engine.getMap("home");
-
-                String url = home.get("get");
-                String head = home.get("head");
-                String js = home.get("js");
-                String js_post = home.get("js_post");
-
-                BrowserDialogFragment d = BrowserDialogFragment.create(head, url, http.getCookies(), js, js_post);
-                dialog = d;
-                d.show(main.getSupportFragmentManager(), "");
-            }
-        });
-
-        View login = header.findViewById(R.id.search_header_login);
-        login.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (dialog != null)
-                    return;
-
-                Map<String, String> login = Search.this.engine.getMap("login");
-
-                String url = login.get("details");
-                String head = login.get("details_head");
-
-                String l = null;
-                String p = null;
-
-                if (login.get("post") != null) {
-                    l = login.get("post_login");
-                    p = login.get("post_password");
-                }
-
-                // TODO get
-
-                if (l == null && p == null) {
-                    LoginDialogFragment d = LoginDialogFragment.create(head, url, http.getCookies());
-                    dialog = d;
-                    d.show(main.getSupportFragmentManager(), "");
-                } else {
-                    LoginDialogFragment d = LoginDialogFragment.create(head, url, http.getCookies(), lastLogin);
-                    dialog = d;
-                    d.show(main.getSupportFragmentManager(), "");
-                }
-            }
-        });
-
-        if (engine.getMap("login") == null) {
-            login.setVisibility(View.GONE);
-            Map<String, String> h = Search.this.engine.getMap("home");
-            if (h != null)
-                home.setVisibility(View.VISIBLE);
-            else
-                home.setVisibility(View.GONE);
-        } else {
-            login.setVisibility(View.VISIBLE);
-            home.setVisibility(View.GONE);
-        }
-
         toolbar = (ViewGroup) header.findViewById(R.id.search_header_toolbar);
         toolbar_news = header.findViewById(R.id.search_header_toolbar_news);
         toolbar_favs = header.findViewById(R.id.search_header_toolbar_favs);
         toolbar_favs_name = (TextView) toolbar_favs.findViewById(R.id.search_header_toolbar_favs_name);
-        final View toolbar_search = header.findViewById(R.id.search_header_toolbar_search);
+        toolbar_search = header.findViewById(R.id.search_header_toolbar_search);
         final Map<String, String> news = engine.getMap("news");
         final Map<String, String> top = getEngine("top", Crawl.CrawlDbHelper.SEARCH);
         if (news == null && top == null) {
@@ -899,16 +796,11 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
             gridUpdate(nextSearch);
         gridUpdate();
 
-        handler.post(new Runnable() {
-            @Override
-            public void run() {
-                // hide keyboard on search completed
-                InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-                imm.showSoftInputFromInputMethod(searchText.getWindowToken(), 0);
-            }
-        });
-
         openDefaultInstall();
+
+        updateHeaderButtons();
+
+        main.invalidateOptionsMenu();
     }
 
     void openDefaultInstall() {
@@ -986,7 +878,6 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     @Override
     public void remove(HeaderGridView list) {
         handler.removeCallbacks(message_panel_progress);
-        lastSearch = searchText.getText().toString();
         list.removeHeaderView(header);
         list.removeFooterView(footer);
         if (grid != null) {
@@ -1044,7 +935,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         for (int i = 0; i < toolbar.getChildCount(); i++) {
             View c = toolbar.getChildAt(i);
             ImageView cc = getCheckBox(c);
-            if (c == v) {
+            if (c == v || cc == v) {
                 toolbarIndex = i;
                 int[] states = new int[]{
                         android.R.attr.state_checked,
@@ -1079,11 +970,11 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         if (thread == null) {
             header_progress.setVisibility(View.INVISIBLE);
             header_stop.setVisibility(View.INVISIBLE);
-            header_search.setVisibility(View.VISIBLE);
+            toolbar_search.setVisibility(View.VISIBLE);
         } else {
             header_progress.setVisibility(View.VISIBLE);
             header_stop.setVisibility(View.VISIBLE);
-            header_search.setVisibility(View.INVISIBLE);
+            toolbar_search.setVisibility(View.INVISIBLE);
         }
     }
 
@@ -1186,7 +1077,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
         header_progress.setVisibility(View.VISIBLE);
         header_stop.setVisibility(View.VISIBLE);
-        header_search.setVisibility(View.GONE);
+        toolbar_search.setVisibility(View.GONE);
 
         thread = new Thread(new Runnable() {
             @Override
@@ -1964,10 +1855,6 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
         updateFooterButtons();
 
-        if (list.size() > 0) { // hide keyboard on search sucecful completed
-            hideKeyboard();
-        }
-
         notifyDataSetChanged();
     }
 
@@ -2031,16 +1918,6 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         http.update(context);
-    }
-
-    public void hideKeyboard() {
-        handler.post(new Runnable() { // not always works on first call, use 'handler'
-            @Override
-            public void run() {
-                InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-                imm.hideSoftInputFromWindow(searchText.getWindowToken(), 0);
-            }
-        });
     }
 
     // delete entry from EngineManager, 'trash' icon
@@ -2175,9 +2052,6 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
         notifyDataSetChanged();
 
-        if (count > 0)
-            hideKeyboard();
-
         if (done != null)
             done.run();
     }
@@ -2223,5 +2097,99 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         updateFavCount();
         notifyDataSetChanged();
         updateFooterButtons();
+    }
+
+    @Override
+    public void search(final String q) {
+        final Map<String, String> search = engine.getMap("search");
+        clearList();
+        selectToolbar(toolbar_search);
+        request(new Runnable() {
+            @Override
+            public void run() {
+                String qq = q.toLowerCase(EN);
+                search(search, qq, new Runnable() {
+                    @Override
+                    public void run() {
+                        requestCancel(); // destory looper thread
+                    }
+                });
+            }
+        }, null);
+    }
+
+    @Override
+    public void searchClose() {
+    }
+
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.action_home) {
+            if (dialog != null)
+                return true;
+
+            Map<String, String> home = Search.this.engine.getMap("home");
+
+            String url = home.get("get");
+            String head = home.get("head");
+            String js = home.get("js");
+            String js_post = home.get("js_post");
+
+            BrowserDialogFragment d = BrowserDialogFragment.create(head, url, http.getCookies(), js, js_post);
+            dialog = d;
+            d.show(main.getSupportFragmentManager(), "");
+        }
+
+        if (id == R.id.action_login) {
+            if (dialog != null)
+                return true;
+
+            Map<String, String> login = Search.this.engine.getMap("login");
+
+            String url = login.get("details");
+            String head = login.get("details_head");
+
+            String l = null;
+            String p = null;
+
+            if (login.get("post") != null) {
+                l = login.get("post_login");
+                p = login.get("post_password");
+            }
+
+            // TODO get
+
+            if (l == null && p == null) {
+                LoginDialogFragment d = LoginDialogFragment.create(head, url, http.getCookies());
+                dialog = d;
+                d.show(main.getSupportFragmentManager(), "");
+            } else {
+                LoginDialogFragment d = LoginDialogFragment.create(head, url, http.getCookies(), lastLogin);
+                dialog = d;
+                d.show(main.getSupportFragmentManager(), "");
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        MenuItem menuLogin = menu.findItem(R.id.action_login);
+        MenuItem menuHome = menu.findItem(R.id.action_home);
+        if (engine.getMap("login") == null) {
+            menuLogin.setVisible(false);
+            Map<String, String> h = Search.this.engine.getMap("home");
+            if (h != null)
+                menuHome.setVisible(true);
+            else
+                menuHome.setVisible(false);
+        } else {
+            menuLogin.setVisible(true);
+            menuHome.setVisible(false);
+        }
+        return true;
     }
 }

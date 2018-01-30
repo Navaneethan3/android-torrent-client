@@ -22,5 +22,7 @@
 -dontwarn com.github.axet.wget.**
 -dontwarn org.apache.commons.**
 
+-keep class com.github.axet.androidlibrary.widgets.SearchView {*;}
+
 -keep class go.** {*;}
 -keep class libtorrent.** {*;}

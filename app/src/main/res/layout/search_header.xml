@@ -20,78 +20,6 @@
             android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <FrameLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center">
-
-                    <ImageButton
-                        android:id="@+id/search_header_home"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_marginLeft="5dp"
-                        android:layout_marginRight="5dp"
-                        android:src="@drawable/ic_home_black_24dp"
-                        android:tint="?attr/colorAccent" />
-
-                    <ImageButton
-                        android:id="@+id/search_header_login"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_marginLeft="5dp"
-                        android:layout_marginRight="5dp"
-                        android:src="@drawable/ic_vpn_key_black_24dp"
-                        android:tint="?attr/colorAccent" />
-                </FrameLayout>
-
-                <EditText
-                    android:id="@+id/search_header_text"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:imeOptions="actionSearch"
-                    android:singleLine="true"
-                    android:text=""
-                    android:textColor="?attr/titleColor" />
-
-                <FrameLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginLeft="5dp">
-
-                    <ImageButton
-                        android:id="@+id/search_header_search"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_search_black_24dp"
-                        android:tint="?attr/colorAccent" />
-
-                    <ProgressBar
-                        android:id="@+id/search_header_progress"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:indeterminateOnly="true" />
-
-                    <ImageView
-                        android:id="@+id/search_header_stop"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_stop_black_24dp"
-                        android:tint="?attr/colorAccent" />
-                </FrameLayout>
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/search_header_toolbar_parent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -149,6 +77,11 @@
                             android:text="10200" />
                     </FrameLayout>
 
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center">
+
                     <ImageButton
                         android:id="@+id/search_header_toolbar_search"
                         android:layout_width="wrap_content"
@@ -159,6 +92,22 @@
                         android:gravity="center"
                         android:src="@drawable/ic_search_black_24dp"
                         android:tint="?attr/colorAccent" />
+
+                        <ProgressBar
+                            android:id="@+id/search_header_progress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:indeterminateOnly="true" />
+
+                        <ImageView
+                            android:id="@+id/search_header_stop"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_stop_black_24dp"
+                            android:tint="?attr/colorAccent" />
+                    </FrameLayout>
                 </com.github.axet.androidlibrary.widgets.EqualLinearLayout>
             </LinearLayout>
         </LinearLayout>
