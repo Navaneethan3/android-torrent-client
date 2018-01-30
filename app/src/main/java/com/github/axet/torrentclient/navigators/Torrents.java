@@ -267,6 +267,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                                     Uri f = storage.child(t.path, t.name());
                                     storage.delete(f);
                                     storage.remove(t);
+                                    if (filter != null)
+                                        filter.remove(t);
                                     Tag.setTag(view, TYPE_DELETED, -1);
                                     select(-1);
                                     main.updateUnread();
@@ -289,6 +291,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                                 }
                                 t.stop();
                                 storage.remove(t);
+                                if (filter != null)
+                                    filter.remove(t);
                                 Tag.setTag(view, TYPE_DELETED, -1);
                                 select(-1);
                                 main.updateUnread();
