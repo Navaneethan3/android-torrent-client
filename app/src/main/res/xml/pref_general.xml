@@ -37,7 +37,7 @@
         android:title="@string/pref_optimization_title" />
 
     <ListPreference
-        android:defaultValue="Theme_White"
+        android:defaultValue="@string/Theme_Light"
         android:entries="@array/themes"
         android:entryValues="@array/themes_values"
         android:key="theme"
