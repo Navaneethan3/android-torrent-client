@@ -175,7 +175,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(newBase);
-        createTheme(MainApplication.PREFERENCE_THEME, R.string.Theme_Dark, R.style.AppThemeLight_NoActionBar, R.style.AppThemeDark_NoActionBar);
     }
 
     public void checkTorrent(long t) {
@@ -220,6 +219,22 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public MainApplication getApp() {
         return (MainApplication) getApplication();
+    }
+
+    @Override
+    public int getAppTheme() {
+        return MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark);
+    }
+
+    public ListAdapter getAdapter() {
+        ListAdapter a = list.getAdapter();
+        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
+            a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
+        }
+        if (a != null && a instanceof HeaderViewListAdapter) {
+            a = ((HeaderViewListAdapter) a).getWrappedAdapter();
+        }
+        return a;
     }
 
     @Override
@@ -640,17 +655,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         }
 
         return true;
-    }
-
-    ListAdapter getAdapter() {
-        ListAdapter a = list.getAdapter();
-        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
-            a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
-        }
-        if (a != null && a instanceof HeaderViewListAdapter) {
-            a = ((HeaderViewListAdapter) a).getWrappedAdapter();
-        }
-        return a;
     }
 
     public void close() {
@@ -1288,4 +1292,5 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             return; // delayed init
         show(torrents);
     }
+
 }
