@@ -223,7 +223,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     @Override
     public int getAppTheme() {
-        return MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark);
+        return MainApplication.getTheme(this, R.style.AppThemeLight_NoActionBar, R.style.AppThemeDark_NoActionBar);
     }
 
     public ListAdapter getAdapter() {
