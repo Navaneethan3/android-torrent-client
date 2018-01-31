@@ -46,7 +46,7 @@ import java.io.File;
  * href="http://developer.android.com/guide/topics/ui/settings.html">Settings
  * API Guide</a> for more information on developing a Settings UI.
  */
-public class SettingsActivity extends AppCompatSettingsThemeActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class SettingsActivity extends AppCompatSettingsThemeActivity {
 
     public static final int RESULT_STORAGE = 1;
 
@@ -170,6 +170,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity implements 
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        super.onSharedPreferenceChanged(sharedPreferences, key);
         if (key.equals(MainApplication.PREFERENCE_STORAGE)) {
             String path = sharedPreferences.getString(MainApplication.PREFERENCE_STORAGE, "");
 
