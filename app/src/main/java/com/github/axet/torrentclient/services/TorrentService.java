@@ -91,16 +91,18 @@ public class TorrentService extends Service {
                 new Intent(context, TorrentService.class).setAction(TorrentService.SHOW_ACTIVITY),
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-        NotificationCompat.BigTextStyle style = new NotificationCompat.BigTextStyle();
-        style.setBigContentTitle(title);
-        style.bigText(text);
+        RemoteViews view = new RemoteViews(context.getPackageName(), MainApplication.getTheme(context,
+                R.layout.notifictaion_done_light,
+                R.layout.notifictaion_done_dark));
+        view.setTextViewText(R.id.notification_title, title);
+        view.setTextViewText(R.id.notification_text, text);
 
         builder.setContentIntent(main);
         builder.setAutoCancel(true);
         builder.setLights(Color.BLUE, 500, 500);
-        builder.setStyle(style);
         Uri alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         builder.setSound(alarmSound);
+        builder.setContent(view);
 
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         manager.notify(NOTIFICATION_DOWNLOAD_ICON + i, builder.build());
