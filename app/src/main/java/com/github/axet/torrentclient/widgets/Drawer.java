@@ -51,8 +51,12 @@ import com.mikepenz.materialdrawer.model.interfaces.IDrawerItem;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.net.Inet6Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 
@@ -651,15 +655,21 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
             info.add(Libtorrent.port(i));
         }
 
-        String str = "";
+        StringBuilder str = new StringBuilder();
         for (String ip : info) {
-            str += ip + "\n";
+            str.append(ip);
+            str.append("\n");
         }
-        str = str.trim();
-
+        final String ss = str.toString().trim();
 
         TextView textView = (TextView) navigationHeader.findViewById(R.id.torrent_ip);
-        textView.setText(str);
+        textView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Toast.makeText(context, ss, Toast.LENGTH_SHORT).show();
+            }
+        });
+        textView.setText(ss);
 
         View portButton = navigationHeader.findViewById(R.id.torrent_port_button);
         ImageView portIcon = (ImageView) navigationHeader.findViewById(R.id.torrent_port_icon);
