@@ -77,8 +77,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
 
         PreferenceManager.setDefaultValues(this, R.xml.pref_general, false);
 
-        Context context = this;
-        context.setTheme(getUserTheme());
+        setTheme(getUserTheme());
     }
 
     public void createThread(Runnable run) {
