@@ -103,7 +103,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     Intent delayedIntent;
     Runnable delayedInit;
 
-    BroadcastReceiver screenreceiver;
+    ScreenReceiver screenreceiver;
 
     EnginesManager engies;
 
@@ -411,22 +411,15 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             }
         });
 
-        screenreceiver = new BroadcastReceiver() {
+        screenreceiver = new ScreenReceiver(this) {
             @Override
             public void onReceive(Context context, Intent intent) {
-                if (intent.getAction().equals(Intent.ACTION_SCREEN_OFF)) {
-                    Log.d(TAG, "Screen OFF");
-                    if (drawer.isDrawerOpen()) {
-                        drawer.closeDrawer();
-                    }
-                    moveTaskToBack(true);
+                super.onReceive(context, intent);
+                if (drawer.isDrawerOpen()) {
+                    drawer.closeDrawer();
                 }
             }
         };
-        IntentFilter screenfilter = new IntentFilter();
-        screenfilter.addAction(Intent.ACTION_SCREEN_ON);
-        screenfilter.addAction(Intent.ACTION_SCREEN_OFF);
-        registerReceiver(screenreceiver, screenfilter);
 
         final MainApplication app = getApp();
 
@@ -694,7 +687,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         }
 
         if (screenreceiver != null) {
-            unregisterReceiver(screenreceiver);
+            screenreceiver.close();
             screenreceiver = null;
         }
 
