@@ -92,10 +92,11 @@ public class TorrentService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
         RemoteViews view = new RemoteViews(context.getPackageName(), MainApplication.getTheme(context,
-                R.layout.notifictaion_done_light,
-                R.layout.notifictaion_done_dark));
+                R.layout.notifictaion_recording_light,
+                R.layout.notifictaion_recording_dark));
         view.setTextViewText(R.id.notification_title, title);
         view.setTextViewText(R.id.notification_text, text);
+        view.setViewVisibility(R.id.notification_player, View.GONE);
 
         builder.setContentIntent(main);
         builder.setAutoCancel(true);

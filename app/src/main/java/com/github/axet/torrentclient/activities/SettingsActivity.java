@@ -204,8 +204,8 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
 
     @Override
     public void onBackPressed() {
-        MainActivity.startActivity(this);
         finish();
+        MainActivity.startActivity(this);
     }
 
     /**
