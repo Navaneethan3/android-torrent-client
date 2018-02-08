@@ -14,11 +14,11 @@
 
     <include android:id="@+id/torrent_files_toolbar" layout="@layout/torrent_files_toolbar" />
 
-    <ListView
+    <com.github.axet.androidlibrary.widgets.TreeListView
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/torrent_files_toolbar"
-        tools:listitem="@layout/torrent_files_item"></ListView>
+        tools:listitem="@layout/torrent_files_item" />
 
 </RelativeLayout>
