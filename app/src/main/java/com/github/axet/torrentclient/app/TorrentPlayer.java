@@ -726,6 +726,18 @@ public class TorrentPlayer {
             }
 
             @Override
+            public void onSeekProcessed() {
+            }
+
+            @Override
+            public void onPositionDiscontinuity(int reason) {
+            }
+
+            @Override
+            public void onShuffleModeEnabledChanged(boolean shuffleModeEnabled) {
+            }
+
+            @Override
             public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
                 if (playbackState == Player.STATE_READY) {
                     ; // getDuration();
@@ -738,10 +750,6 @@ public class TorrentPlayer {
             public void onPlayerError(ExoPlaybackException error) {
                 Log.d(TAG, "Playing error", error);
                 next(playingIndex + 1);
-            }
-
-            @Override
-            public void onPositionDiscontinuity() {
             }
 
             @Override
