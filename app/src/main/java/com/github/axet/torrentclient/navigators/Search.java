@@ -7,7 +7,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.os.AsyncTask;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
@@ -16,18 +16,14 @@ import android.support.v7.app.AlertDialog;
 import android.text.Html;
 import android.util.Base64;
 import android.util.Log;
-import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebView;
-import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -38,6 +34,7 @@ import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
+import com.github.axet.androidlibrary.widgets.UriImagesAdapter;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -82,7 +79,7 @@ import static com.github.axet.torrentclient.navigators.Crawl.CRAWL_SHOW;
 import static com.github.axet.torrentclient.navigators.Crawl.EN;
 import static com.github.axet.torrentclient.navigators.Crawl.getLong;
 
-public class Search extends BaseAdapter implements DialogInterface.OnDismissListener,
+public class Search extends UriImagesAdapter implements DialogInterface.OnDismissListener,
         UnreadCountDrawable.UnreadCount, MainActivity.NavigatorInterface,
         SharedPreferences.OnSharedPreferenceChangeListener {
     public static final String TAG = Search.class.getSimpleName();
@@ -93,9 +90,6 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     Context context;
     MainActivity main;
     ArrayList<SearchItem> list = new ArrayList<>();
-
-    HashMap<SearchItem, DownloadImageTask> downloadsItems = new HashMap<>();
-    HashMap<View, DownloadImageTask> downloadsViews = new HashMap<>();
 
     BrowserDialogFragment dialog;
 
@@ -410,86 +404,13 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         }
     }
 
-    class DownloadImageTask extends AsyncTask<SearchItem, Void, Bitmap> {
-        SearchItem item;
-        public HashSet<View> views = new HashSet<>(); // one task can set multiple ImageView's, except reused ones
-        Bitmap result;
-        HttpProxyClient httpImages; // keep separated, to make requestCancel work
-
-        public DownloadImageTask(View v) {
-            httpImages = new HttpProxyClient() {
-                @Override
-                protected CloseableHttpClient build(HttpClientBuilder builder) {
-                    builder.setUserAgent(Search.USER_AGENT); // search requests shold go from desktop browser
-                    return super.build(builder);
-                }
-            };
-            httpImages.update(context);
-            httpImages.setCookieStore(http.getCookieStore());
-            views.add(v);
-        }
-
-        void loadImage() {
-            for (int i = 0; i < 3; i++) {
-                try {
-                    HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
-                    w.download();
-                    if (w.getError() != null)
-                        throw new RuntimeException(w.getError() + " : " + w.getUrl());
-                    byte[] buf = w.getBuf();
-                    result = BitmapFactory.decodeByteArray(buf, 0, buf.length);
-                } catch (RuntimeException e) {
-                    Log.e(TAG, "DownloadImageTask", e);
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException ee) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                }
-            }
-        }
-
-        protected Bitmap doInBackground(SearchItem... items) {
-            item = items[0];
-
-            try {
-                detailsLoad(httpImages, item);
-            } catch (RuntimeException e) {
-                post(e);
-                return null;
-            }
-
-            if (item.image == null || item.image.isEmpty())
-                return null;
-
-            loadImage();
-
-            return result;
-        }
-
-        void setImage() {
-            if (result != null) {
-                item.imageBitmap = result;
-            }
-            for (View i : views)
-                updateView(item, i);
-        }
-
-        protected void onPostExecute(Bitmap result) {
-            item.update = true;
-            downloadsItems.remove(item);
-            for (View i : views)
-                downloadsViews.remove(i);
-            setImage();
-        }
-    }
-
     public interface HtmlUpdateListener {
         void update(String html);
     }
 
     public Search(MainActivity m) {
+        super(m);
+
         this.main = m;
         this.context = m;
         this.handler = new Handler();
@@ -1050,16 +971,7 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
     }
 
     void clearDownloads() {
-        for (View item : downloadsViews.keySet()) {
-            DownloadImageTask t = downloadsViews.get(item);
-            t.cancel(true);
-        }
-        downloadsViews.clear();
-        for (SearchItem item : downloadsItems.keySet()) {
-            DownloadImageTask t = downloadsItems.get(item);
-            t.cancel(true);
-        }
-        downloadsItems.clear();
+        super.clearTasks();
     }
 
     void clearList() {
@@ -1218,30 +1130,79 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
 
         final SearchItem item = getItem(position);
 
-        DownloadImageTask task = downloadsViews.get(convertView);
-        if (task != null) { // reuse imageview
-            task.views.remove(convertView);
-        }
-        task = downloadsItems.get(item);
-        if (task != null) { // add new ImageView to populate on finish
-            task.views.add(convertView);
-        }
         if (!item.update) {
             boolean needDownloadImage = item.image != null && item.imageBitmap == null;
             boolean needCallUpdate = item.search.get("update") != null;
             if (needDownloadImage || needCallUpdate) {
-                if (task == null) {
-                    task = new DownloadImageTask(convertView);
-                    task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, item); // RejectedExecutionException
-                }
-                downloadsItems.put(item, task);
-                downloadsViews.put(convertView, task);
+                getView(item, convertView);
             }
         }
 
-        updateView(item, convertView);
+        updateItemView(item, convertView);
 
         return convertView;
+    }
+
+    @Override
+    public Bitmap downloadImageTask(UriImagesAdapter.DownloadImageTask task) {
+        HttpProxyClient httpImages = new HttpProxyClient() {
+            @Override
+            protected CloseableHttpClient build(HttpClientBuilder builder) {
+                builder.setUserAgent(Search.USER_AGENT); // search requests shold go from desktop browser
+                return super.build(builder);
+            }
+        };
+        httpImages.update(context);
+        httpImages.setCookieStore(http.getCookieStore());
+
+        SearchItem item = (SearchItem) task.item;
+        try {
+            detailsLoad(httpImages, item);
+        } catch (RuntimeException e) {
+            post(e);
+            return null;
+        }
+
+        if (item.image == null || item.image.isEmpty())
+            return null;
+
+        return loadImage(httpImages, item);
+    }
+
+    Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
+        for (int i = 0; i < 3; i++) {
+            try {
+                HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
+                w.download();
+                if (w.getError() != null)
+                    throw new RuntimeException(w.getError() + " : " + w.getUrl());
+                byte[] buf = w.getBuf();
+                return BitmapFactory.decodeByteArray(buf, 0, buf.length);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "DownloadImageTask", e);
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ee) {
+                    Thread.currentThread().interrupt();
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void downloadTaskDone(DownloadImageTask task) {
+        super.downloadTaskDone(task);
+        SearchItem item = (SearchItem) task.item;
+        if (task.bm != null)
+            item.imageBitmap = task.bm;
+        item.update = true;
+        downloadItems.remove(task.item);
+        for (Object i : task.views) {
+            downloadViews.remove(i);
+            updateItemView(item, (View) i);
+        }
     }
 
     boolean updateImage(SearchItem item) { // pending image extraction?
@@ -1255,12 +1216,12 @@ public class Search extends BaseAdapter implements DialogInterface.OnDismissList
         return true;
     }
 
-    void updateView(final SearchItem item, View convertView) {
+    void updateItemView(final SearchItem item, View convertView) {
         View frame = convertView.findViewById(R.id.search_item_frame);
         View updateProgress = convertView.findViewById(R.id.update_progress);
         ImageView image = (ImageView) convertView.findViewById(R.id.search_item_image);
 
-        if (downloadsItems.containsKey(item)) {
+        if (downloadItems.containsKey(item)) {
             updateProgress.setVisibility(View.VISIBLE);
         } else {
             updateProgress.setVisibility(View.GONE);
