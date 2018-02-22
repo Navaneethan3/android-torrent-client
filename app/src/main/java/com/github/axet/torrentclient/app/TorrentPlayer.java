@@ -714,10 +714,6 @@ public class TorrentPlayer {
         player.prepare(source);
         player.addListener(new Player.EventListener() {
             @Override
-            public void onTimelineChanged(Timeline timeline, Object manifest) {
-            }
-
-            @Override
             public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
             }
 
@@ -758,6 +754,10 @@ public class TorrentPlayer {
 
             @Override
             public void onRepeatModeChanged(int repeatMode) {
+            }
+
+            @Override
+            public void onTimelineChanged(Timeline timeline, Object manifest, int reason) {
             }
         });
     }
