@@ -14,6 +14,7 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.TreeListView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -28,7 +29,7 @@ import libtorrent.Libtorrent;
 
 public class FilesFragment extends Fragment implements MainActivity.TorrentFragmentInterface {
     View v;
-    ListView list;
+    TreeListView list;
     View toolbar;
     View download;
 
@@ -48,8 +49,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
     }
 
     public static class TorFolder extends TorName {
-        public boolean expand;
-        public ArrayList<TorName> files = new ArrayList<>();
+        public TreeListView.TreeNode node;
         long t;
 
         public TorFolder(long t) {
@@ -58,7 +58,8 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
         public boolean getCheck() {
             boolean b = true;
-            for (TorName m : files) {
+            for (TreeListView.TreeNode n : node.nodes) {
+                TorName m = (TorName) n.tag;
                 TorFile k = (TorFile) m;
                 if (!k.getCheck())
                     b = false;
@@ -68,7 +69,8 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
         public void setCheck(boolean b) {
             Libtorrent.torrentFilesCheckFilter(t, fullPath + "/*", b);
-            for (TorName m : files) {
+            for (TreeListView.TreeNode n : node.nodes) {
+                TorName m = (TorName) n.tag;
                 TorFile k = (TorFile) m;
                 k.file.setCheck(b); // update java side runtime data
             }
@@ -76,10 +78,11 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
     }
 
     public static class TorFile extends TorName {
-        public TorFolder folder;
+        public TorFolder parent;
         public long index;
         public libtorrent.File file;
         public long t;
+        public TreeListView.TreeNode node;
 
         public TorFile(long t, long i) {
             this.t = t;
@@ -102,37 +105,23 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
     }
 
-    public static class SortFiles implements Comparator<TorName> {
+    public static class SortFiles implements Comparator<TreeListView.TreeNode> {
         @Override
-        public int compare(TorName file, TorName file2) {
-            return file.path.compareTo(file2.path);
+        public int compare(TreeListView.TreeNode file, TreeListView.TreeNode file2) {
+            TorName f1 = (TorName) file.tag;
+            TorName f2 = (TorName) file2.tag;
+            return f1.path.compareTo(f2.path);
         }
     }
 
-    public static class Files extends BaseAdapter {
+    public static class Files extends TreeListView.TreeAdapter {
         Context context;
         long t;
-        ArrayList<TorName> files = new ArrayList<>();
         HashMap<String, TorFolder> folders = new HashMap<>();
 
         public Files(Context context, long t) {
             this.context = context;
             this.t = t;
-        }
-
-        @Override
-        public int getCount() {
-            return files.size();
-        }
-
-        @Override
-        public TorName getItem(int i) {
-            return files.get(i);
-        }
-
-        @Override
-        public long getItemId(int i) {
-            return i;
         }
 
         @Override
@@ -149,7 +138,8 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             TextView folderName = (TextView) view.findViewById(R.id.torrent_files_folder_name);
             TextView file = (TextView) view.findViewById(R.id.torrent_files_name);
 
-            TorName item = getItem(i);
+            TreeListView.TreeNode n = getItem(i);
+            TorName item = (TorName) n.tag;
 
             if (item instanceof TorFolder) {
                 folder.setVisibility(View.VISIBLE);
@@ -173,21 +163,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                 size.setText(MainApplication.formatSize(context, item.size));
 
                 final ImageView expand = (ImageView) view.findViewById(R.id.torrent_files_folder_expand);
-                folder.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        f.expand = !f.expand;
-                        if (f.expand) {
-                            files.addAll(i + 1, f.files);
-                        } else {
-                            files.subList(i + 1, i + f.files.size() + 1).clear();
-                        }
-                        updateTotal();
-                        notifyDataSetChanged();
-                    }
-                });
-
-                if (!f.expand)
+                if (!n.expanded)
                     expand.setImageResource(R.drawable.ic_expand_more_black_24dp);
                 else
                     expand.setImageResource(R.drawable.ic_expand_less_black_24dp);
@@ -240,13 +216,15 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
             String torrentName = Libtorrent.torrentName(t);
 
-            if (files.size() == 0 && l > 0) {
-                files.clear();
+            if (root.nodes.size() == 0 && l > 0) {
+                root.nodes.clear();
                 folders.clear();
                 if (l == 1) {
                     TorFile f = new TorFile(t, 0);
                     f.name = "./" + f.file.getPath();
-                    files.add(f);
+                    TreeListView.TreeNode n = new TreeListView.TreeNode(root, f);
+                    f.node = n;
+                    root.nodes.add(n);
                 } else {
                     for (long i = 0; i < l; i++) {
                         TorFile f = new TorFile(t, i);
@@ -266,43 +244,49 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                                 folder.fullPath = new File(p).getParent();
                                 folder.path = parent;
                                 folder.name = folder.path;
-                                folder.expand = false;
-                                files.add(folder);
+                                TreeListView.TreeNode n = new TreeListView.TreeNode(root, folder);
+                                folder.node = n;
+                                root.nodes.add(n);
                                 folders.put(parent, folder);
                             }
                             folder.size += f.size;
-                            folder.files.add(f);
-                            f.folder = folder;
+                            TreeListView.TreeNode n = new TreeListView.TreeNode(folder.node, f);
+                            f.node = n;
+                            folder.node.nodes.add(n);
+                            f.parent = folder;
                         }
-                        if (f.folder == null)
-                            files.add(f);
-                    }
-                    for (TorName n : files) {
-                        if (n instanceof TorFolder) {
-                            TorFolder m = (TorFolder) n;
-                            Collections.sort(m.files, new SortFiles());
+                        if (f.parent == null) {
+                            TreeListView.TreeNode n = new TreeListView.TreeNode(root, f);
+                            f.node = n;
+                            root.nodes.add(n);
                         }
                     }
-                    Collections.sort(files, new SortFiles());
+                    for (TreeListView.TreeNode n : root.nodes) {
+                        if (n.tag instanceof TorFolder) {
+                            TorFolder m = (TorFolder) n.tag;
+                            Collections.sort(m.node.nodes, new SortFiles());
+                        }
+                    }
+                    Collections.sort(root.nodes, new SortFiles());
                 }
             }
 
-            notifyDataSetChanged();
+            load();
         }
 
         public void checkAll() {
             Libtorrent.torrentFilesCheckAll(t, true);
-            for (TorName f : files) {
-                if (f instanceof TorFolder) {
-                    TorFolder n = (TorFolder) f;
-                    for (TorName k : n.files) {
-                        TorFile m = (TorFile) k;
+            for (TreeListView.TreeNode n : root.nodes) {
+                if (n.tag instanceof TorFolder) {
+                    TorFolder f = (TorFolder) n.tag;
+                    for (TreeListView.TreeNode k : f.node.nodes) {
+                        TorFile m = (TorFile) k.tag;
                         m.file.setCheck(true); // update java side runtime data
                     }
                 }
-                if (f instanceof TorFile) {
-                    TorFile n = (TorFile) f;
-                    n.file.setCheck(true); // update java side runtime data
+                if (n.tag instanceof TorFile) {
+                    TorFile f = (TorFile) n.tag;
+                    f.file.setCheck(true); // update java side runtime data
                 }
             }
             updateTotal();
@@ -311,17 +295,17 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
         public void checkNone() {
             Libtorrent.torrentFilesCheckAll(t, false);
-            for (TorName f : files) {
-                if (f instanceof TorFolder) {
-                    TorFolder n = (TorFolder) f;
-                    for (TorName k : n.files) {
-                        TorFile m = (TorFile) k;
+            for (TreeListView.TreeNode n : root.nodes) {
+                if (n.tag instanceof TorFolder) {
+                    TorFolder f = (TorFolder) n.tag;
+                    for (TreeListView.TreeNode k : f.node.nodes) {
+                        TorFile m = (TorFile) k.tag;
                         m.file.setCheck(false); // update java side runtime data
                     }
                 }
-                if (f instanceof TorFile) {
-                    TorFile n = (TorFile) f;
-                    n.file.setCheck(false); // update java side runtime data
+                if (n.tag instanceof TorFile) {
+                    TorFile f = (TorFile) n.tag;
+                    f.file.setCheck(false); // update java side runtime data
                 }
             }
             updateTotal();
@@ -329,7 +313,6 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
 
         public void updateTotal() {
-
         }
     }
 
@@ -359,7 +342,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             }
         });
 
-        list = (ListView) v.findViewById(R.id.list);
+        list = (TreeListView) v.findViewById(R.id.list);
 
         toolbar = v.findViewById(R.id.torrent_files_toolbar);
 

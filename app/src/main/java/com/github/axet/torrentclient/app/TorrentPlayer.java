@@ -714,15 +714,23 @@ public class TorrentPlayer {
         player.prepare(source);
         player.addListener(new Player.EventListener() {
             @Override
-            public void onTimelineChanged(Timeline timeline, Object manifest) {
-            }
-
-            @Override
             public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
             }
 
             @Override
             public void onLoadingChanged(boolean isLoading) {
+            }
+
+            @Override
+            public void onSeekProcessed() {
+            }
+
+            @Override
+            public void onPositionDiscontinuity(int reason) {
+            }
+
+            @Override
+            public void onShuffleModeEnabledChanged(boolean shuffleModeEnabled) {
             }
 
             @Override
@@ -741,15 +749,15 @@ public class TorrentPlayer {
             }
 
             @Override
-            public void onPositionDiscontinuity() {
-            }
-
-            @Override
             public void onPlaybackParametersChanged(PlaybackParameters playbackParameters) {
             }
 
             @Override
             public void onRepeatModeChanged(int repeatMode) {
+            }
+
+            @Override
+            public void onTimelineChanged(Timeline timeline, Object manifest, int reason) {
             }
         });
     }

@@ -23,6 +23,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.TreeListView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -181,7 +182,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             }
         });
 
-        list = new ListView(getContext());
+        list = new TreeListView(getContext());
 
         list.addHeaderView(header);
 
