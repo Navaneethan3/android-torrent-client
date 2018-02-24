@@ -1105,26 +1105,28 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
     }
 
     @Override
+    public int getViewTypeCount() {
+        return 2;
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        if (gridView != null) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
+
+    @Override
     public View getView(final int position, View convertView, final ViewGroup parent) {
         LayoutInflater inflater = LayoutInflater.from(getContext());
-
-        if (convertView != null) {
-            if (gridView != null) {
-                if ((int) convertView.getTag() != R.layout.search_item_grid)
-                    convertView = null;
-            } else {
-                if ((int) convertView.getTag() != R.layout.search_item_list)
-                    convertView = null;
-            }
-        }
 
         if (convertView == null) {
             if (gridView != null) {
                 convertView = inflater.inflate(R.layout.search_item_grid, parent, false);
-                convertView.setTag(R.layout.search_item_grid);
             } else {
                 convertView = inflater.inflate(R.layout.search_item_list, parent, false);
-                convertView.setTag(R.layout.search_item_list);
             }
         }
 
@@ -1134,17 +1136,24 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
             boolean needDownloadImage = item.image != null && item.imageBitmap == null;
             boolean needCallUpdate = item.search.get("update") != null;
             if (needDownloadImage || needCallUpdate) {
-                getView(item, convertView);
+                downloadTask(item, convertView);
+                return convertView;
             }
         }
 
-        updateItemView(item, convertView);
+        downloadTaskClean(convertView);
+        downloadTaskUpdate(null, item, convertView);
 
         return convertView;
     }
 
     @Override
     public Bitmap downloadImageTask(UriImagesAdapter.DownloadImageTask task) {
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            return null;
+        }
         HttpProxyClient httpImages = new HttpProxyClient() {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {
@@ -1193,16 +1202,11 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
     @Override
     public void downloadTaskDone(DownloadImageTask task) {
-        super.downloadTaskDone(task);
         SearchItem item = (SearchItem) task.item;
         if (task.bm != null)
             item.imageBitmap = task.bm;
         item.update = true;
-        downloadItems.remove(task.item);
-        for (Object i : task.views) {
-            downloadViews.remove(i);
-            updateItemView(item, (View) i);
-        }
+        super.downloadTaskDone(task);
     }
 
     boolean updateImage(SearchItem item) { // pending image extraction?
@@ -1216,12 +1220,16 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         return true;
     }
 
-    void updateItemView(final SearchItem item, View convertView) {
+    @Override
+    public void downloadTaskUpdate(DownloadImageTask task, Object i, Object o) {
+        final SearchItem item = (SearchItem) i;
+        final View convertView = (View) o;
+
         View frame = convertView.findViewById(R.id.search_item_frame);
         View updateProgress = convertView.findViewById(R.id.update_progress);
         ImageView image = (ImageView) convertView.findViewById(R.id.search_item_image);
 
-        if (downloadItems.containsKey(item)) {
+        if (task != null && !task.done) {
             updateProgress.setVisibility(View.VISIBLE);
         } else {
             updateProgress.setVisibility(View.GONE);
