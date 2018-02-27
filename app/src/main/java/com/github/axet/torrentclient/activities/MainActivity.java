@@ -400,7 +400,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             }
         });
 
-        screenreceiver = new ScreenReceiver(this) {
+        screenreceiver = new ScreenReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
                 super.onReceive(context, intent);
@@ -409,6 +409,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 }
             }
         };
+        screenreceiver.registerReceiver(this);
 
         final MainApplication app = getApp();
 
