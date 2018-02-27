@@ -1149,11 +1149,6 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
     @Override
     public Bitmap downloadImageTask(UriImagesAdapter.DownloadImageTask task) {
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            return null;
-        }
         HttpProxyClient httpImages = new HttpProxyClient() {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {

@@ -418,7 +418,7 @@ public class Crawl extends Search {
         public String name; // json 'crawls' name
         public int page;
         public int end; // have end reached? is it full loaded? try end several times
-        public int endPage; // page where end happens. to clear 'end'.
+        public int endPage; // page where end (next==null) happens. to clear 'end'.
         public long last; // last time page were loaded
         public String url;
         public Map<String, String> s; // json 'crawl'
@@ -557,12 +557,17 @@ public class Crawl extends Search {
         long now = System.currentTimeMillis();
         for (String key : crawls.keySet()) {
             State next = crawls.get(key);
-            if (next.end > CRAWL_END) {
+            if (next.end > CRAWL_END) { // have we tried end few times? seems like read end
                 if (next.last + REFRESH_CRAWL > now) {
                     continue;
                 } else {
-                    if (next.next == null) // if we reach the end, and here is no crawl in progress reset page counter
+                    if (next.endPage != 0) { // do we have reached end once? if so, reset crawl
+                        next.next = null;
                         next.page = 0;
+                    } else {
+                        if (next.next == null) // if we reach the end, and here is no crawl in progress reset page counter
+                            next.page = 0;
+                    }
                 }
             }
             if (next.last < last) {
