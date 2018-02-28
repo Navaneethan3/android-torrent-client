@@ -557,7 +557,7 @@ public class Crawl extends Search {
         long now = System.currentTimeMillis();
         for (String key : crawls.keySet()) {
             State next = crawls.get(key);
-            if (next.end > CRAWL_END) { // have we tried end few times? seems like read end
+            if (next.end > CRAWL_END) { // have we tried end few times? seems like real end
                 if (next.last + REFRESH_CRAWL > now) {
                     continue;
                 } else {
