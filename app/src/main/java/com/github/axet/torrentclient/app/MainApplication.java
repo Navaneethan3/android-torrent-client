@@ -29,6 +29,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public static final String UTF8 = "UTF8";
 
     public static final String PREFERENCE_STORAGE = "storage_path";
+    public static final String PREFERENCE_SCREENLOCK = "screen_lock";
     public static final String PREFERENCE_THEME = "theme";
     public static final String PREFERENCE_ANNOUNCE = "announces_list";
     public static final String PREFERENCE_START = "start_at_boot";

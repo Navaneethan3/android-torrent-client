@@ -42,6 +42,7 @@ import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.ScreenlockPreference;
 import com.github.axet.androidlibrary.widgets.SearchView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
@@ -118,12 +119,12 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public static void showLocked(Window w) {
         AppCompatThemeActivity.showLocked(w);
-        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        ScreenlockPreference.showLocked(w, MainApplication.PREFERENCE_SCREENLOCK);
     }
 
     public static void showDialogLocked(Window w) {
         AppCompatThemeActivity.showDialogLocked(w);
-        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        ScreenlockPreference.showLocked(w, MainApplication.PREFERENCE_SCREENLOCK);
     }
 
     public static void startActivity(Context context) {
@@ -850,14 +851,22 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             }
         };
         refresh.run();
+
+        ScreenlockPreference.onResume(this, MainApplication.PREFERENCE_SCREENLOCK);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         Log.d(TAG, "onPause");
-
         refreshUI = null;
+        ScreenlockPreference.onPause(this, MainApplication.PREFERENCE_SCREENLOCK);
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        ScreenlockPreference.onUserInteraction(this, MainApplication.PREFERENCE_SCREENLOCK);
     }
 
     @Override
