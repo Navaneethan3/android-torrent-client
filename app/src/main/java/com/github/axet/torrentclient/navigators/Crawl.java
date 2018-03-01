@@ -774,6 +774,7 @@ public class Crawl extends Search {
                 db.addWord(engine.getName(), s, id);
             }
             if (endDups >= list.size() || endDups > CRAWL_DUPS) { // all items are dups, stop. or dups more 20 for single refresh page
+                state.end++;
                 state.next = null;
                 state.last = System.currentTimeMillis();
                 return;
