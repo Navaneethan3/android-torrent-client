@@ -557,17 +557,12 @@ public class Crawl extends Search {
         long now = System.currentTimeMillis();
         for (String key : crawls.keySet()) {
             State next = crawls.get(key);
-            if (next.end > CRAWL_END) { // have we tried end few times? seems like real end
+            if (next.end > CRAWL_END + 1) { // have we tried end few times? seems like real end
                 if (next.last + REFRESH_CRAWL > now) {
                     continue;
                 } else {
-                    if (next.endPage != 0) { // do we have reached end once? if so, reset crawl
-                        next.next = null;
+                    if (next.next == null) // if we reach the end, and here is no crawl in progress reset page counter
                         next.page = 0;
-                    } else {
-                        if (next.next == null) // if we reach the end, and here is no crawl in progress reset page counter
-                            next.page = 0;
-                    }
                 }
             }
             if (next.last < last) {
