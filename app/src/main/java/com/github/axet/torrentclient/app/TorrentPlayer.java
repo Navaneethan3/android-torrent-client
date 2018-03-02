@@ -411,6 +411,8 @@ public class TorrentPlayer {
 
         @Override
         public void setPlayWhenReady(boolean playWhenReady) {
+            if (player == null)
+                return;
             if (!playWhenReady)
                 player.stop();
             else
@@ -846,6 +848,7 @@ public class TorrentPlayer {
                 Log.d(TAG, "Playing error", error);
                 Exception e = error.getSourceException();
                 if (e != null && e instanceof UnrecognizedInputFormatException) {
+                    boolean p = player.getPlayWhenReady();
                     player.release();
                     player = new MediaPlayer(context, trackSelector, u);
                     player.addListener(new EventListener() {
@@ -862,6 +865,7 @@ public class TorrentPlayer {
                         }
                     });
                     player.prepare(null);
+                    player.setPlayWhenReady(p);
                     return;
                 }
                 next(playingIndex + 1);
