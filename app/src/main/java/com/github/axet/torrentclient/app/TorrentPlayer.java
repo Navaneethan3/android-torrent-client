@@ -844,7 +844,8 @@ public class TorrentPlayer {
             @Override
             public void onPlayerError(ExoPlaybackException error) {
                 Log.d(TAG, "Playing error", error);
-                if (error.getSourceException() instanceof UnrecognizedInputFormatException) {
+                Exception e = error.getSourceException();
+                if (e != null && e instanceof UnrecognizedInputFormatException) {
                     player.release();
                     player = new MediaPlayer(context, trackSelector, u);
                     player.addListener(new EventListener() {
