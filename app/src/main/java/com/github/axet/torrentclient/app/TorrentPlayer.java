@@ -413,10 +413,12 @@ public class TorrentPlayer {
         public void setPlayWhenReady(boolean playWhenReady) {
             if (player == null)
                 return;
-            if (!playWhenReady)
-                player.pause();
-            else
+            if (!playWhenReady) {
+                if (player.isPlaying())
+                    player.pause();
+            } else {
                 player.start();
+            }
         }
 
         @Override
