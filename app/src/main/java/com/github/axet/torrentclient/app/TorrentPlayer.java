@@ -414,7 +414,7 @@ public class TorrentPlayer {
             if (player == null)
                 return;
             if (!playWhenReady)
-                player.stop();
+                player.pause();
             else
                 player.start();
         }
