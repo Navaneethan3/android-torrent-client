@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Handler;
 import android.support.v7.preference.PreferenceManager;
@@ -14,8 +15,11 @@ import android.util.Log;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.PlayerActivity;
+import com.github.axet.torrentclient.dialogs.LoginDialogFragment;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.DefaultLoadControl;
+import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.ExoPlayerFactory;
 import com.google.android.exoplayer2.PlaybackParameters;
@@ -27,6 +31,7 @@ import com.google.android.exoplayer2.extractor.ExtractorsFactory;
 import com.google.android.exoplayer2.source.ExtractorMediaSource;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.source.UnrecognizedInputFormatException;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
@@ -76,9 +81,6 @@ public class TorrentPlayer {
     public String torrentHash;
     public String torrentName;
     Storage storage;
-    BandwidthMeter bandwidthMeter = new DefaultBandwidthMeter();
-    TrackSelection.Factory videoTrackSelectionFactory = new AdaptiveTrackSelection.Factory(bandwidthMeter);
-    TrackSelector trackSelector = new DefaultTrackSelector(videoTrackSelectionFactory);
     SimpleExoPlayer player;
     int playingIndex = -1;
     Uri playingUri;
@@ -362,6 +364,122 @@ public class TorrentPlayer {
         return header;
     }
 
+    public static class MediaPlayer extends SimpleExoPlayer {
+        Context context;
+        android.media.MediaPlayer player;
+        Uri u;
+        Player.EventListener listener;
+
+        public MediaPlayer(Context context, TrackSelector trackSelector, Uri u) {
+            super(new DefaultRenderersFactory(context), trackSelector, new DefaultLoadControl());
+            this.context = context;
+            this.u = u;
+        }
+
+        @Override
+        public void release() {
+            super.release();
+            player.release();
+        }
+
+        @Override
+        public void prepare(MediaSource mediaSource) {
+            player = android.media.MediaPlayer.create(context, u);
+            if (player == null) {
+                listener.onPlayerError(ExoPlaybackException.createForSource(new IOException("failed to open")));
+                return;
+            }
+            player.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(android.media.MediaPlayer mp, int what, int extra) {
+                    listener.onPlayerError(ExoPlaybackException.createForSource(new IOException(what + " " + extra)));
+                    return false;
+                }
+            });
+            player.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(android.media.MediaPlayer mp) {
+                    listener.onPlayerStateChanged(true, Player.STATE_ENDED);
+                }
+            });
+        }
+
+        @Override
+        public long getCurrentPosition() {
+            return player.getCurrentPosition();
+        }
+
+        @Override
+        public void setPlayWhenReady(boolean playWhenReady) {
+            if (!playWhenReady)
+                player.stop();
+            else
+                player.start();
+        }
+
+        @Override
+        public boolean getPlayWhenReady() {
+            return player.isPlaying();
+        }
+
+        @Override
+        public long getDuration() {
+            return player.getDuration();
+        }
+
+        @Override
+        public void seekTo(long positionMs) {
+            player.seekTo((int) positionMs);
+        }
+
+        @Override
+        public void addListener(Player.EventListener listener) {
+            this.listener = listener;
+        }
+    }
+
+    public static class EventListener implements Player.EventListener {
+        @Override
+        public void onTimelineChanged(Timeline timeline, Object manifest, int reason) {
+        }
+
+        @Override
+        public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
+        }
+
+        @Override
+        public void onLoadingChanged(boolean isLoading) {
+        }
+
+        @Override
+        public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
+        }
+
+        @Override
+        public void onRepeatModeChanged(int repeatMode) {
+        }
+
+        @Override
+        public void onShuffleModeEnabledChanged(boolean shuffleModeEnabled) {
+        }
+
+        @Override
+        public void onPlayerError(ExoPlaybackException error) {
+        }
+
+        @Override
+        public void onPositionDiscontinuity(int reason) {
+        }
+
+        @Override
+        public void onPlaybackParametersChanged(PlaybackParameters playbackParameters) {
+        }
+
+        @Override
+        public void onSeekProcessed() {
+        }
+    }
+
     public static class State {
         public Uri state;
         public Uri uri;
@@ -385,7 +503,6 @@ public class TorrentPlayer {
             uri = b.build();
         }
     }
-
 
     public static class SortPlayerFiles implements Comparator<PlayerFile> {
         @Override
@@ -706,33 +823,15 @@ public class TorrentPlayer {
         video = -1; // do not close player, keep seek progress
     }
 
-    void prepare(Uri u) {
+    void prepare(final Uri u) {
+        BandwidthMeter bandwidthMeter = new DefaultBandwidthMeter();
+        TrackSelection.Factory videoTrackSelectionFactory = new AdaptiveTrackSelection.Factory(bandwidthMeter);
+        final TrackSelector trackSelector = new DefaultTrackSelector(videoTrackSelectionFactory);
         player = ExoPlayerFactory.newSimpleInstance(context, trackSelector);
         DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(context, Util.getUserAgent(context, context.getString(R.string.app_name)));
         ExtractorsFactory extractorsFactory = new DefaultExtractorsFactory();
-        MediaSource source = new ExtractorMediaSource(u, dataSourceFactory, extractorsFactory, null, null);
-        player.prepare(source);
-        player.addListener(new Player.EventListener() {
-            @Override
-            public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
-            }
-
-            @Override
-            public void onLoadingChanged(boolean isLoading) {
-            }
-
-            @Override
-            public void onSeekProcessed() {
-            }
-
-            @Override
-            public void onPositionDiscontinuity(int reason) {
-            }
-
-            @Override
-            public void onShuffleModeEnabledChanged(boolean shuffleModeEnabled) {
-            }
-
+        final MediaSource source = new ExtractorMediaSource(u, dataSourceFactory, extractorsFactory, null, null);
+        EventListener e = new EventListener() {
             @Override
             public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
                 if (playbackState == Player.STATE_READY) {
@@ -745,21 +844,30 @@ public class TorrentPlayer {
             @Override
             public void onPlayerError(ExoPlaybackException error) {
                 Log.d(TAG, "Playing error", error);
+                if (error.getSourceException() instanceof UnrecognizedInputFormatException) {
+                    player.release();
+                    player = new MediaPlayer(context, trackSelector, u);
+                    player.addListener(new EventListener() {
+                        @Override
+                        public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
+                            if (playbackState == Player.STATE_ENDED)
+                                next(playingIndex + 1);
+                        }
+
+                        @Override
+                        public void onPlayerError(ExoPlaybackException error) {
+                            Log.d(TAG, "Playing error", error);
+                            next(playingIndex + 1);
+                        }
+                    });
+                    player.prepare(null);
+                    return;
+                }
                 next(playingIndex + 1);
             }
-
-            @Override
-            public void onPlaybackParametersChanged(PlaybackParameters playbackParameters) {
-            }
-
-            @Override
-            public void onRepeatModeChanged(int repeatMode) {
-            }
-
-            @Override
-            public void onTimelineChanged(Timeline timeline, Object manifest, int reason) {
-            }
-        });
+        };
+        player.addListener(e);
+        player.prepare(source);
     }
 
     public void play(SimpleExoPlayerView view) {
