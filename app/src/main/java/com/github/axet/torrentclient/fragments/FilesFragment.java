@@ -14,6 +14,7 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.TreeListView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -125,6 +126,17 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
 
         @Override
+        public int getViewTypeCount() {
+            return 2;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            TreeListView.TreeNode n = getItem(position);
+            return n.nodes.isEmpty() ? 0 : 1;
+        }
+
+        @Override
         public View getView(final int i, View view, ViewGroup viewGroup) {
             LayoutInflater inflater = LayoutInflater.from(context);
 
@@ -206,6 +218,8 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
                 TextView size = (TextView) view.findViewById(R.id.torrent_files_size);
                 size.setText(MainApplication.formatSize(context, item.size));
+
+                view.setBackgroundColor(ThemeUtils.getThemeColor(context, R.attr.colorButtonNormal));
             }
 
             return view;
