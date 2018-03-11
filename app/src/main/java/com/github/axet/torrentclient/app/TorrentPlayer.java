@@ -379,7 +379,8 @@ public class TorrentPlayer {
         @Override
         public void release() {
             super.release();
-            player.release();
+            if (player != null)
+                player.release();
         }
 
         @Override
