@@ -369,6 +369,7 @@ public class TorrentPlayer {
         android.media.MediaPlayer player;
         Uri u;
         Player.EventListener listener;
+        Handler handler = new Handler();
 
         public MediaPlayer(Context context, TrackSelector trackSelector, Uri u) {
             super(new DefaultRenderersFactory(context), trackSelector, new DefaultLoadControl());
@@ -387,7 +388,12 @@ public class TorrentPlayer {
         public void prepare(MediaSource mediaSource) {
             player = android.media.MediaPlayer.create(context, u);
             if (player == null) {
-                listener.onPlayerError(ExoPlaybackException.createForSource(new IOException("failed to open")));
+                handler.post(new Runnable() { // prepare should not call onPlayerError instantly
+                    @Override
+                    public void run() {
+                        listener.onPlayerError(ExoPlaybackException.createForSource(new IOException("failed to open")));
+                    }
+                });
                 return;
             }
             player.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
@@ -407,6 +413,8 @@ public class TorrentPlayer {
 
         @Override
         public long getCurrentPosition() {
+            if (player == null)
+                return 0;
             return player.getCurrentPosition();
         }
 
@@ -425,16 +433,22 @@ public class TorrentPlayer {
 
         @Override
         public boolean getPlayWhenReady() {
+            if (player == null)
+                return false;
             return player.isPlaying();
         }
 
         @Override
         public long getDuration() {
+            if (player == null)
+                return 0;
             return player.getDuration();
         }
 
         @Override
         public void seekTo(long positionMs) {
+            if (player == null)
+                return;
             player.seekTo((int) positionMs);
         }
 
