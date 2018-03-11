@@ -219,7 +219,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                 TextView size = (TextView) view.findViewById(R.id.torrent_files_size);
                 size.setText(MainApplication.formatSize(context, item.size));
 
-                if (((TorFile) item).parent == null)
+                if (f.parent == null)
                     view.setBackgroundColor(0);
                 else
                     view.setBackgroundColor(ThemeUtils.getThemeColor(context, R.attr.colorButtonNormal));
