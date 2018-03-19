@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Handler;
 import android.support.v7.preference.PreferenceManager;
@@ -15,7 +14,6 @@ import android.util.Log;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.PlayerActivity;
-import com.github.axet.torrentclient.dialogs.LoginDialogFragment;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.DefaultLoadControl;
@@ -530,19 +528,16 @@ public class TorrentPlayer {
             List<String> s1 = MainApplication.splitPath(file.getPath());
             List<String> s2 = MainApplication.splitPath(file2.getPath());
 
-            int c = new Integer(s1.size()).compareTo(s2.size());
-            if (c != 0)
-                return c;
-
-            for (int i = 0; i < s1.size(); i++) {
+            int m = Math.min(s1.size(), s2.size());
+            for (int i = 0; i < m; i++) {
                 String p1 = s1.get(i);
                 String p2 = s2.get(i);
-                c = p1.compareTo(p2);
+                int c = p1.compareTo(p2);
                 if (c != 0)
                     return c;
             }
 
-            return 0;
+            return new Integer(s1.size()).compareTo(s2.size());
         }
     }
 
