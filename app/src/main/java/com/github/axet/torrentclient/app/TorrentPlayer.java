@@ -522,44 +522,39 @@ public class TorrentPlayer {
         }
     }
 
+    public static int comparePaths(String f1, String f2) {
+        List<String> s1 = MainApplication.splitPath(f1);
+        List<String> s2 = MainApplication.splitPath(f2);
+
+        int c = Integer.valueOf(s1.size()).compareTo(s2.size());
+        if (c != 0) { // not same folder, compare only parent folders
+            s1.remove(s1.size() - 1);
+            s2.remove(s2.size() - 1);
+        }
+
+        int m = Math.min(s1.size(), s2.size());
+        for (int i = 0; i < m; i++) {
+            String p1 = s1.get(i);
+            String p2 = s2.get(i);
+            int c2 = p1.compareTo(p2);
+            if (c2 != 0)
+                return c2;
+        }
+
+        return c;
+    }
+
     public static class SortPlayerFiles implements Comparator<PlayerFile> {
         @Override
         public int compare(TorrentPlayer.PlayerFile file, TorrentPlayer.PlayerFile file2) {
-            List<String> s1 = MainApplication.splitPath(file.getPath());
-            List<String> s2 = MainApplication.splitPath(file2.getPath());
-
-            int m = Math.min(s1.size(), s2.size());
-            for (int i = 0; i < m; i++) {
-                String p1 = s1.get(i);
-                String p2 = s2.get(i);
-                int c = p1.compareTo(p2);
-                if (c != 0)
-                    return c;
-            }
-
-            return new Integer(s1.size()).compareTo(s2.size());
+            return comparePaths(file.getPath(), file2.getPath());
         }
     }
 
     public static class SortArchiveFiles implements Comparator<ArchiveFile> {
         @Override
         public int compare(ArchiveFile file, ArchiveFile file2) {
-            List<String> s1 = MainApplication.splitPath(file.getPath());
-            List<String> s2 = MainApplication.splitPath(file2.getPath());
-
-            int c = new Integer(s1.size()).compareTo(s2.size());
-            if (c != 0)
-                return c;
-
-            for (int i = 0; i < s1.size(); i++) {
-                String p1 = s1.get(i);
-                String p2 = s2.get(i);
-                c = p1.compareTo(p2);
-                if (c != 0)
-                    return c;
-            }
-
-            return 0;
+            return comparePaths(file.getPath(), file2.getPath());
         }
     }
 
