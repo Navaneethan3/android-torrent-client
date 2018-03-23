@@ -522,7 +522,7 @@ public class TorrentPlayer {
         }
     }
 
-    public static int comparePaths(String f1, String f2) {
+    public static int compareFiles(String f1, String f2) { // can point to files only, no folders
         List<String> s1 = MainApplication.splitPath(f1);
         List<String> s2 = MainApplication.splitPath(f2);
 
@@ -547,14 +547,14 @@ public class TorrentPlayer {
     public static class SortPlayerFiles implements Comparator<PlayerFile> {
         @Override
         public int compare(TorrentPlayer.PlayerFile file, TorrentPlayer.PlayerFile file2) {
-            return comparePaths(file.getPath(), file2.getPath());
+            return compareFiles(file.getPath(), file2.getPath());
         }
     }
 
     public static class SortArchiveFiles implements Comparator<ArchiveFile> {
         @Override
         public int compare(ArchiveFile file, ArchiveFile file2) {
-            return comparePaths(file.getPath(), file2.getPath());
+            return compareFiles(file.getPath(), file2.getPath());
         }
     }
 
