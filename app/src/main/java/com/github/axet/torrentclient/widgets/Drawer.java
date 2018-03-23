@@ -46,6 +46,7 @@ import com.github.axet.torrentclient.net.TorProxy;
 import com.mikepenz.fastadapter.adapters.ItemAdapter;
 import com.mikepenz.materialdrawer.DrawerBuilder;
 import com.mikepenz.materialdrawer.model.PrimaryDrawerItem;
+import com.mikepenz.materialdrawer.model.SecondaryDrawerItem;
 import com.mikepenz.materialdrawer.model.SectionDrawerItem;
 import com.mikepenz.materialdrawer.model.interfaces.IDrawerItem;
 
@@ -415,6 +416,22 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                 .withIconTintingEnabled(true)
                 .withSelectable(false);
         list.add(navadd);
+
+        SecondaryDrawerItem desc = new SecondaryDrawerItem() {
+            @Override
+            public void bindView(ViewHolder viewHolder) {
+                super.bindView(viewHolder);
+                View name = viewHolder.itemView.findViewById(R.id.material_drawer_name);
+                name.setVisibility(View.GONE);
+                TextView t = (TextView) viewHolder.itemView.findViewById(R.id.material_drawer_description);
+                t.setLines(-1);
+                t.setSingleLine(false);
+            }
+        };
+        desc.withDescription(R.string.more_engines);
+        desc.withIconTintingEnabled(false);
+        desc.withSelectable(false);
+        list.add(desc);
 
         update(list);
     }
