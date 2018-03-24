@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingBottom="@dimen/activity_vertical_margin"
     android:paddingLeft="@dimen/activity_horizontal_margin"
     android:paddingRight="@dimen/activity_horizontal_margin"
     app:layout_behavior="@string/appbar_scrolling_view_behavior"
@@ -64,6 +63,7 @@
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_above="@id/toolbar_bottom"
         android:layout_below="@id/space"
         android:clipChildren="false"
         android:clipToPadding="false"
@@ -71,4 +71,15 @@
         android:paddingBottom="72dp"
         android:stretchMode="columnWidth"
         android:verticalSpacing="2dp" />
+
+    <FrameLayout
+        android:id="@+id/toolbar_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:visibility="invisible"
+        tools:visibility="visible">
+
+        <include layout="@layout/toolbar_bottom" />
+    </FrameLayout>
 </RelativeLayout>

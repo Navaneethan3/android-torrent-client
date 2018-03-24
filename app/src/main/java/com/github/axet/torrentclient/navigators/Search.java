@@ -148,6 +148,7 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
     HeaderGridView grid;
     View gridView;
+    boolean gridShow; // user preference show grid or list
 
     HtmlUpdateListener htmlupdate;
 
@@ -501,15 +502,31 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
     @Override
     public void install(final HeaderGridView list) {
+        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+
         this.grid = list;
         this.gridView = null;
+        this.gridShow = shared.getBoolean(MainApplication.PREFERENCE_GRID, true);
 
         list.setAdapter(null); // old phones crash to addHeader
 
-        LayoutInflater inflater = LayoutInflater.from(context);
+        final LayoutInflater inflater = LayoutInflater.from(context);
 
         header = inflater.inflate(R.layout.search_header, null, false);
         footer = inflater.inflate(R.layout.search_footer, null, false);
+
+        View toolbar_grid = main.toolbarBottom.findViewById(R.id.search_bottom_toolbar_grid);
+        toolbar_grid.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                gridShow = !gridShow;
+                SharedPreferences.Editor edit = shared.edit();
+                edit.putBoolean(MainApplication.PREFERENCE_GRID, gridShow);
+                edit.commit();
+                gridUpdate();
+                notifyDataSetChanged();
+            }
+        });
 
         footer_progress = (ProgressBar) footer.findViewById(R.id.search_footer_progress);
         footer_stop = footer.findViewById(R.id.search_footer_stop);
@@ -777,16 +794,22 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
     }
 
     void gridUpdate() {
+        ImageView toolbar_grid = (ImageView) main.toolbarBottom.findViewById(R.id.search_bottom_toolbar_grid);
+        toolbar_grid.setImageResource(gridShow ? R.drawable.ic_view_list_black_24dp : R.drawable.ic_view_module_black_24dp);
+        main.toolbarBottom.setVisibility(View.INVISIBLE);
         if (grid == null) // after remove() do not update grid but Search.adapter
             return;
         if (gridView != null) {
-            grid.setNumColumns(GridView.AUTO_FIT);
-            grid.setColumnWidth(gridView.getLayoutParams().width);
-            grid.setStretchMode(GridView.STRETCH_SPACING);
-            grid.requestLayout();
-        } else { // restore original xml
-            gridRestore();
+            main.toolbarBottom.setVisibility(View.VISIBLE);
+            if (gridShow) {
+                grid.setNumColumns(GridView.AUTO_FIT);
+                grid.setColumnWidth(gridView.getLayoutParams().width);
+                grid.setStretchMode(GridView.STRETCH_SPACING);
+                grid.requestLayout();
+                return;
+            }
         }
+        gridRestore();
     }
 
     void gridRestore() {
@@ -1111,7 +1134,7 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
     @Override
     public int getItemViewType(int position) {
-        if (gridView != null) {
+        if (gridView != null && gridShow) {
             return 1;
         } else {
             return 0;
@@ -1123,7 +1146,7 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         LayoutInflater inflater = LayoutInflater.from(getContext());
 
         if (convertView == null) {
-            if (gridView != null) {
+            if (gridView != null && gridShow) {
                 convertView = inflater.inflate(R.layout.search_item_grid, parent, false);
             } else {
                 convertView = inflater.inflate(R.layout.search_item_list, parent, false);

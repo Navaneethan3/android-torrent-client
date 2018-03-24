@@ -54,7 +54,6 @@
                 android:tint="?attr/colorAccent"
                 android:visibility="gone"
                 tools:visibility="visible" />
-
         </LinearLayout>
     </LinearLayout>
 
@@ -95,7 +94,6 @@
                         android:text="122.112.11.11:3434\n122.112.11.11:3434"
                         android:textColor="?android:attr/textColorSecondary" />
                 </com.github.axet.androidlibrary.widgets.TextMax>
-
             </LinearLayout>
 
             <LinearLayout
@@ -119,5 +117,4 @@
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-
 </LinearLayout>

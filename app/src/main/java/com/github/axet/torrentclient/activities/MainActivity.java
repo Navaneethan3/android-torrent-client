@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     ProgressBar progress;
     HeaderGridView list;
     View empty;
-    Handler handler;
+    Handler handler = new Handler();
 
     Drawer drawer;
 
@@ -116,6 +116,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     TextView fab_status;
     Storage storage;
     OpenChoicer choicer;
+    public View toolbarBottom;
 
     public static void showLocked(Window w) {
         AppCompatThemeActivity.showLocked(w);
@@ -237,11 +238,11 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
+        toolbarBottom = findViewById(R.id.toolbar_bottom);
+
         drawer = new Drawer(this, toolbar);
 
         engies = new EnginesManager(this);
-
-        handler = new Handler();
 
         fab = (FloatingActionsMenu) findViewById(R.id.fab);
 
