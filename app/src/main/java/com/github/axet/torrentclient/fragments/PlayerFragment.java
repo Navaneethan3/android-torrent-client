@@ -365,6 +365,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                         }
                         if (item.getItemId() == R.id.action_hide) {
                             Libtorrent.torrentFilesCheck(t, f.index, false);
+                            update();
                             return true;
                         }
                         return false;
