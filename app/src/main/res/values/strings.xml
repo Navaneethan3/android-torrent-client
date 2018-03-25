@@ -147,4 +147,5 @@
     <string name="no_space_left">No space left</string>
     <string name="menu_search">Search</string>
     <string name="more_engines">Get more Search Engines from \'About\' menu</string>
+    <string name="hide_from_playlist">Hide</string>
 </resources>
