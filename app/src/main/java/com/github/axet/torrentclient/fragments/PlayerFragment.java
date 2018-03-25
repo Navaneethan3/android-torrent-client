@@ -363,6 +363,10 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                             shareIntent(getContext(), f.uri, type, f.getName());
                             return true;
                         }
+                        if (item.getItemId() == R.id.action_hide) {
+                            Libtorrent.torrentFilesCheck(t, f.index, false);
+                            return true;
+                        }
                         return false;
                     }
                 });

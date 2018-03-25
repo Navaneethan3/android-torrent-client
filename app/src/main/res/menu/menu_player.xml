@@ -12,4 +12,9 @@
         android:orderInCategory="200"
         android:title="@string/ShareAction"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_hide"
+        android:orderInCategory="200"
+        android:title="@string/hide_from_playlist"
+        app:showAsAction="never" />
 </menu>
