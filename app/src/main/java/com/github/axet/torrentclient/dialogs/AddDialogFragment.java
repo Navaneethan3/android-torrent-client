@@ -5,6 +5,8 @@ import android.app.Dialog;
 import android.content.ContentResolver;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
@@ -12,18 +14,20 @@ import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
-import com.github.axet.androidlibrary.widgets.TreeListView;
+import com.github.axet.androidlibrary.widgets.RecyclerViewHeader;
+import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -41,7 +45,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
 
     View v;
     View header;
-    ListView list;
+    TreeRecyclerView list;
     View toolbar;
     View download;
     TextView name;
@@ -182,9 +186,8 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             }
         });
 
-        list = new TreeListView(getContext());
-
-        list.addHeaderView(header);
+        list = new TreeRecyclerView(getContext());
+        list.setLayoutManager(new LinearLayoutManager(getContext()));
 
         v = list;
 
@@ -198,6 +201,8 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         };
 
         list.setAdapter(adapter);
+
+        list.addItemDecoration(new RecyclerViewHeader(header));
 
         View none = header.findViewById(R.id.torrent_files_none);
         none.setOnClickListener(new View.OnClickListener() {
@@ -238,14 +243,14 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
 
         total = (TextView) header.findViewById(R.id.torrent_files_size);
         size = (TextView) header.findViewById(R.id.torrent_size);
-        name = (TextView) v.findViewById(R.id.torrent_name);
+        name = (TextView) header.findViewById(R.id.torrent_name);
         info = header.findViewById(R.id.torrent_add_info_section);
         pieces = (TextView) header.findViewById(R.id.torrent_pieces);
         path = (TextView) header.findViewById(R.id.torrent_add_path);
         check = (ImageView) header.findViewById(R.id.torrent_add_check);
         pview = (Pieces) header.findViewById(R.id.torrent_status_pieces);
 
-        renameButton = v.findViewById(R.id.torrent_add_rename);
+        renameButton = header.findViewById(R.id.torrent_add_rename);
         renameButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -277,7 +282,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             }
         });
 
-        View delete = v.findViewById(R.id.torrent_files_delete);
+        View delete = header.findViewById(R.id.torrent_files_delete);
         delete.setVisibility(View.GONE);
 
         update();

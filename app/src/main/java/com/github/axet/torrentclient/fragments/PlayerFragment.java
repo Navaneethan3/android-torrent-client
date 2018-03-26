@@ -7,7 +7,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.support.v4.app.Fragment;
+import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.PopupMenu;
+import android.support.v7.widget.RecyclerView;
+import android.support.v7.widget.helper.ItemTouchHelper;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
@@ -31,19 +34,21 @@ import com.github.axet.torrentclient.app.TorrentPlayer;
 import org.apache.commons.io.FilenameUtils;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 import libtorrent.Libtorrent;
 
 public class PlayerFragment extends Fragment implements MainActivity.TorrentFragmentInterface {
     View v;
-    ListView list;
+    RecyclerView list;
     View download;
     View empty;
     Files files;
     String torrentName;
     long pendindBytesUpdate; // update every new byte
     long pendindBytesLengthUpdate;
+    int pendindSelected;
     TorrentPlayer player;
     TorrentPlayer.Receiver playerReceiver;
     ImageView play;
@@ -72,7 +77,26 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         context.startActivity(intent);
     }
 
-    public class Files extends BaseAdapter {
+    public static class FilesHolder extends RecyclerView.ViewHolder {
+        public TextView percent;
+        public TextView size;
+        public TextView folder;
+        public TextView file;
+        public TextView archive;
+        public TextView archiveEnd;
+
+        public FilesHolder(View view) {
+            super(view);
+            percent = (TextView) view.findViewById(R.id.torrent_files_percent);
+            size = (TextView) view.findViewById(R.id.torrent_files_size);
+            folder = (TextView) view.findViewById(R.id.torrent_files_folder);
+            file = (TextView) view.findViewById(R.id.torrent_files_name);
+            archive = (TextView) view.findViewById(R.id.torrent_files_archive);
+            archiveEnd = (TextView) view.findViewById(R.id.torrent_files_archive_end);
+        }
+    }
+
+    public class Files extends RecyclerView.Adapter<FilesHolder> {
         public int selected = -1;
 
         public String getFileType(int index) {
@@ -80,75 +104,105 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             return TorrentPlayer.getType(f);
         }
 
+        public void hide(int pos) {
+            final long t = getArguments().getLong("torrent");
+            TorrentPlayer.PlayerFile f = getItem(pos);
+            Libtorrent.torrentFilesCheck(t, f.index, false);
+            update();
+        }
+
         @Override
-        public int getCount() {
+        public FilesHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            LayoutInflater inflater = LayoutInflater.from(getContext());
+            View view = inflater.inflate(R.layout.torrent_player_item, parent, false);
+            return new FilesHolder(view);
+        }
+
+        public TorrentPlayer.PlayerFile getItem(int i) {
+            return player.get(i);
+        }
+
+        @Override
+        public int getItemCount() {
             if (player == null)
                 return 0;
             return player.getSize();
         }
 
         @Override
-        public TorrentPlayer.PlayerFile getItem(int i) {
-            return player.get(i);
-        }
+        public void onBindViewHolder(final FilesHolder h, final int position) {
+            h.itemView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    files.selected = h.getAdapterPosition();
+                    files.notifyDataSetChanged();
+                    playUpdate();
+                }
+            });
+            h.itemView.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    PopupMenu popup = new PopupMenu(getContext(), h.itemView);
+                    MenuInflater inflater = popup.getMenuInflater();
+                    inflater.inflate(R.menu.menu_player, popup.getMenu());
+                    final int pos = h.getAdapterPosition();
+                    popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+                        @Override
+                        public boolean onMenuItemClick(MenuItem item) {
+                            TorrentPlayer.PlayerFile f = files.getItem(pos);
+                            String type = TorrentPlayer.getType(f);
+                            int id = item.getItemId();
+                            if (id == R.id.action_open) {
+                                openIntent(getContext(), f.uri, type, f.getName());
+                                return true;
+                            }
+                            if (id == R.id.action_share) {
+                                shareIntent(getContext(), f.uri, type, f.getName());
+                                return true;
+                            }
+                            if (id == R.id.action_hide) {
+                                files.hide(pos);
+                                return true;
+                            }
+                            return false;
+                        }
+                    });
+                    popup.show();
+                    return true;
+                }
+            });
 
-        @Override
-        public long getItemId(int i) {
-            return i;
-        }
-
-        boolean single(File path) {
-            return path.getName().equals(path);
-        }
-
-        @Override
-        public View getView(int i, View view, ViewGroup viewGroup) {
-            LayoutInflater inflater = LayoutInflater.from(getContext());
-
-            if (view == null) {
-                view = inflater.inflate(R.layout.torrent_player_item, viewGroup, false);
-            }
-
-            if (player != null && player.getPlaying() == i) {
-                view.setBackgroundColor(ThemeUtils.getThemeColor(getContext(), R.attr.player_selection));
+            if (player != null && player.getPlaying() == h.getAdapterPosition()) {
+                h.itemView.setBackgroundColor(ThemeUtils.getThemeColor(getContext(), R.attr.player_selection));
             } else {
-                if (selected == i) {
-                    view.setBackgroundColor(Color.LTGRAY);
+                if (selected == h.getAdapterPosition()) {
+                    h.itemView.setBackgroundColor(Color.LTGRAY);
                 } else {
-                    view.setBackgroundColor(Color.TRANSPARENT);
+                    h.itemView.setBackgroundColor(Color.TRANSPARENT);
                 }
             }
 
-            final long t = getArguments().getLong("torrent");
+            final TorrentPlayer.PlayerFile f = getItem(h.getAdapterPosition());
 
-            final TorrentPlayer.PlayerFile f = getItem(i);
-
-            TextView percent = (TextView) view.findViewById(R.id.torrent_files_percent);
-            percent.setEnabled(false);
+            h.percent.setEnabled(false);
             if (!f.isLoaded())
-                MainApplication.setTextNA(percent, f.getPercent() + "%");
+                MainApplication.setTextNA(h.percent, f.getPercent() + "%");
             else
-                MainApplication.setTextNA(percent, "100%");
+                MainApplication.setTextNA(h.percent, "100%");
 
-            TextView size = (TextView) view.findViewById(R.id.torrent_files_size);
-            size.setText(MainApplication.formatSize(getContext(), f.getLength()));
-
-            TextView folder = (TextView) view.findViewById(R.id.torrent_files_folder);
-            TextView file = (TextView) view.findViewById(R.id.torrent_files_name);
-            TextView archive = (TextView) view.findViewById(R.id.torrent_files_archive);
-            TextView archiveEnd = (TextView) view.findViewById(R.id.torrent_files_archive_end);
+            h.size.setText(MainApplication.formatSize(getContext(), f.getLength()));
 
             if (f.arch != null && f.index == 0) {
-                archive.setVisibility(View.VISIBLE);
-                archive.setText(FilenameUtils.getExtension(f.tor.file.getPath()));
+                h.archive.setVisibility(View.VISIBLE);
+                h.archive.setText(FilenameUtils.getExtension(f.tor.file.getPath()));
             } else {
-                archive.setVisibility(View.GONE);
+                h.archive.setVisibility(View.GONE);
             }
             if (f.arch != null && f.index == (f.count - 1)) {
-                archiveEnd.setVisibility(View.VISIBLE);
-                archiveEnd.setText(FilenameUtils.getExtension(f.tor.file.getPath()));
+                h.archiveEnd.setVisibility(View.VISIBLE);
+                h.archiveEnd.setText(FilenameUtils.getExtension(f.tor.file.getPath()));
             } else {
-                archiveEnd.setVisibility(View.GONE);
+                h.archiveEnd.setVisibility(View.GONE);
             }
 
             String s = f.getPath();
@@ -156,33 +210,31 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             List<String> ss = splitPathFilter(s);
 
             if (ss.size() == 0) {
-                folder.setVisibility(View.GONE);
-                file.setText("./" + s);
+                h.folder.setVisibility(View.GONE);
+                h.file.setText("./" + s);
             } else {
-                if (i == 0) {
+                if (h.getAdapterPosition() == 0) {
                     File p1 = new File(makePath(ss)).getParentFile();
                     if (p1 != null) {
-                        folder.setText("./" + p1.getPath());
-                        folder.setVisibility(View.VISIBLE);
+                        h.folder.setText("./" + p1.getPath());
+                        h.folder.setVisibility(View.VISIBLE);
                     } else {
-                        folder.setVisibility(View.GONE);
+                        h.folder.setVisibility(View.GONE);
                     }
                 } else {
                     File p1 = new File(makePath(ss)).getParentFile();
-                    String s2 = getItem(i - 1).getPath();
+                    String s2 = getItem(h.getAdapterPosition() - 1).getPath();
                     List<String> ss2 = splitPathFilter(s2);
                     File p2 = new File(makePath(ss2)).getParentFile();
                     if (p1 == null || p1.equals(p2)) {
-                        folder.setVisibility(View.GONE);
+                        h.folder.setVisibility(View.GONE);
                     } else {
-                        folder.setText("./" + p1.getPath());
-                        folder.setVisibility(View.VISIBLE);
+                        h.folder.setText("./" + p1.getPath());
+                        h.folder.setVisibility(View.VISIBLE);
                     }
                 }
-                file.setText("./" + ss.get(ss.size() - 1));
+                h.file.setText("./" + ss.get(ss.size() - 1));
             }
-
-            return view;
         }
     }
 
@@ -331,50 +383,12 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             }
         });
 
-        list = (ListView) v.findViewById(R.id.list);
+        list = (RecyclerView) v.findViewById(R.id.list);
+        list.setLayoutManager(new LinearLayoutManager(getContext()));
 
         files = new Files();
 
         list.setAdapter(files);
-        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                files.selected = position;
-                files.notifyDataSetChanged();
-                playUpdate();
-            }
-        });
-        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
-            @Override
-            public boolean onItemLongClick(AdapterView<?> parent, View view, final int position, long id) {
-                PopupMenu popup = new PopupMenu(getContext(), view);
-                MenuInflater inflater = popup.getMenuInflater();
-                inflater.inflate(R.menu.menu_player, popup.getMenu());
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    @Override
-                    public boolean onMenuItemClick(MenuItem item) {
-                        TorrentPlayer.PlayerFile f = files.getItem(position);
-                        String type = TorrentPlayer.getType(f);
-                        if (item.getItemId() == R.id.action_open) {
-                            openIntent(getContext(), f.uri, type, f.getName());
-                            return true;
-                        }
-                        if (item.getItemId() == R.id.action_share) {
-                            shareIntent(getContext(), f.uri, type, f.getName());
-                            return true;
-                        }
-                        if (item.getItemId() == R.id.action_hide) {
-                            Libtorrent.torrentFilesCheck(t, f.index, false);
-                            update();
-                            return true;
-                        }
-                        return false;
-                    }
-                });
-                popup.show();
-                return true;
-            }
-        });
 
         playerPos.setText(MainApplication.formatDuration(getContext(), 0));
         playerDur.setText(MainApplication.formatDuration(getContext(), 0));
@@ -423,7 +437,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             int i = player.getPlaying() - 1;
             if (i < 0)
                 i = 0;
-            list.setSelection(i); // make 1 above
+            list.scrollToPosition(i); // make 1 above
         }
 
         return v;
@@ -459,6 +473,17 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         player.play(i);
     }
 
+    int getSelectedCount(long t) {
+        int count = 0;
+        long l = Libtorrent.torrentFilesCount(t);
+        for (long i = 0; i < l; i++) {
+            TorrentPlayer.TorFile f = new TorrentPlayer.TorFile(i, Libtorrent.torrentFiles(t, i));
+            if (f.file.getCheck())
+                count++;
+        }
+        return count;
+    }
+
     @Override
     public void update() {
         long t = getArguments().getLong("torrent");
@@ -476,15 +501,21 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                 openPlayer(t);
             } else {
                 long p = Libtorrent.torrentPendingBytesCompleted(t);
-                long pp = Libtorrent.torrentPendingBytesLength(t);
+                long pp = Libtorrent.torrentPendingBytesLength(t); // may not changed if files is zero length or part of another peace
+                int ppp = getSelectedCount(t);
                 boolean d = pendindBytesUpdate != p; // downloading
                 boolean u = pendindBytesLengthUpdate != pp; // user selected
-                if (d || u) {
+                boolean c = pendindSelected != ppp;
+                if (d || u || c) {
                     player.update();
                     pendindBytesUpdate = p;
                     pendindBytesLengthUpdate = pp;
-                    if (u)
-                        list.smoothScrollToPosition(player.getPlaying());
+                    pendindSelected = ppp;
+                    if (u) {
+                        int i = player.getPlaying();
+                        if (i > 0)
+                            list.smoothScrollToPosition(i);
+                    }
                 }
             }
         }
