@@ -496,6 +496,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         if (Libtorrent.metaTorrent(t)) {
             if (player == null || player.getTorrent() != t) {
                 openPlayer(t);
+                files.notifyDataSetChanged();
             } else {
                 long p = Libtorrent.torrentPendingBytesCompleted(t);
                 long pp = Libtorrent.torrentPendingBytesLength(t); // may not changed if files is zero length or part of another peace
@@ -513,13 +514,11 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                         if (i > 0)
                             list.smoothScrollToPosition(i);
                     }
+                    files.notifyDataSetChanged();
                 }
             }
         }
         torrentName = Libtorrent.torrentName(t);
-
-        files.notifyDataSetChanged();
-
         updatePlayer();
     }
 
