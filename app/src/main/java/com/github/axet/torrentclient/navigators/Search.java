@@ -7,7 +7,6 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
@@ -24,6 +23,7 @@ import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebView;
+import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -35,6 +35,7 @@ import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.androidlibrary.widgets.UriImagesAdapter;
+import com.github.axet.androidlibrary.widgets.UriImagesListAdapter;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -61,7 +62,6 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -79,7 +79,7 @@ import static com.github.axet.torrentclient.navigators.Crawl.CRAWL_SHOW;
 import static com.github.axet.torrentclient.navigators.Crawl.EN;
 import static com.github.axet.torrentclient.navigators.Crawl.getLong;
 
-public class Search extends UriImagesAdapter implements DialogInterface.OnDismissListener,
+public class Search extends UriImagesListAdapter implements DialogInterface.OnDismissListener,
         UnreadCountDrawable.UnreadCount, MainActivity.NavigatorInterface,
         SharedPreferences.OnSharedPreferenceChangeListener {
     public static final String TAG = Search.class.getSimpleName();
@@ -410,8 +410,6 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
     }
 
     public Search(MainActivity m) {
-        super(m);
-
         this.main = m;
         this.context = m;
         this.handler = new Handler();
@@ -1170,6 +1168,39 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         return convertView;
     }
 
+    Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
+        for (int i = 0; i < 3; i++) {
+            try {
+                HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
+                w.download();
+                if (w.getError() != null)
+                    throw new RuntimeException(w.getError() + " : " + w.getUrl());
+                byte[] buf = w.getBuf();
+                return BitmapFactory.decodeByteArray(buf, 0, buf.length);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "DownloadImageTask", e);
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ee) {
+                    Thread.currentThread().interrupt();
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    boolean updateImage(SearchItem item) { // pending image extraction?
+        String update = item.search.get("update");
+        if (update == null || update.isEmpty())
+            return false;
+        Map<String, String> s = engine.getMap(update);
+        String image = s.get("image");
+        if (image == null || image.isEmpty())
+            return false;
+        return true;
+    }
+
     @Override
     public Bitmap downloadImageTask(UriImagesAdapter.DownloadImageTask task) {
         HttpProxyClient httpImages = new HttpProxyClient() {
@@ -1196,30 +1227,8 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         return loadImage(httpImages, item);
     }
 
-    Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
-        for (int i = 0; i < 3; i++) {
-            try {
-                HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
-                w.download();
-                if (w.getError() != null)
-                    throw new RuntimeException(w.getError() + " : " + w.getUrl());
-                byte[] buf = w.getBuf();
-                return BitmapFactory.decodeByteArray(buf, 0, buf.length);
-            } catch (RuntimeException e) {
-                Log.e(TAG, "DownloadImageTask", e);
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException ee) {
-                    Thread.currentThread().interrupt();
-                    return null;
-                }
-            }
-        }
-        return null;
-    }
-
     @Override
-    public void downloadTaskDone(DownloadImageTask task) {
+    public void downloadTaskDone(UriImagesAdapter.DownloadImageTask task) {
         SearchItem item = (SearchItem) task.item;
         if (task.bm != null)
             item.imageBitmap = task.bm;
@@ -1227,19 +1236,8 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         super.downloadTaskDone(task);
     }
 
-    boolean updateImage(SearchItem item) { // pending image extraction?
-        String update = item.search.get("update");
-        if (update == null || update.isEmpty())
-            return false;
-        Map<String, String> s = engine.getMap(update);
-        String image = s.get("image");
-        if (image == null || image.isEmpty())
-            return false;
-        return true;
-    }
-
     @Override
-    public void downloadTaskUpdate(DownloadImageTask task, Object i, Object o) {
+    public void downloadTaskUpdate(UriImagesAdapter.DownloadImageTask task, Object i, Object o) {
         final SearchItem item = (SearchItem) i;
         final View convertView = (View) o;
 

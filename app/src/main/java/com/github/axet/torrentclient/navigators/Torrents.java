@@ -616,7 +616,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
         if (t.check || t.altered(storage)) {
             Toast.makeText(main, R.string.torrent_altered, Toast.LENGTH_LONG).show();
-            main.checkTorrent(t);
+            t.check();
             return;
         }
 
@@ -625,7 +625,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
         if (free < left) {
             Toast.makeText(main, R.string.no_space_left, Toast.LENGTH_LONG).show();
-            main.checkTorrent(t);
+            t.check();
             t.readonly = true;
             return;
         }
