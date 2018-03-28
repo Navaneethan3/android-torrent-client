@@ -12,9 +12,6 @@ import android.os.Looper;
 import android.preference.PreferenceManager;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
 import android.text.Html;
 import android.util.Base64;
 import android.util.Log;
@@ -26,18 +23,19 @@ import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebView;
+import android.widget.BaseAdapter;
+import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.net.HttpClient;
-import com.github.axet.androidlibrary.widgets.GridAutofitLayoutManager;
-import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
+import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.androidlibrary.widgets.UriImagesAdapter;
-import com.github.axet.androidlibrary.widgets.UriImagesRecyclerAdapter;
+import com.github.axet.androidlibrary.widgets.UriImagesListAdapter;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -81,7 +79,7 @@ import static com.github.axet.torrentclient.navigators.Crawl.CRAWL_SHOW;
 import static com.github.axet.torrentclient.navigators.Crawl.EN;
 import static com.github.axet.torrentclient.navigators.Crawl.getLong;
 
-public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implements DialogInterface.OnDismissListener,
+public class Search extends UriImagesListAdapter implements DialogInterface.OnDismissListener,
         UnreadCountDrawable.UnreadCount, MainActivity.NavigatorInterface,
         SharedPreferences.OnSharedPreferenceChangeListener {
     public static final String TAG = Search.class.getSimpleName();
@@ -148,7 +146,7 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
     String nextText;
     ArrayList<String> nextLast = new ArrayList<>();
 
-    RecyclerView grid;
+    HeaderGridView grid;
     View gridView;
     boolean gridShow; // user preference show grid or list
 
@@ -253,12 +251,6 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
         if (a == null)
             return d;
         return trim(Html.fromHtml(a).toString());
-    }
-
-    public static class SearchHolder extends RecyclerView.ViewHolder {
-        public SearchHolder(View itemView) {
-            super(itemView);
-        }
     }
 
     public static class SearchItem {
@@ -507,7 +499,7 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
     }
 
     @Override
-    public void install(final RecyclerView list) {
+    public void install(final HeaderGridView list) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
         this.grid = list;
@@ -518,8 +510,8 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
 
         final LayoutInflater inflater = LayoutInflater.from(context);
 
-        header = inflater.inflate(R.layout.search_header, list, false);
-        footer = inflater.inflate(R.layout.search_footer, list, false);
+        header = inflater.inflate(R.layout.search_header, null, false);
+        footer = inflater.inflate(R.layout.search_footer, null, false);
 
         View toolbar_grid = main.toolbarBottom.findViewById(R.id.search_bottom_toolbar_grid);
         toolbar_grid.setOnClickListener(new View.OnClickListener() {
@@ -731,11 +723,10 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
                 selectToolbar(toolbar.getChildAt(toolbarIndex));
         }
 
-        HeaderRecyclerAdapter h = new HeaderRecyclerAdapter(this);
-        h.setHeaderView(header);
-        h.setFooterView(footer);
+        list.addHeaderView(header);
+        list.addFooterView(footer);
 
-        list.setAdapter(h);
+        list.setAdapter(this);
 
         if (nextSearch != null)
             gridUpdate(nextSearch);
@@ -749,7 +740,7 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
     }
 
     void openDefaultInstall() {
-        if (getItemCount() == 0)
+        if (getCount() == 0)
             openDefault();
     }
 
@@ -809,7 +800,9 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
         if (gridView != null) {
             main.toolbarBottom.setVisibility(View.VISIBLE);
             if (gridShow) {
-                grid.setLayoutManager(new GridAutofitLayoutManager(context, gridView.getLayoutParams().width));
+                grid.setNumColumns(GridView.AUTO_FIT);
+                grid.setColumnWidth(gridView.getLayoutParams().width);
+                grid.setStretchMode(GridView.STRETCH_SPACING);
                 grid.requestLayout();
                 return;
             }
@@ -818,13 +811,17 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
     }
 
     void gridRestore() {
-        grid.setLayoutManager(new LinearLayoutManager(context));
+        grid.setNumColumns(1);
+        grid.setColumnWidth(GridView.AUTO_FIT);
+        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         grid.requestLayout();
     }
 
     @Override
-    public void remove(RecyclerView list) {
+    public void remove(HeaderGridView list) {
         handler.removeCallbacks(message_panel_progress);
+        list.removeHeaderView(header);
+        list.removeFooterView(footer);
         if (grid != null) {
             gridRestore();
             grid = null;
@@ -1114,10 +1111,11 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
     }
 
     @Override
-    public int getItemCount() {
+    public int getCount() {
         return list.size();
     }
 
+    @Override
     public SearchItem getItem(int i) {
         return list.get(i);
     }
@@ -1125,6 +1123,11 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
     @Override
     public long getItemId(int i) {
         return i;
+    }
+
+    @Override
+    public int getViewTypeCount() {
+        return 2;
     }
 
     @Override
@@ -1137,32 +1140,32 @@ public class Search extends UriImagesRecyclerAdapter<Search.SearchHolder> implem
     }
 
     @Override
-    public SearchHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+    public View getView(final int position, View convertView, final ViewGroup parent) {
         LayoutInflater inflater = LayoutInflater.from(getContext());
-        View convertView;
-        if (gridView != null && gridShow) {
-            convertView = inflater.inflate(R.layout.search_item_grid, parent, false);
-        } else {
-            convertView = inflater.inflate(R.layout.search_item_list, parent, false);
-        }
-        return new SearchHolder(convertView);
-    }
 
-    @Override
-    public void onBindViewHolder(SearchHolder h, int position) {
+        if (convertView == null) {
+            if (gridView != null && gridShow) {
+                convertView = inflater.inflate(R.layout.search_item_grid, parent, false);
+            } else {
+                convertView = inflater.inflate(R.layout.search_item_list, parent, false);
+            }
+        }
+
         final SearchItem item = getItem(position);
 
         if (!item.update) {
             boolean needDownloadImage = item.image != null && item.imageBitmap == null;
             boolean needCallUpdate = item.search.get("update") != null;
             if (needDownloadImage || needCallUpdate) {
-                downloadTask(item, h.itemView);
-                return;
+                downloadTask(item, convertView);
+                return convertView;
             }
         }
 
-        downloadTaskClean(h.itemView);
-        downloadTaskUpdate(null, item, h.itemView);
+        downloadTaskClean(convertView);
+        downloadTaskUpdate(null, item, convertView);
+
+        return convertView;
     }
 
     Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {

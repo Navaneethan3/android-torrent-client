@@ -3,7 +3,6 @@ package com.github.axet.torrentclient.animations;
 import android.annotation.TargetApi;
 import android.os.Build;
 import android.os.Handler;
-import android.support.v7.widget.RecyclerView;
 import android.view.View;
 import android.view.animation.Transformation;
 
@@ -12,7 +11,7 @@ import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.torrentclient.R;
 
 public class RecordingAnimation extends MarginAnimation {
-    RecyclerView list;
+    HeaderGridView list;
 
     View convertView;
 
@@ -25,7 +24,7 @@ public class RecordingAnimation extends MarginAnimation {
     // the only one 'expand' should have control of showChild function.
     static RecordingAnimation atomicExpander;
 
-    public static void apply(final RecyclerView list, final View v, final boolean expand, boolean animate) {
+    public static void apply(final HeaderGridView list, final View v, final boolean expand, boolean animate) {
         apply(new LateCreator() {
             @Override
             public MarginAnimation create() {
@@ -37,7 +36,7 @@ public class RecordingAnimation extends MarginAnimation {
         }, v, expand, animate);
     }
 
-    public RecordingAnimation(RecyclerView list, View v, boolean expand) {
+    public RecordingAnimation(HeaderGridView list, View v, boolean expand) {
         super(v.findViewById(R.id.recording_player), expand);
 
         handler = new Handler();
@@ -53,8 +52,8 @@ public class RecordingAnimation extends MarginAnimation {
         super.init();
 
         {
-            final int paddedTop = list.getPaddingTop();
-            final int paddedBottom = list.getHeight() - list.getPaddingTop() - list.getPaddingBottom();
+            final int paddedTop = list.getListPaddingTop();
+            final int paddedBottom = list.getHeight() - list.getListPaddingTop() - list.getListPaddingBottom();
 
             partial = false;
 
@@ -91,21 +90,21 @@ public class RecordingAnimation extends MarginAnimation {
 
     @TargetApi(19)
     void showChild(float i) {
-        final int paddedTop = list.getPaddingTop();
-        final int paddedBottom = list.getHeight() - list.getPaddingTop() - list.getPaddingBottom();
+        final int paddedTop = list.getListPaddingTop();
+        final int paddedBottom = list.getHeight() - list.getListPaddingTop() - list.getListPaddingBottom();
 
         if (convertView.getTop() < paddedTop) {
             int off = convertView.getTop() - paddedTop;
             if (partial)
                 off = (int) (off * i);
-            list.scrollBy(off, 0);
+            list.scrollListBy(off);
         }
 
         if (convertView.getBottom() > paddedBottom) {
             int off = convertView.getBottom() - paddedBottom;
             if (partial)
                 off = (int) (off * i);
-            list.scrollBy(off, 0);
+            list.scrollListBy(off);
         }
     }
 

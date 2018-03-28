@@ -14,7 +14,6 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.TreeListView;
-import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -28,7 +27,7 @@ import libtorrent.Libtorrent;
 
 public class FilesFragment extends Fragment implements MainActivity.TorrentFragmentInterface {
     View v;
-    TreeRecyclerView list;
+    TreeListView list;
     View toolbar;
     View download;
 
@@ -113,7 +112,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
     }
 
-    public static class FileHolder extends TreeRecyclerView.TreeHolder {
+    public static class FileHolder {
         TextView percent;
         View folder;
         View fc;
@@ -126,7 +125,6 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         TextView size;
 
         public FileHolder(View view) {
-            super(view);
             percent = (TextView) view.findViewById(R.id.torrent_files_percent);
             folder = view.findViewById(R.id.torrent_files_folder);
             fc = view.findViewById(R.id.torrent_files_file);
@@ -140,7 +138,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
     }
 
-    public static class Files extends TreeRecyclerView.TreeAdapter<FileHolder> {
+    public static class Files extends TreeListView.TreeAdapter {
         Context context;
         long t;
         HashMap<String, TorFolder> folders = new HashMap<>();
@@ -151,20 +149,23 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
 
         @Override
+        public int getViewTypeCount() {
+            return 2;
+        }
+
+        @Override
         public int getItemViewType(int position) {
             TreeListView.TreeNode n = getItem(position);
             return n.nodes.isEmpty() ? 0 : 1;
         }
 
         @Override
-        public FileHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public View getView(int position, View convertView, ViewGroup parent) {
             LayoutInflater inflater = LayoutInflater.from(context);
-            View convertView = inflater.inflate(R.layout.torrent_files_item, parent, false);
-            return new FileHolder(convertView);
-        }
+            if (convertView == null)
+                convertView = inflater.inflate(R.layout.torrent_files_item, parent, false);
+            final FileHolder h = new FileHolder(convertView);
 
-        @Override
-        public void onBindViewHolder(final FileHolder h, int position) {
             TreeListView.TreeNode n = getItem(position);
             TorName item = (TorName) n.tag;
 
@@ -230,10 +231,12 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                 h.size.setText(MainApplication.formatSize(context, item.size));
 
                 if (f.parent == null)
-                    h.itemView.setBackgroundColor(0);
+                    convertView.setBackgroundColor(0);
                 else
-                    h.itemView.setBackgroundColor(ThemeUtils.getThemeColor(context, R.attr.colorButtonNormal));
+                    convertView.setBackgroundColor(ThemeUtils.getThemeColor(context, R.attr.colorButtonNormal));
             }
+
+            return convertView;
         }
 
         public void update() {
@@ -367,7 +370,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             }
         });
 
-        list = (TreeRecyclerView) v.findViewById(R.id.list);
+        list = (TreeListView) v.findViewById(R.id.list);
 
         toolbar = v.findViewById(R.id.torrent_files_toolbar);
 

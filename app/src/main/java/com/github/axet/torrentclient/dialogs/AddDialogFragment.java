@@ -20,10 +20,10 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
-import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
+import com.github.axet.androidlibrary.widgets.RecyclerViewHeader;
+import com.github.axet.androidlibrary.widgets.TreeListView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -41,7 +41,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
 
     View v;
     View header;
-    TreeRecyclerView list;
+    TreeListView list;
     View toolbar;
     View download;
     TextView name;
@@ -182,7 +182,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             }
         });
 
-        list = new TreeRecyclerView(getContext());
+        list = new TreeListView(getContext());
 
         v = list;
 
@@ -195,9 +195,9 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             }
         };
 
-        HeaderRecyclerAdapter a = new HeaderRecyclerAdapter(adapter);
-        a.setHeaderView(header);
-        list.setAdapter(a);
+        list.setAdapter(adapter);
+
+        list.addHeaderView(header);
 
         View none = header.findViewById(R.id.torrent_files_none);
         none.setOnClickListener(new View.OnClickListener() {
