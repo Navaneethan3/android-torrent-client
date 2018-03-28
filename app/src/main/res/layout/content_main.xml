@@ -59,7 +59,7 @@
         android:layout_centerHorizontal="true"
         android:indeterminate="true" />
 
-    <com.github.axet.androidlibrary.widgets.HeaderGridView
+    <com.github.axet.torrentclient.widgets.EmptyRecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

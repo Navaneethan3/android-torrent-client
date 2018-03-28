@@ -2,12 +2,10 @@ package com.github.axet.torrentclient.activities;
 
 import android.app.KeyguardManager;
 import android.app.ProgressDialog;
-import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -17,18 +15,15 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
 import android.support.v7.app.AlertDialog;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowManager;
-import android.widget.AbsListView;
-import android.widget.Adapter;
-import android.widget.HeaderViewListAdapter;
 import android.widget.ImageView;
-import android.widget.ListAdapter;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -39,7 +34,7 @@ import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
-import com.github.axet.androidlibrary.widgets.HeaderGridView;
+import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.ScreenlockPreference;
@@ -59,6 +54,7 @@ import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
 import com.github.axet.torrentclient.navigators.Torrents;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.github.axet.torrentclient.widgets.Drawer;
+import com.github.axet.torrentclient.widgets.EmptyRecyclerView;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -70,8 +66,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import libtorrent.Libtorrent;
 
-public class MainActivity extends AppCompatThemeActivity implements AbsListView.OnScrollListener,
-        DialogInterface.OnDismissListener, SharedPreferences.OnSharedPreferenceChangeListener {
+public class MainActivity extends AppCompatThemeActivity implements DialogInterface.OnDismissListener, SharedPreferences.OnSharedPreferenceChangeListener {
     public final static String TAG = MainActivity.class.getSimpleName();
 
     public static final int RESULT_ADD_ENGINE = 2;
@@ -86,7 +81,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     Torrents torrents;
     ProgressBar progress;
-    HeaderGridView list;
+    EmptyRecyclerView list;
     View empty;
     Handler handler = new Handler();
 
@@ -150,7 +145,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public interface NavigatorInterface {
-        void install(HeaderGridView list);
+        void install(RecyclerView list);
 
         void search(String q);
 
@@ -160,7 +155,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         boolean onOptionsItemSelected(MenuItem item);
 
-        void remove(HeaderGridView list);
+        void remove(RecyclerView list);
     }
 
     @Override
@@ -215,13 +210,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         return MainApplication.getTheme(this, R.style.AppThemeLight_NoActionBar, R.style.AppThemeDark_NoActionBar);
     }
 
-    public ListAdapter getAdapter() {
-        ListAdapter a = list.getAdapter();
-        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
-            a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
-        }
-        if (a != null && a instanceof HeaderViewListAdapter) {
-            a = ((HeaderViewListAdapter) a).getWrappedAdapter();
+    public RecyclerView.Adapter getAdapter() {
+        RecyclerView.Adapter a = list.getAdapter();
+        if (a != null && a instanceof HeaderRecyclerAdapter) {
+            a = ((HeaderRecyclerAdapter) a).getWrappedAdapter();
         }
         return a;
     }
@@ -366,7 +358,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         progress = (ProgressBar) findViewById(R.id.progress);
 
-        list = (HeaderGridView) findViewById(R.id.list);
+        list = (EmptyRecyclerView) findViewById(R.id.list);
+        list.setLayoutManager(new LinearLayoutManager(this));
         empty = findViewById(R.id.empty_list);
 
         fab.setVisibility(View.GONE);
@@ -427,7 +420,12 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
                 invalidateOptionsMenu();
 
-                list.setOnScrollListener(MainActivity.this);
+                list.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                    @Override
+                    public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
+                        scrollState = newState;
+                    }
+                });
                 list.setEmptyView(empty);
 
                 final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
@@ -606,7 +604,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             @Override
             public boolean onQueryTextSubmit(String query) {
                 searchView.clearFocus();
-                Adapter a = getAdapter();
+                RecyclerView.Adapter a = getAdapter();
                 if (a != null && a instanceof MainActivity.NavigatorInterface) {
                     ((MainActivity.NavigatorInterface) a).search(query);
                 }
@@ -621,7 +619,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         searchView.setOnCloseListener(new android.support.v7.widget.SearchView.OnCloseListener() {
             @Override
             public boolean onClose() {
-                Adapter a = getAdapter();
+                RecyclerView.Adapter a = getAdapter();
                 if (a != null && a instanceof MainActivity.NavigatorInterface) {
                     ((MainActivity.NavigatorInterface) a).searchClose();
                 }
@@ -632,7 +630,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         menu.findItem(R.id.action_home).setVisible(false);
         menu.findItem(R.id.action_login).setVisible(false);
 
-        ListAdapter a = getAdapter();
+        RecyclerView.Adapter a = getAdapter();
         if (a instanceof NavigatorInterface) {
             ((NavigatorInterface) a).onCreateOptionsMenu(menu);
         }
@@ -775,7 +773,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             return true;
         }
 
-        ListAdapter a = getAdapter();
+        RecyclerView.Adapter a = getAdapter();
         if (a instanceof NavigatorInterface) {
             return ((NavigatorInterface) a).onOptionsItemSelected(item);
         }
@@ -818,7 +816,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 if (dialog != null)
                     dialog.update();
 
-                ListAdapter a = getAdapter();
+                RecyclerView.Adapter a = getAdapter();
                 if (a instanceof TorrentFragmentInterface) {
                     ((TorrentFragmentInterface) a).update();
                 }
@@ -907,15 +905,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     @Override
-    public void onScrollStateChanged(AbsListView view, int scrollState) {
-        this.scrollState = scrollState;
-    }
-
-    @Override
-    public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-    }
-
-    @Override
     public void onBackPressed() {
         if (drawer.isDrawerOpen()) {
             drawer.closeDrawer();
@@ -972,7 +961,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         if (dialog != null)
             dialog.close();
         dialog = null;
-        ListAdapter a = getAdapter();
+        RecyclerView.Adapter a = getAdapter();
         if (a instanceof DialogInterface.OnDismissListener) {
             ((DialogInterface.OnDismissListener) a).onDismiss(dialogInterface);
         }
@@ -1224,8 +1213,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         }
     }
 
-    public boolean active(ListAdapter s) {
-        Adapter a = getAdapter();
+    public boolean active(RecyclerView.Adapter s) {
+        RecyclerView.Adapter a = getAdapter();
         return s == a;
     }
 
@@ -1251,7 +1240,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public void show(NavigatorInterface nav) {
-        Adapter a = getAdapter();
+        RecyclerView.Adapter a = getAdapter();
         if (a != null && a instanceof MainActivity.NavigatorInterface) {
             ((MainActivity.NavigatorInterface) a).remove(list);
         }

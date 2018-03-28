@@ -12,6 +12,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.provider.BaseColumns;
 import android.support.v7.widget.AppCompatImageButton;
+import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -467,7 +468,8 @@ public class Crawl extends Search {
 
     }
 
-    public void install(final HeaderGridView list) {
+    @Override
+    public void install(final RecyclerView list) {
         super.install(list);
         int accent = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
         LinearLayout toolbar = (LinearLayout) header.findViewById(R.id.search_header_toolbar_parent);
@@ -544,7 +546,7 @@ public class Crawl extends Search {
     }
 
     @Override
-    public void remove(HeaderGridView list) {
+    public void remove(RecyclerView list) {
         super.remove(list);
         crawlStop();
     }
@@ -614,7 +616,7 @@ public class Crawl extends Search {
         } else { // no next url, end?
             if (crawlsTopIndex >= crawlsTop.size()) {
                 main.getEngines().save(); // all jobs done, save state
-                if (getCount() == 0)
+                if (getItemCount() == 0)
                     openDefault(); // open default tab
                 return;
             }

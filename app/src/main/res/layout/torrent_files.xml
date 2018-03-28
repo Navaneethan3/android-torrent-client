@@ -14,7 +14,7 @@
 
     <include android:id="@+id/torrent_files_toolbar" layout="@layout/torrent_files_toolbar" />
 
-    <com.github.axet.androidlibrary.widgets.TreeListView
+    <com.github.axet.androidlibrary.widgets.TreeRecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
