@@ -314,6 +314,8 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         String s = u.getScheme();
         if (s.startsWith(ContentResolver.SCHEME_FILE)) {
             File f = new File(u.getPath());
+            while (!f.exists())
+                f = f.getParentFile();
             boolean e = true;
             if (!f.canWrite()) {
                 e = false;
