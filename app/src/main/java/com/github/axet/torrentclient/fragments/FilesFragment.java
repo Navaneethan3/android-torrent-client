@@ -379,10 +379,10 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             }
         };
 
+        list.setAdapter(adapter);
+
         DividerItemDecoration div = new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL);
         list.addItemDecoration(div);
-
-        list.setAdapter(adapter);
 
         size = (TextView) v.findViewById(R.id.torrent_files_size);
 
