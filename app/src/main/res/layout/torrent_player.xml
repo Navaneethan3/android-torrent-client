@@ -29,6 +29,7 @@
         android:layout_above="@+id/player_progress"
         android:clipToPadding="false"
         android:paddingBottom="50dp"
+        android:scrollbars="vertical"
         tools:listitem="@layout/torrent_files_item" />
 
     <LinearLayout
