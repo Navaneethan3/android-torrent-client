@@ -7,6 +7,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
@@ -31,11 +32,11 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
+import com.github.axet.androidlibrary.widgets.CacheImagesListAdapter;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
-import com.github.axet.androidlibrary.widgets.UriImagesAdapter;
-import com.github.axet.androidlibrary.widgets.UriImagesListAdapter;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -46,6 +47,7 @@ import com.github.axet.torrentclient.dialogs.BrowserDialogFragment;
 import com.github.axet.torrentclient.dialogs.LoginDialogFragment;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
+import org.apache.commons.io.IOUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.parser.Parser;
@@ -53,6 +55,9 @@ import org.jsoup.select.Elements;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -79,7 +84,7 @@ import static com.github.axet.torrentclient.navigators.Crawl.CRAWL_SHOW;
 import static com.github.axet.torrentclient.navigators.Crawl.EN;
 import static com.github.axet.torrentclient.navigators.Crawl.getLong;
 
-public class Search extends UriImagesListAdapter implements DialogInterface.OnDismissListener,
+public class Search extends CacheImagesListAdapter implements DialogInterface.OnDismissListener,
         UnreadCountDrawable.UnreadCount, MainActivity.NavigatorInterface,
         SharedPreferences.OnSharedPreferenceChangeListener {
     public static final String TAG = Search.class.getSimpleName();
@@ -410,6 +415,7 @@ public class Search extends UriImagesListAdapter implements DialogInterface.OnDi
     }
 
     public Search(MainActivity m) {
+        super(m);
         this.main = m;
         this.context = m;
         this.handler = new Handler();
@@ -1169,6 +1175,14 @@ public class Search extends UriImagesListAdapter implements DialogInterface.OnDi
     }
 
     Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
+        cacheClear();
+        File f = cacheUri(Uri.parse(item.image));
+        try {
+            if (f.length() > 0)
+                return BitmapFactory.decodeStream(new FileInputStream(f));
+        } catch (Exception e) {
+            Log.d(TAG, "unable to read cache", e);
+        }
         for (int i = 0; i < 3; i++) {
             try {
                 HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
@@ -1176,8 +1190,11 @@ public class Search extends UriImagesListAdapter implements DialogInterface.OnDi
                 if (w.getError() != null)
                     throw new RuntimeException(w.getError() + " : " + w.getUrl());
                 byte[] buf = w.getBuf();
-                return BitmapFactory.decodeByteArray(buf, 0, buf.length);
-            } catch (RuntimeException e) {
+                FileOutputStream out = new FileOutputStream(f);
+                IOUtils.write(buf, out);
+                out.close();
+                return BitmapFactory.decodeStream(new FileInputStream(f));
+            } catch (IOException | RuntimeException e) {
                 Log.e(TAG, "DownloadImageTask", e);
                 try {
                     Thread.sleep(1000);
@@ -1202,7 +1219,7 @@ public class Search extends UriImagesListAdapter implements DialogInterface.OnDi
     }
 
     @Override
-    public Bitmap downloadImageTask(UriImagesAdapter.DownloadImageTask task) {
+    public Bitmap downloadImageTask(CacheImagesAdapter.DownloadImageTask task) {
         HttpProxyClient httpImages = new HttpProxyClient() {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {
@@ -1228,7 +1245,7 @@ public class Search extends UriImagesListAdapter implements DialogInterface.OnDi
     }
 
     @Override
-    public void downloadTaskDone(UriImagesAdapter.DownloadImageTask task) {
+    public void downloadTaskDone(CacheImagesAdapter.DownloadImageTask task) {
         SearchItem item = (SearchItem) task.item;
         if (task.bm != null)
             item.imageBitmap = task.bm;
@@ -1237,7 +1254,7 @@ public class Search extends UriImagesListAdapter implements DialogInterface.OnDi
     }
 
     @Override
-    public void downloadTaskUpdate(UriImagesAdapter.DownloadImageTask task, Object i, Object o) {
+    public void downloadTaskUpdate(CacheImagesAdapter.DownloadImageTask task, Object i, Object o) {
         final SearchItem item = (SearchItem) i;
         final View convertView = (View) o;
 
