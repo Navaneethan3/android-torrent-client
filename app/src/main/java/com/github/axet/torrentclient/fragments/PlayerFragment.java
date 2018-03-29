@@ -146,7 +146,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             h.itemView.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
                 public boolean onLongClick(View view) {
-                    PopupMenu popup = new PopupMenu(getContext(), v);
+                    PopupMenu popup = new PopupMenu(getContext(), h.itemView);
                     MenuInflater inflater = popup.getMenuInflater();
                     inflater.inflate(R.menu.menu_player, popup.getMenu());
                     final int pos = h.getAdapterPosition(); // view can be removed after refresh
