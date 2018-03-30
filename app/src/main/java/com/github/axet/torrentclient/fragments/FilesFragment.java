@@ -166,7 +166,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
         @Override
         public void onBindViewHolder(final FileHolder h, int position) {
-            TreeListView.TreeNode n = getItem(position);
+            TreeListView.TreeNode n = getItem(h.getAdapterPosition(this));
             TorName item = (TorName) n.tag;
 
             if (item instanceof TorFolder) {

@@ -18,10 +18,10 @@ import android.widget.TextView;
 import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.HeaderRecyclerView;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.WrapperRecyclerAdapter;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
-import com.github.axet.torrentclient.widgets.EmptyRecyclerView;
 import com.github.axet.wget.SpeedInfo;
 
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
     Trackers trackers;
     HeaderRecyclerView list;
 
-    public static class TrackerHolder extends RecyclerView.ViewHolder {
+    public static class TrackerHolder extends WrapperRecyclerAdapter.ViewHolder {
         View trash;
         TextView url;
         TextView lastAnnounce;
@@ -83,10 +83,10 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
         }
 
         @Override
-        public void onBindViewHolder(TrackerHolder h, final int position) {
+        public void onBindViewHolder(final TrackerHolder h, final int position) {
             final long t = getArguments().getLong("torrent");
 
-            final Tracker f = getItem(position);
+            final Tracker f = getItem(h.getAdapterPosition(this));
 
             h.trash.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -99,7 +99,7 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                         public void onClick(DialogInterface dialog, int which) {
                             dialog.cancel();
                             Libtorrent.torrentTrackerRemove(t, f.getAddr());
-                            notifyItemRemoved(position);
+                            notifyItemRemoved(h.getAdapterPosition(Trackers.this));
                             update();
                         }
                     });
@@ -262,15 +262,32 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
         list.setLayoutManager(new LinearLayoutManager(getContext()));
         header = inflater.inflate(R.layout.torrent_trackers_header, list, false);
 
-        trackers = new Trackers();
-        final HeaderRecyclerAdapter a = new HeaderRecyclerAdapter(trackers);
-        a.setHeaderView(header);
-        list.setAdapter(a);
-
-        DividerItemDecoration div = new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL);
-        list.addItemDecoration(div);
-
         empty = header.findViewById(R.id.empty_list);
+
+        trackers = new Trackers();
+        final HeaderRecyclerAdapter a = new HeaderRecyclerAdapter(trackers) {
+            boolean sep = false;
+            DividerItemDecoration div = new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL);
+
+            @Override
+            public void updateEmpty(boolean b) {
+                super.updateEmpty(b);
+                if (b) {
+                    if (sep) {
+                        list.removeItemDecoration(div);
+                        sep = false;
+                    }
+                } else {
+                    if (!sep) {
+                        list.addItemDecoration(div);
+                        sep = true;
+                    }
+                }
+            }
+        };
+        a.setHeaderView(header);
+        a.setEmptyView(empty);
+        list.setAdapter(a);
 
         add = header.findViewById(R.id.torrent_trackers_add);
         dhtLast = (TextView) header.findViewById(R.id.torrent_trackers_dht_last);
@@ -323,11 +340,6 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
         trackers.update();
         trackers.notifyDataSetChanged();
         ws.update();
-        if (trackers.getItemCount() == 0) {
-            empty.setVisibility(View.VISIBLE);
-        } else {
-            empty.setVisibility(View.GONE);
-        }
     }
 
     @Override

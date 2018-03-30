@@ -8,8 +8,6 @@ import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import com.github.axet.torrentclient.R;
@@ -18,7 +16,6 @@ import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.widgets.EmptyRecyclerView;
 import com.github.axet.wget.SpeedInfo;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -31,7 +28,6 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
     View v;
     EmptyRecyclerView list;
 
-    ArrayList<Peer> ff = new ArrayList<>();
     HashMap<String, SpeedInfo> dinfo = new HashMap<>();
     HashMap<String, SpeedInfo> uinfo = new HashMap<>();
 
@@ -62,6 +58,7 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
     }
 
     class Peers extends RecyclerView.Adapter<PeerHolder> {
+        ArrayList<Peer> ff = new ArrayList<>();
 
         @Override
         public int getItemCount() {
@@ -154,14 +151,14 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
 
         ArrayList<String> addrs = new ArrayList<>();
 
-        ff.clear();
+        peers.ff.clear();
         for (long i = 0; i < l; i++) {
             Peer p = Libtorrent.torrentPeers(t, i);
-            ff.add(p);
+            peers.ff.add(p);
             addrs.add(p.getAddr());
         }
 
-        Collections.sort(ff, new SortPeers());
+        Collections.sort(peers.ff, new SortPeers());
 
         ArrayList<String> remove = new ArrayList<>();
 
