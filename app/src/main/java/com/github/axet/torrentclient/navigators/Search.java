@@ -24,6 +24,7 @@ import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.ImageButton;
@@ -48,6 +49,8 @@ import com.github.axet.torrentclient.dialogs.LoginDialogFragment;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
 import org.apache.commons.io.IOUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.parser.Parser;
@@ -61,6 +64,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.HttpCookie;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLDecoder;
@@ -78,6 +82,7 @@ import cz.msebera.android.httpclient.cookie.Cookie;
 import cz.msebera.android.httpclient.impl.client.BasicCookieStore;
 import cz.msebera.android.httpclient.impl.client.CloseableHttpClient;
 import cz.msebera.android.httpclient.impl.client.HttpClientBuilder;
+import cz.msebera.android.httpclient.impl.cookie.BasicClientCookie;
 import libtorrent.Libtorrent;
 
 import static com.github.axet.torrentclient.navigators.Crawl.CRAWL_SHOW;
@@ -108,7 +113,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     Map<String, String> engine_crawl;
     Handler handler;
 
-    String lastSearch; // last search request
     String lastLogin;// last login user name
 
     AlertDialog error;
@@ -469,14 +473,18 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             return;
 
         try {
-            byte[] buf = Base64.decode(state, Base64.DEFAULT);
-            ByteArrayInputStream bos = new ByteArrayInputStream(buf);
-            ObjectInputStream oos = new ObjectInputStream(bos);
-            int count = oos.readInt();
-            for (int i = 0; i < count; i++) {
-                Cookie c = (Cookie) oos.readObject();
-                cookieStore.addCookie(c);
+            JSONObject json = new JSONObject(state);
+            JSONArray ar = json.optJSONArray("cookies");
+            if (ar != null) {
+                for (int i = 0; i < ar.length(); i++) {
+                    List<HttpCookie> cc = HttpCookie.parse(ar.getString(i));
+                    for (HttpCookie c : cc) {
+                        BasicClientCookie m = HttpClient.from(c);
+                        cookieStore.addCookie(m);
+                    }
+                }
             }
+            gridShow = json.optBoolean("gridshow", true);
         } catch (Exception e) {
             Log.d(TAG, "bad cookie", e); // ignore restoring cookies
         }
@@ -484,24 +492,21 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
     public String save() {
         CookieStore cookieStore = http.getCookieStore();
-        // do not save cookies between restarts for non login
-        if (cookieStore != null && engine.getMap("login") != null) {
-            List<Cookie> cookies = cookieStore.getCookies();
-            try {
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                ObjectOutputStream oos = new ObjectOutputStream(bos);
-                oos.writeInt(cookies.size());
+        try {
+            JSONObject json = new JSONObject();
+            if (cookieStore != null && engine.getMap("login") != null) { // do not save cookies between restarts for non login
+                List<Cookie> cookies = cookieStore.getCookies();
+                JSONArray cc = new JSONArray();
                 for (Cookie c : cookies) {
-                    oos.writeObject(c);
+                    cc.put(HttpClient.formatCookie(c));
                 }
-                oos.flush();
-                byte[] buf = bos.toByteArray();
-                return Base64.encodeToString(buf, Base64.DEFAULT);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+                json.put("cookies", cc);
             }
+            json.put("gridshow", gridShow);
+            return json.toString();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-        return "";
     }
 
     @Override
@@ -510,7 +515,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
         this.grid = list;
         this.gridView = null;
-        this.gridShow = shared.getBoolean(MainApplication.PREFERENCE_GRID, true);
 
         list.setAdapter(null); // old phones crash to addHeader
 
@@ -524,9 +528,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             @Override
             public void onClick(View v) {
                 gridShow = !gridShow;
-                SharedPreferences.Editor edit = shared.edit();
-                edit.putBoolean(MainApplication.PREFERENCE_GRID, gridShow);
-                edit.commit();
                 gridUpdate();
                 notifyDataSetChanged();
             }
