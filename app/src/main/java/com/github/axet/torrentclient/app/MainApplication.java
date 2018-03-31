@@ -43,7 +43,6 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public static final String PREFERENCE_SPEEDLIMIT = "speedlimit";
     public static final String PREFERENCE_OPTIMIZATION = "optimization";
     public static final String PREFERENCE_PLAYER = "player";
-    public static final String PREFERENCE_GRID = "grid";
 
     public static final String SAVE_STATE = MainApplication.class.getName() + ".SAVE_STATE";
 
