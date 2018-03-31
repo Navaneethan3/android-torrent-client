@@ -5,6 +5,7 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
+import android.support.v7.widget.DividerItemDecoration;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +15,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.TreeListView;
+import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -27,7 +29,7 @@ import libtorrent.Libtorrent;
 
 public class FilesFragment extends Fragment implements MainActivity.TorrentFragmentInterface {
     View v;
-    TreeListView list;
+    TreeRecyclerView list;
     View toolbar;
     View download;
 
@@ -112,7 +114,34 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
     }
 
-    public static class Files extends TreeListView.TreeAdapter {
+    public static class FileHolder extends TreeRecyclerView.TreeHolder {
+        TextView percent;
+        View folder;
+        View fc;
+        TextView folderName;
+        TextView file;
+        CheckBox fcheck;
+        TextView fsize;
+        ImageView expand;
+        CheckBox check;
+        TextView size;
+
+        public FileHolder(View view) {
+            super(view);
+            percent = (TextView) view.findViewById(R.id.torrent_files_percent);
+            folder = view.findViewById(R.id.torrent_files_folder);
+            fc = view.findViewById(R.id.torrent_files_file);
+            folderName = (TextView) view.findViewById(R.id.torrent_files_folder_name);
+            file = (TextView) view.findViewById(R.id.torrent_files_name);
+            fcheck = (CheckBox) view.findViewById(R.id.torrent_files_folder_check);
+            fsize = (TextView) view.findViewById(R.id.torrent_files_folder_size);
+            expand = (ImageView) view.findViewById(R.id.torrent_files_folder_expand);
+            check = (CheckBox) view.findViewById(R.id.torrent_files_check);
+            size = (TextView) view.findViewById(R.id.torrent_files_size);
+        }
+    }
+
+    public static class Files extends TreeRecyclerView.TreeAdapter<FileHolder> {
         Context context;
         long t;
         HashMap<String, TorFolder> folders = new HashMap<>();
@@ -123,106 +152,89 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
 
         @Override
-        public int getViewTypeCount() {
-            return 2;
-        }
-
-        @Override
         public int getItemViewType(int position) {
             TreeListView.TreeNode n = getItem(position);
             return n.nodes.isEmpty() ? 0 : 1;
         }
 
         @Override
-        public View getView(final int i, View view, ViewGroup viewGroup) {
+        public FileHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater inflater = LayoutInflater.from(context);
+            View convertView = inflater.inflate(R.layout.torrent_files_item, parent, false);
+            return new FileHolder(convertView);
+        }
 
-            if (view == null) {
-                view = inflater.inflate(R.layout.torrent_files_item, viewGroup, false);
-            }
-
-            TextView percent = (TextView) view.findViewById(R.id.torrent_files_percent);
-            final View folder = view.findViewById(R.id.torrent_files_folder);
-            View fc = view.findViewById(R.id.torrent_files_file);
-            TextView folderName = (TextView) view.findViewById(R.id.torrent_files_folder_name);
-            TextView file = (TextView) view.findViewById(R.id.torrent_files_name);
-
-            TreeListView.TreeNode n = getItem(i);
+        @Override
+        public void onBindViewHolder(final FileHolder h, int position) {
+            TreeListView.TreeNode n = getItem(h.getAdapterPosition(this));
             TorName item = (TorName) n.tag;
 
             if (item instanceof TorFolder) {
-                folder.setVisibility(View.VISIBLE);
-                fc.setVisibility(View.GONE);
+                h.folder.setVisibility(View.VISIBLE);
+                h.fc.setVisibility(View.GONE);
                 final TorFolder f = (TorFolder) item;
-                folderName.setText(f.name);
+                h.folderName.setText(f.name);
 
-                final CheckBox check = (CheckBox) view.findViewById(R.id.torrent_files_folder_check);
-                check.setChecked(f.getCheck());
-                check.jumpDrawablesToCurrentState();
-                check.setOnClickListener(new View.OnClickListener() {
+                h.fcheck.setChecked(f.getCheck());
+                h.fcheck.jumpDrawablesToCurrentState();
+                h.fcheck.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        f.setCheck(check.isChecked());
+                        f.setCheck(h.fcheck.isChecked());
                         updateTotal();
                         notifyDataSetChanged();
                     }
                 });
 
-                TextView size = (TextView) view.findViewById(R.id.torrent_files_folder_size);
-                size.setText(MainApplication.formatSize(context, item.size));
+                h.fsize.setText(MainApplication.formatSize(context, item.size));
 
-                final ImageView expand = (ImageView) view.findViewById(R.id.torrent_files_folder_expand);
                 if (!n.expanded)
-                    expand.setImageResource(R.drawable.ic_expand_more_black_24dp);
+                    h.expand.setImageResource(R.drawable.ic_expand_more_black_24dp);
                 else
-                    expand.setImageResource(R.drawable.ic_expand_less_black_24dp);
+                    h.expand.setImageResource(R.drawable.ic_expand_less_black_24dp);
             }
 
             if (item instanceof TorFile) {
-                fc.setVisibility(View.VISIBLE);
-                folder.setVisibility(View.GONE);
+                h.fc.setVisibility(View.VISIBLE);
+                h.folder.setVisibility(View.GONE);
 
                 final TorFile f = (TorFile) item;
                 f.update();
 
-                final CheckBox check = (CheckBox) view.findViewById(R.id.torrent_files_check);
-                check.setChecked(f.getCheck());
-                check.jumpDrawablesToCurrentState();
-                check.setOnClickListener(new View.OnClickListener() {
+                h.check.setChecked(f.getCheck());
+                h.check.jumpDrawablesToCurrentState();
+                h.check.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        Libtorrent.torrentFilesCheck(t, f.index, check.isChecked());
+                        Libtorrent.torrentFilesCheck(t, f.index, h.check.isChecked());
                     }
                 });
 
-                percent.setEnabled(false);
+                h.percent.setEnabled(false);
                 if (f.file.getLength() > 0)
-                    MainApplication.setTextNA(percent, (f.file.getBytesCompleted() * 100 / f.file.getLength()) + "%");
+                    MainApplication.setTextNA(h.percent, (f.file.getBytesCompleted() * 100 / f.file.getLength()) + "%");
                 else
-                    MainApplication.setTextNA(percent, "100%");
+                    MainApplication.setTextNA(h.percent, "100%");
 
-                fc.setOnClickListener(new View.OnClickListener() {
+                h.fc.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        Libtorrent.torrentFilesCheck(t, f.index, check.isChecked());
-                        f.file.setCheck(check.isChecked()); // update java side runtime data
+                        Libtorrent.torrentFilesCheck(t, f.index, h.check.isChecked());
+                        f.file.setCheck(h.check.isChecked()); // update java side runtime data
                         updateTotal();
                         notifyDataSetChanged();
                     }
                 });
 
-                file.setText(f.name);
+                h.file.setText(f.name);
 
-                TextView size = (TextView) view.findViewById(R.id.torrent_files_size);
-                size.setText(MainApplication.formatSize(context, item.size));
+                h.size.setText(MainApplication.formatSize(context, item.size));
 
                 if (f.parent == null)
-                    view.setBackgroundColor(0);
+                    h.itemView.setBackgroundColor(0);
                 else
-                    view.setBackgroundColor(ThemeUtils.getThemeColor(context, R.attr.colorButtonNormal));
+                    h.itemView.setBackgroundColor(ThemeUtils.getThemeColor(context, R.attr.colorButtonNormal));
             }
-
-            return view;
         }
 
         public void update() {
@@ -356,7 +368,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             }
         });
 
-        list = (TreeListView) v.findViewById(R.id.list);
+        list = (TreeRecyclerView) v.findViewById(R.id.list);
 
         toolbar = v.findViewById(R.id.torrent_files_toolbar);
 
@@ -368,6 +380,9 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         };
 
         list.setAdapter(adapter);
+
+        DividerItemDecoration div = new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL);
+        list.addItemDecoration(div);
 
         size = (TextView) v.findViewById(R.id.torrent_files_size);
 

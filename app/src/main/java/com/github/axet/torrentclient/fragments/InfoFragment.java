@@ -65,14 +65,12 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         return ((MainApplication) getContext().getApplicationContext());
     }
 
-    MainActivity getMain() {
-        return (MainActivity) getActivity();
-    }
-
     @Override
     public View onCreateView(LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         v = inflater.inflate(R.layout.torrent_status, container, false);
+
+        final MainActivity main = (MainActivity) getActivity();
 
         pview = (Pieces) v.findViewById(R.id.torrent_status_pieces);
         size = (TextView) v.findViewById(R.id.torrent_size);
@@ -111,7 +109,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             @Override
             public void onClick(View v) {
                 if (!Libtorrent.downloadMetadata(t)) {
-                    getMain().Error(Libtorrent.error());
+                    main.Error(Libtorrent.error());
                     return;
                 }
             }
@@ -124,12 +122,12 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         path.setText(storage.getDisplayName(p) + " "); // PathMax loses forward slash
 
         pathButton = v.findViewById(R.id.torrent_path_open);
-        final Intent intent = getMain().openFolderIntent(t); // 'p' can be different from what we open
+        final Intent intent = main.openFolderIntent(t); // 'p' can be different from what we open
         if (MainActivity.isCallable(getContext(), intent)) {
             pathButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    getMain().startActivity(intent);
+                    main.startActivity(intent);
                 }
             });
         } else {
@@ -142,7 +140,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         renameButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                getMain().renameDialog(t);
+                main.renameDialog(t);
             }
         });
         renameButtonView = (ImageView) v.findViewById(R.id.torrent_status_rename_button);
@@ -163,6 +161,8 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
     @Override
     public void update() {
         final long t = getArguments().getLong("torrent");
+
+        final MainActivity main = (MainActivity) getActivity();
 
         if (myKM.inKeyguardRestrictedInputMode()) {
             pathButton.setEnabled(false);
@@ -213,7 +213,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         check.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                getMain().checkTorrent(t);
+                main.checkTorrent(t);
                 checkUpdate.run();
             }
         });

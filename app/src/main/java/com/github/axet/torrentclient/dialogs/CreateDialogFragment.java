@@ -36,10 +36,10 @@ public class CreateDialogFragment extends AddDialogFragment {
 
     @Override
     public void update() {
-        super.update();
-
         if (v == null)
             return;
+
+        super.update();
 
         renameButton.setVisibility(View.GONE);
         toolbar.setVisibility(View.GONE);

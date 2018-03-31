@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical">
 
     <LinearLayout
@@ -22,7 +22,6 @@
                 android:text="udp://tracker.openbittracker.bt:80/abc/22222/sss/asdasdasd/asdasdsd"
                 android:textColor="?attr/titleColor"
                 android:textStyle="bold" />
-
         </com.github.axet.androidlibrary.widgets.PathMax>
 
         <ImageButton
@@ -73,7 +72,6 @@
 
         <TableRow>
 
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -87,5 +85,4 @@
                 android:text="23 June 2016 at 15:12 (S:1 L:323 D:111)" />
         </TableRow>
     </TableLayout>
-
 </LinearLayout>

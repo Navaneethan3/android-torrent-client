@@ -24,6 +24,8 @@ import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -31,10 +33,11 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
+import com.github.axet.androidlibrary.widgets.CacheImagesListAdapter;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
-import com.github.axet.androidlibrary.widgets.UriImagesAdapter;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -45,6 +48,9 @@ import com.github.axet.torrentclient.dialogs.BrowserDialogFragment;
 import com.github.axet.torrentclient.dialogs.LoginDialogFragment;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
+import org.apache.commons.io.IOUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.parser.Parser;
@@ -52,16 +58,19 @@ import org.jsoup.select.Elements;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.HttpCookie;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -73,13 +82,14 @@ import cz.msebera.android.httpclient.cookie.Cookie;
 import cz.msebera.android.httpclient.impl.client.BasicCookieStore;
 import cz.msebera.android.httpclient.impl.client.CloseableHttpClient;
 import cz.msebera.android.httpclient.impl.client.HttpClientBuilder;
+import cz.msebera.android.httpclient.impl.cookie.BasicClientCookie;
 import libtorrent.Libtorrent;
 
 import static com.github.axet.torrentclient.navigators.Crawl.CRAWL_SHOW;
 import static com.github.axet.torrentclient.navigators.Crawl.EN;
 import static com.github.axet.torrentclient.navigators.Crawl.getLong;
 
-public class Search extends UriImagesAdapter implements DialogInterface.OnDismissListener,
+public class Search extends CacheImagesListAdapter implements DialogInterface.OnDismissListener,
         UnreadCountDrawable.UnreadCount, MainActivity.NavigatorInterface,
         SharedPreferences.OnSharedPreferenceChangeListener {
     public static final String TAG = Search.class.getSimpleName();
@@ -103,7 +113,6 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
     Map<String, String> engine_crawl;
     Handler handler;
 
-    String lastSearch; // last search request
     String lastLogin;// last login user name
 
     AlertDialog error;
@@ -411,7 +420,6 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
     public Search(MainActivity m) {
         super(m);
-
         this.main = m;
         this.context = m;
         this.handler = new Handler();
@@ -465,14 +473,18 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
             return;
 
         try {
-            byte[] buf = Base64.decode(state, Base64.DEFAULT);
-            ByteArrayInputStream bos = new ByteArrayInputStream(buf);
-            ObjectInputStream oos = new ObjectInputStream(bos);
-            int count = oos.readInt();
-            for (int i = 0; i < count; i++) {
-                Cookie c = (Cookie) oos.readObject();
-                cookieStore.addCookie(c);
+            JSONObject json = new JSONObject(state);
+            JSONArray ar = json.optJSONArray("cookies");
+            if (ar != null) {
+                for (int i = 0; i < ar.length(); i++) {
+                    List<HttpCookie> cc = HttpCookie.parse(ar.getString(i));
+                    for (HttpCookie c : cc) {
+                        BasicClientCookie m = HttpClient.from(c);
+                        cookieStore.addCookie(m);
+                    }
+                }
             }
+            gridShow = json.optBoolean("gridshow", true);
         } catch (Exception e) {
             Log.d(TAG, "bad cookie", e); // ignore restoring cookies
         }
@@ -480,24 +492,21 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
     public String save() {
         CookieStore cookieStore = http.getCookieStore();
-        // do not save cookies between restarts for non login
-        if (cookieStore != null && engine.getMap("login") != null) {
-            List<Cookie> cookies = cookieStore.getCookies();
-            try {
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                ObjectOutputStream oos = new ObjectOutputStream(bos);
-                oos.writeInt(cookies.size());
+        try {
+            JSONObject json = new JSONObject();
+            if (cookieStore != null && engine.getMap("login") != null) { // do not save cookies between restarts for non login
+                List<Cookie> cookies = cookieStore.getCookies();
+                JSONArray cc = new JSONArray();
                 for (Cookie c : cookies) {
-                    oos.writeObject(c);
+                    cc.put(HttpClient.formatCookie(c));
                 }
-                oos.flush();
-                byte[] buf = bos.toByteArray();
-                return Base64.encodeToString(buf, Base64.DEFAULT);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+                json.put("cookies", cc);
             }
+            json.put("gridshow", gridShow);
+            return json.toString();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-        return "";
     }
 
     @Override
@@ -506,7 +515,6 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
 
         this.grid = list;
         this.gridView = null;
-        this.gridShow = shared.getBoolean(MainApplication.PREFERENCE_GRID, true);
 
         list.setAdapter(null); // old phones crash to addHeader
 
@@ -520,9 +528,6 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
             @Override
             public void onClick(View v) {
                 gridShow = !gridShow;
-                SharedPreferences.Editor edit = shared.edit();
-                edit.putBoolean(MainApplication.PREFERENCE_GRID, gridShow);
-                edit.commit();
                 gridUpdate();
                 notifyDataSetChanged();
             }
@@ -1170,8 +1175,52 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         return convertView;
     }
 
+    Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
+        cacheClear();
+        File f = cacheUri(Uri.parse(item.image));
+        try {
+            if (f.length() > 0)
+                return BitmapFactory.decodeStream(new FileInputStream(f));
+        } catch (Exception e) {
+            Log.d(TAG, "unable to read cache", e);
+        }
+        for (int i = 0; i < 3; i++) {
+            try {
+                HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
+                w.download();
+                if (w.getError() != null)
+                    throw new RuntimeException(w.getError() + " : " + w.getUrl());
+                byte[] buf = w.getBuf();
+                FileOutputStream out = new FileOutputStream(f);
+                IOUtils.write(buf, out);
+                out.close();
+                return BitmapFactory.decodeStream(new FileInputStream(f));
+            } catch (IOException | RuntimeException e) {
+                Log.e(TAG, "DownloadImageTask", e);
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ee) {
+                    Thread.currentThread().interrupt();
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    boolean updateImage(SearchItem item) { // pending image extraction?
+        String update = item.search.get("update");
+        if (update == null || update.isEmpty())
+            return false;
+        Map<String, String> s = engine.getMap(update);
+        String image = s.get("image");
+        if (image == null || image.isEmpty())
+            return false;
+        return true;
+    }
+
     @Override
-    public Bitmap downloadImageTask(UriImagesAdapter.DownloadImageTask task) {
+    public Bitmap downloadImageTask(CacheImagesAdapter.DownloadImageTask task) {
         HttpProxyClient httpImages = new HttpProxyClient() {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {
@@ -1196,30 +1245,8 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         return loadImage(httpImages, item);
     }
 
-    Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
-        for (int i = 0; i < 3; i++) {
-            try {
-                HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
-                w.download();
-                if (w.getError() != null)
-                    throw new RuntimeException(w.getError() + " : " + w.getUrl());
-                byte[] buf = w.getBuf();
-                return BitmapFactory.decodeByteArray(buf, 0, buf.length);
-            } catch (RuntimeException e) {
-                Log.e(TAG, "DownloadImageTask", e);
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException ee) {
-                    Thread.currentThread().interrupt();
-                    return null;
-                }
-            }
-        }
-        return null;
-    }
-
     @Override
-    public void downloadTaskDone(DownloadImageTask task) {
+    public void downloadTaskDone(CacheImagesAdapter.DownloadImageTask task) {
         SearchItem item = (SearchItem) task.item;
         if (task.bm != null)
             item.imageBitmap = task.bm;
@@ -1227,19 +1254,8 @@ public class Search extends UriImagesAdapter implements DialogInterface.OnDismis
         super.downloadTaskDone(task);
     }
 
-    boolean updateImage(SearchItem item) { // pending image extraction?
-        String update = item.search.get("update");
-        if (update == null || update.isEmpty())
-            return false;
-        Map<String, String> s = engine.getMap(update);
-        String image = s.get("image");
-        if (image == null || image.isEmpty())
-            return false;
-        return true;
-    }
-
     @Override
-    public void downloadTaskUpdate(DownloadImageTask task, Object i, Object o) {
+    public void downloadTaskUpdate(CacheImagesAdapter.DownloadImageTask task, Object i, Object o) {
         final SearchItem item = (SearchItem) i;
         final View convertView = (View) o;
 

@@ -12,11 +12,11 @@
         android:padding="10dp"
         android:text="@string/no_peers" />
 
-    <ListView
+    <com.github.axet.torrentclient.widgets.EmptyRecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="5dp"
-        tools:listitem="@layout/torrent_peers_item"></ListView>
-
+        android:scrollbars="vertical"
+        tools:listitem="@layout/torrent_peers_item" />
 </FrameLayout>

@@ -416,6 +416,11 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         public boolean fail() {
             return check || readonly || ejected;
         }
+
+        public void check() {
+            check = false;
+            Libtorrent.checkTorrent(t);
+        }
     }
 
     // seeds should go to start. !seeds to the end (so start download it).

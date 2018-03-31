@@ -23,8 +23,9 @@
             android:layout_height="50dp" />
     </LinearLayout>
 
-    <ListView
+    <com.github.axet.androidlibrary.widgets.HeaderRecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="match_parent"
+        android:scrollbars="vertical" />
 </LinearLayout>

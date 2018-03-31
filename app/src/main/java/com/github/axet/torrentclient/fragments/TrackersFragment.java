@@ -4,6 +4,9 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
+import android.support.v7.widget.DividerItemDecoration;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,7 +15,10 @@ import android.widget.BaseAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
+import com.github.axet.androidlibrary.widgets.HeaderRecyclerView;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.WrapperRecyclerAdapter;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
@@ -37,54 +43,63 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
     View add;
     View empty;
 
-    Files files;
-    ListView list;
+    Trackers trackers;
+    HeaderRecyclerView list;
 
-    class Files extends BaseAdapter {
+    public static class TrackerHolder extends WrapperRecyclerAdapter.ViewHolder {
+        View trash;
+        TextView url;
+        TextView lastAnnounce;
+        TextView nextAnnounce;
+        TextView lastScrape;
+
+        public TrackerHolder(View view) {
+            super(view);
+            trash = view.findViewById(R.id.torrent_trackers_trash);
+            url = (TextView) view.findViewById(R.id.torrent_trackers_url);
+            lastAnnounce = (TextView) view.findViewById(R.id.torrent_trackers_lastannounce);
+            nextAnnounce = (TextView) view.findViewById(R.id.torrent_trackers_nextannounce);
+            lastScrape = (TextView) view.findViewById(R.id.torrent_trackers_lastscrape);
+        }
+    }
+
+    class Trackers extends RecyclerView.Adapter<TrackerHolder> {
         ArrayList<Tracker> ff = new ArrayList<>();
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return ff.size();
         }
 
-        @Override
         public Tracker getItem(int i) {
             return ff.get(i);
         }
 
         @Override
-        public long getItemId(int i) {
-            return i;
-        }
-
-        @Override
-        public boolean isEmpty() {
-            return false; // show header if list empty
-        }
-
-        @Override
-        public View getView(final int i, View view, ViewGroup viewGroup) {
+        public TrackerHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater inflater = LayoutInflater.from(getContext());
+            View view = inflater.inflate(R.layout.torrent_trackers_item, parent, false);
+            return new TrackerHolder(view);
+        }
 
-            if (view == null) {
-                view = inflater.inflate(R.layout.torrent_trackers_item, viewGroup, false);
-            }
-
+        @Override
+        public void onBindViewHolder(final TrackerHolder h, final int position) {
             final long t = getArguments().getLong("torrent");
 
-            View trash = view.findViewById(R.id.torrent_trackers_trash);
-            trash.setOnClickListener(new View.OnClickListener() {
+            final Tracker f = getItem(h.getAdapterPosition(this));
+
+            h.trash.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
                     AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
                     builder.setTitle(R.string.delete_tracker);
-                    builder.setMessage(ff.get(i).getAddr() + "\n\n" + getContext().getString(R.string.are_you_sure));
+                    builder.setMessage(f.getAddr() + "\n\n" + getContext().getString(R.string.are_you_sure));
                     builder.setPositiveButton(R.string.yes, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             dialog.cancel();
-                            Libtorrent.torrentTrackerRemove(t, ff.get(i).getAddr());
+                            Libtorrent.torrentTrackerRemove(t, f.getAddr());
+                            notifyItemRemoved(h.getAdapterPosition(Trackers.this));
                             update();
                         }
                     });
@@ -98,14 +113,7 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                 }
             });
 
-            TextView url = (TextView) view.findViewById(R.id.torrent_trackers_url);
-            TextView lastAnnounce = (TextView) view.findViewById(R.id.torrent_trackers_lastannounce);
-            TextView nextAnnounce = (TextView) view.findViewById(R.id.torrent_trackers_nextannounce);
-            TextView lastScrape = (TextView) view.findViewById(R.id.torrent_trackers_lastscrape);
-
-            Tracker f = getItem(i);
-
-            url.setText(f.getAddr());
+            h.url.setText(f.getAddr());
 
             String scrape = MainApplication.formatDate(f.getLastScrape());
 
@@ -120,11 +128,9 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                 if (f.getLastAnnounce() != 0)
                     ann += " (P:" + f.getPeers() + ")";
             }
-            MainApplication.setTextNA(lastAnnounce, ann);
-            MainApplication.setDate(nextAnnounce, f.getNextAnnounce());
-            MainApplication.setTextNA(lastScrape, scrape);
-
-            return view;
+            MainApplication.setTextNA(h.lastAnnounce, ann);
+            MainApplication.setDate(h.nextAnnounce, f.getNextAnnounce());
+            MainApplication.setTextNA(h.lastScrape, scrape);
         }
 
         void update() {
@@ -155,7 +161,6 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                 }
                 ff.add(tt);
             }
-            notifyDataSetChanged();
         }
     }
 
@@ -227,7 +232,6 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                 }
             }
 
-
             return view;
         }
 
@@ -253,16 +257,37 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
     @Override
     public View onCreateView(LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        v = inflater.inflate(R.layout.torrent_trackers, list, false);
-        list = (ListView) v.findViewById(R.id.list);
+        v = inflater.inflate(R.layout.torrent_trackers, null, false);
+        list = (HeaderRecyclerView) v.findViewById(R.id.list);
+        list.setLayoutManager(new LinearLayoutManager(getContext()));
         header = inflater.inflate(R.layout.torrent_trackers_header, list, false);
 
-        files = new Files();
+        empty = header.findViewById(R.id.empty_list);
 
-        list.addHeaderView(header);
-        list.setAdapter(files);
+        trackers = new Trackers();
+        final HeaderRecyclerAdapter a = new HeaderRecyclerAdapter(trackers) {
+            boolean sep = false;
+            DividerItemDecoration div = new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL);
 
-        empty = v.findViewById(R.id.empty_list);
+            @Override
+            public void updateEmpty(boolean b) {
+                super.updateEmpty(b);
+                if (b) {
+                    if (sep) {
+                        list.removeItemDecoration(div);
+                        sep = false;
+                    }
+                } else {
+                    if (!sep) {
+                        list.addItemDecoration(div);
+                        sep = true;
+                    }
+                }
+            }
+        };
+        a.setHeaderView(header);
+        a.setEmptyView(empty);
+        list.setAdapter(a);
 
         add = header.findViewById(R.id.torrent_trackers_add);
         dhtLast = (TextView) header.findViewById(R.id.torrent_trackers_dht_last);
@@ -280,7 +305,9 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                 e.setPositiveButton(new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
+                        int count = (int) Libtorrent.torrentTrackersCount(t);
                         Libtorrent.torrentTrackerAdd(t, e.getText());
+                        a.notifyItemInserted(count);
                         update();
                     }
                 });
@@ -310,13 +337,8 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
 
     @Override
     public void update() {
-        files.update();
-
-        if (files.getCount() == 0)
-            empty.setVisibility(View.VISIBLE);
-        else
-            empty.setVisibility(View.GONE);
-
+        trackers.update();
+        trackers.notifyDataSetChanged();
         ws.update();
     }
 

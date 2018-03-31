@@ -12,13 +12,16 @@
         android:layout_centerHorizontal="true"
         android:text="@string/download_metadata" />
 
-    <include android:id="@+id/torrent_files_toolbar" layout="@layout/torrent_files_toolbar" />
+    <include
+        android:id="@+id/torrent_files_toolbar"
+        layout="@layout/torrent_files_toolbar" />
 
-    <com.github.axet.androidlibrary.widgets.TreeListView
+    <com.github.axet.androidlibrary.widgets.TreeRecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/torrent_files_toolbar"
+        android:scrollbars="vertical"
         tools:listitem="@layout/torrent_files_item" />
 
 </RelativeLayout>

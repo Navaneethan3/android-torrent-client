@@ -2,19 +2,20 @@ package com.github.axet.torrentclient.fragments;
 
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
+import android.support.v7.widget.DividerItemDecoration;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.widgets.EmptyRecyclerView;
 import com.github.axet.wget.SpeedInfo;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -25,13 +26,29 @@ import libtorrent.Peer;
 
 public class PeersFragment extends Fragment implements MainActivity.TorrentFragmentInterface {
     View v;
-    ListView list;
+    EmptyRecyclerView list;
 
-    ArrayList<Peer> ff = new ArrayList<>();
     HashMap<String, SpeedInfo> dinfo = new HashMap<>();
     HashMap<String, SpeedInfo> uinfo = new HashMap<>();
 
-    Files peers;
+    Peers peers;
+
+    public static class PeerHolder extends RecyclerView.ViewHolder {
+        TextView addr;
+        TextView stats;
+        TextView name;
+        TextView d;
+        TextView u;
+
+        public PeerHolder(View view) {
+            super(view);
+            addr = (TextView) view.findViewById(R.id.torrent_peer_addr);
+            stats = (TextView) view.findViewById(R.id.torrent_peer_stats);
+            name = (TextView) view.findViewById(R.id.torrent_peer_name);
+            d = (TextView) view.findViewById(R.id.torrent_peer_downloaded);
+            u = (TextView) view.findViewById(R.id.torrent_peer_uploaded);
+        }
+    }
 
     static class SortPeers implements Comparator<Peer> {
         @Override
@@ -40,42 +57,28 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
         }
     }
 
-    class Files extends BaseAdapter {
+    class Peers extends RecyclerView.Adapter<PeerHolder> {
+        ArrayList<Peer> ff = new ArrayList<>();
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return ff.size();
         }
 
-        @Override
         public Peer getItem(int i) {
             return ff.get(i);
         }
 
         @Override
-        public long getItemId(int i) {
-            return i;
-        }
-
-        boolean single(File path) {
-            return path.getName().equals(path);
+        public PeerHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            LayoutInflater inflater = LayoutInflater.from(getContext());
+            View view = inflater.inflate(R.layout.torrent_peers_item, parent, false);
+            return new PeerHolder(view);
         }
 
         @Override
-        public View getView(int i, View view, ViewGroup viewGroup) {
-            LayoutInflater inflater = LayoutInflater.from(getContext());
-
-            if (view == null) {
-                view = inflater.inflate(R.layout.torrent_peers_item, viewGroup, false);
-            }
-
-            TextView addr = (TextView) view.findViewById(R.id.torrent_peer_addr);
-            TextView stats = (TextView) view.findViewById(R.id.torrent_peer_stats);
-            TextView name = (TextView) view.findViewById(R.id.torrent_peer_name);
-            TextView d = (TextView) view.findViewById(R.id.torrent_peer_downloaded);
-            TextView u = (TextView) view.findViewById(R.id.torrent_peer_uploaded);
-
-            Peer f = getItem(i);
+        public void onBindViewHolder(PeerHolder h, int position) {
+            Peer f = getItem(h.getAdapterPosition());
 
             String a = f.getAddr();
 
@@ -109,13 +112,11 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
 
             str += "(" + f.getSource().substring(0, 1) + ")";
 
-            addr.setText(f.getAddr());
-            stats.setText(str);
-            name.setText(f.getName());
-            d.setText("↓ " + MainApplication.formatSize(getContext(), di.getCurrentSpeed()) + getContext().getString(R.string.per_second));
-            u.setText("↑ " + MainApplication.formatSize(getContext(), ui.getCurrentSpeed()) + getContext().getString(R.string.per_second));
-
-            return view;
+            h.addr.setText(f.getAddr());
+            h.stats.setText(str);
+            h.name.setText(f.getName());
+            h.d.setText("↓ " + MainApplication.formatSize(getContext(), di.getCurrentSpeed()) + getContext().getString(R.string.per_second));
+            h.u.setText("↑ " + MainApplication.formatSize(getContext(), ui.getCurrentSpeed()) + getContext().getString(R.string.per_second));
         }
     }
 
@@ -124,13 +125,18 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
                              ViewGroup container, Bundle savedInstanceState) {
         v = inflater.inflate(R.layout.torrent_peers, container, false);
 
-        list = (ListView) v.findViewById(R.id.list);
+        list = (EmptyRecyclerView) v.findViewById(R.id.list);
+        list.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        peers = new Files();
+        peers = new Peers();
 
         list.setAdapter(peers);
 
-        list.setEmptyView(v.findViewById(R.id.empty_list));
+        DividerItemDecoration div = new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL);
+        list.addItemDecoration(div);
+
+        View empty = v.findViewById(R.id.empty_list);
+        list.setEmptyView(empty);
 
         update();
 
@@ -145,14 +151,14 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
 
         ArrayList<String> addrs = new ArrayList<>();
 
-        ff.clear();
+        peers.ff.clear();
         for (long i = 0; i < l; i++) {
             Peer p = Libtorrent.torrentPeers(t, i);
-            ff.add(p);
+            peers.ff.add(p);
             addrs.add(p.getAddr());
         }
 
-        Collections.sort(ff, new SortPeers());
+        Collections.sort(peers.ff, new SortPeers());
 
         ArrayList<String> remove = new ArrayList<>();
 

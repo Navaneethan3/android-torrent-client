@@ -175,13 +175,11 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             return;
         }
         Storage.Torrent tt = storage.find(t);
-        checkTorrent(tt);
+        if (tt == null) // new created temporary torrents has no storage
+            Libtorrent.checkTorrent(t);
+        else
+            tt.check();
         Toast.makeText(this, R.string.start_checking, Toast.LENGTH_SHORT).show();
-    }
-
-    public void checkTorrent(Storage.Torrent t) {
-        t.check = false;
-        Libtorrent.checkTorrent(t.t);
     }
 
     public void renameDialog(final Long f) {
