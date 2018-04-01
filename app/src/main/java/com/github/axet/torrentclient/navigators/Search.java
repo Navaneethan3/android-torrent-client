@@ -515,6 +515,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
         this.grid = list;
         this.gridView = null;
+        this.gridShow = true;
 
         list.setAdapter(null); // old phones crash to addHeader
 
