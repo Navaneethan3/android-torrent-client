@@ -802,11 +802,13 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     void gridUpdate() {
         ImageView toolbar_grid = (ImageView) main.toolbarBottom.findViewById(R.id.search_bottom_toolbar_grid);
         toolbar_grid.setImageResource(gridShow ? R.drawable.ic_view_list_black_24dp : R.drawable.ic_view_module_black_24dp);
-        main.toolbarBottom.setVisibility(View.INVISIBLE);
+        main.toolbarBottom.setVisibility(View.GONE);
+        main.updateListPadding();
         if (grid == null) // after remove() do not update grid but Search.adapter
             return;
         if (gridView != null) {
             main.toolbarBottom.setVisibility(View.VISIBLE);
+            main.updateListPadding();
             if (gridShow) {
                 grid.setNumColumns(GridView.AUTO_FIT);
                 grid.setColumnWidth(gridView.getLayoutParams().width);

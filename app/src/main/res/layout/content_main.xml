@@ -59,7 +59,6 @@
         android:layout_centerHorizontal="true"
         android:indeterminate="true" />
 
-    <!-- 56fab + 16bottom - 34toolbar + 5space = 38dp -->
     <com.github.axet.androidlibrary.widgets.HeaderGridView
         android:id="@+id/list"
         android:layout_width="match_parent"
@@ -69,7 +68,6 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:numColumns="1"
-        android:paddingBottom="43dp"
         android:stretchMode="columnWidth"
         android:verticalSpacing="2dp" />
 
@@ -78,7 +76,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:visibility="invisible"
+        android:visibility="gone"
         tools:visibility="visible">
 
         <include layout="@layout/toolbar_bottom" />

@@ -1277,6 +1277,23 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         }
 
         nav.install(list);
+
+        updateListPadding();
+    }
+
+    public void updateListPadding() {
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                int[] cc = new int[2];
+                list.getLocationOnScreen(cc);
+                View v = fab.findViewById(R.id.fab_expand_menu_button);
+                int[] tt = new int[2];
+                v.getLocationOnScreen(tt);
+                int p = (cc[1] + list.getHeight()) - tt[1];
+                list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), p);
+            }
+        });
     }
 
     public Drawer getDrawer() {
