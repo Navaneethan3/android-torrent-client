@@ -59,7 +59,7 @@
         android:layout_centerHorizontal="true"
         android:indeterminate="true" />
 
-    <!-- 56 + 16 - 34 + 5 = 38dp -->
+    <!-- 56fab + 16bottom - 34toolbar + 5space = 38dp -->
     <com.github.axet.androidlibrary.widgets.HeaderGridView
         android:id="@+id/list"
         android:layout_width="match_parent"
