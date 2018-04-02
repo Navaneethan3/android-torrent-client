@@ -59,6 +59,7 @@
         android:layout_centerHorizontal="true"
         android:indeterminate="true" />
 
+    <!-- 56 + 16 - 34 + 5 = 38dp -->
     <com.github.axet.androidlibrary.widgets.HeaderGridView
         android:id="@+id/list"
         android:layout_width="match_parent"
@@ -68,7 +69,7 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:numColumns="1"
-        android:paddingBottom="72dp"
+        android:paddingBottom="43dp"
         android:stretchMode="columnWidth"
         android:verticalSpacing="2dp" />
 

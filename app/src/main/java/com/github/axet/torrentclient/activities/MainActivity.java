@@ -367,6 +367,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         progress = (ProgressBar) findViewById(R.id.progress);
 
         list = (HeaderGridView) findViewById(R.id.list);
+        list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getRight(), list.getPaddingBottom() - toolbarBottom.getHeight());
         empty = findViewById(R.id.empty_list);
 
         fab.setVisibility(View.GONE);
@@ -974,7 +975,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 } else {
                     t.done = t.completed(); // do not show notification for completed new torrents
                 }
-                torrentUnread(storage.find(r.t));
+                torrentUnread(t);
                 updateUnread();
             } else {
                 storage.cancelTorrent(r.hash);
