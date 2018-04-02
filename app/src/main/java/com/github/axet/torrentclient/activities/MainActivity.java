@@ -962,6 +962,13 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             AddDialogFragment.Result r = (AddDialogFragment.Result) dialogInterface;
             if (r.ok) {
                 Storage.Torrent t = storage.add(new Storage.Torrent(this, r.t, r.path, true));
+                String s = t.path.getScheme();
+                if (s.equals(ContentResolver.SCHEME_FILE)) {
+                    File f = new File(t.path.getPath());
+                    if (f.exists()) {
+                        t.check();
+                    }
+                }
                 t.done = t.completed(); // do not show notification for completed new torrents
                 torrentUnread(storage.find(r.t));
                 updateUnread();
