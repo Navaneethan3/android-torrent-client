@@ -523,7 +523,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
     }
 
     public void install(HeaderGridView list) {
-        main.toolbarBottom.setVisibility(View.INVISIBLE);
+        main.toolbarBottom.setVisibility(View.GONE);
+        main.updateListPadding();
 
         unread.clear();
 
