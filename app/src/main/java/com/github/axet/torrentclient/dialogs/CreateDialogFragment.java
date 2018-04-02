@@ -12,6 +12,13 @@ import com.github.axet.torrentclient.R;
 
 public class CreateDialogFragment extends AddDialogFragment {
 
+    public static class Result extends AddDialogFragment.Result {
+    }
+
+    public CreateDialogFragment() {
+        result = new Result();
+    }
+
     @Override
     public View createView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View v = super.createView(inflater, container, savedInstanceState);

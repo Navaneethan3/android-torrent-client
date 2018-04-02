@@ -969,7 +969,11 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                         t.check();
                     }
                 }
-                t.done = t.completed(); // do not show notification for completed new torrents
+                if (dialogInterface instanceof CreateDialogFragment.Result) {
+                    t.done = true;
+                } else {
+                    t.done = t.completed(); // do not show notification for completed new torrents
+                }
                 torrentUnread(storage.find(r.t));
                 updateUnread();
             } else {
