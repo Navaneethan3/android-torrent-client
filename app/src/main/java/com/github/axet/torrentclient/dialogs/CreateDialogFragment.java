@@ -1,5 +1,7 @@
 package com.github.axet.torrentclient.dialogs;
 
+import android.content.ContentResolver;
+import android.net.Uri;
 import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.v7.app.AlertDialog;
@@ -9,6 +11,9 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 
 import com.github.axet.torrentclient.R;
+import com.github.axet.torrentclient.app.Storage;
+
+import java.io.File;
 
 public class CreateDialogFragment extends AddDialogFragment {
 
@@ -29,6 +34,23 @@ public class CreateDialogFragment extends AddDialogFragment {
 //        check.setVisibility(View.GONE);
 
         return v;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        long t = getArguments().getLong("torrent");
+        Uri path = Uri.parse(getArguments().getString("path"));
+        Storage.Torrent tt = new Storage.Torrent(getContext(), t, path, true);
+        if (!tt.completed() && !tt.isChecking()) {
+            String s = tt.path.getScheme();
+            if (s.equals(ContentResolver.SCHEME_FILE)) {
+                File f = new File(tt.path.getPath());
+                if (f.exists()) {
+                    tt.check();
+                }
+            }
+        }
     }
 
     void builder(AlertDialog.Builder b) {

@@ -109,9 +109,13 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
     }
 
     @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         storage = getApp().getStorage();
+    }
 
+    @Override
+    public Dialog onCreateDialog(Bundle savedInstanceState) {
         result.t = getArguments().getLong("torrent");
         result.hash = getArguments().getString("hash");
         result.path = Uri.parse(getArguments().getString("path"));
