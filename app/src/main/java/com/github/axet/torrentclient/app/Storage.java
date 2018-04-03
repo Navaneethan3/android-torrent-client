@@ -312,6 +312,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             return str.trim();
         }
 
+        public boolean isChecking() {
+            return Libtorrent.torrentStatus(t) == Libtorrent.StatusChecking;
+        }
+
         public String toString() {
             if (t == -1) // prevent debugger crash
                 return "(deleted)";
