@@ -25,6 +25,7 @@ import android.util.Log;
 import android.widget.ProgressBar;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
+import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
@@ -167,7 +168,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         }
     };
 
-    BroadcastReceiver wifiReciver;
+    WifiReceiver wifiReciver;
 
     WifiManager.MulticastLock mcastLock;
     protected static MulticastSocket socket;
@@ -642,8 +643,6 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         Libtorrent.setDefaultAnnouncesList(shared.getString(MainApplication.PREFERENCE_ANNOUNCE, ""));
 
-        boolean wifi = shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
-
         if (!connectionsAllowed(context)) {
             pause();
         }
@@ -656,66 +655,24 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         refresh();
 
         // start at least. prevent java.util.ConcurrentModificationException on .torrents
-        IntentFilter wifiFilter = new IntentFilter();
-        wifiFilter.addAction(WifiManager.SUPPLICANT_STATE_CHANGED_ACTION);
-        wifiFilter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
-        wifiReciver = new BroadcastReceiver() {
+        wifiReciver = new WifiReceiver(context) {
             @Override
-            public void onReceive(Context context, Intent intent) {
-                boolean wifi = shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
-                final String action = intent.getAction();
-                if (action.equals(WifiManager.SUPPLICANT_STATE_CHANGED_ACTION)) {
-                    SupplicantState state = intent.getParcelableExtra(WifiManager.EXTRA_NEW_STATE);
-                    Log.d(TAG, state.toString());
-                    if (wifi) { // suplicant only correspond to 'wifi only'
-                        if (intent.getBooleanExtra(WifiManager.EXTRA_SUPPLICANT_CONNECTED, false)) {
-                            resume();
-                            return;
-                        }
-                        if (isConnectedWifi(context)) { // maybe 'state' have incorrect state. check system service additionaly.
-                            resume();
-                            return;
-                        }
-                        pause();
-                        return;
-                    }
-                }
-                if (action.equals(WifiManager.NETWORK_STATE_CHANGED_ACTION)) {
-                    NetworkInfo state = intent.getParcelableExtra(WifiManager.EXTRA_NETWORK_INFO);
-                    Log.d(TAG, state.toString());
-                    if (state.isConnected()) {
-                        if (wifi) { // wifi only?
-                            switch (state.getType()) {
-                                case ConnectivityManager.TYPE_WIFI:
-                                case ConnectivityManager.TYPE_ETHERNET:
-                                    resume();
-                                    return;
-                            }
-                        } else { // resume for any connection type
-                            resume();
-                            return;
-                        }
-                    }
-                    // if not state.isConnected() maybe it is not correct, check service information
-                    if (wifi) {
-                        if (isConnectedWifi(context)) {
-                            resume();
-                            return;
-                        }
-                    } else {
-                        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-                        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-                        if (activeNetwork != null) { // connected to the internet
-                            resume();
-                            return;
-                        }
-                    }
-                    pause();
-                    return;
-                }
+            public boolean getOnly() {
+                return shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
+            }
+
+            @Override
+            public void pause() {
+                Storage.this.pause();
+            }
+
+            @Override
+            public void resume() {
+                Storage.this.resume();
             }
         };
-        context.registerReceiver(wifiReciver, wifiFilter);
+        wifiReciver.create();
+
         IntentFilter rr = new IntentFilter();
         rr.addAction(ACTION_ADD_TORRENT);
         rr.addAction(ACTION_DELETE_TORRENT);
@@ -725,13 +682,6 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         if (active()) {
             saveDelay();
-            if (wifi) {
-                if (isConnectedWifi(context)) {
-                    resume();
-                }
-            } else {
-                resume();
-            }
         }
     }
 
@@ -1117,24 +1067,13 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         add(new Storage.Torrent(context, t, s, true));
     }
 
-    public static boolean isConnectedWifi(Context context) {
-        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-        if (activeNetwork != null) { // connected to the internet
-            if (activeNetwork.getType() == ConnectivityManager.TYPE_WIFI) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public static boolean connectionsAllowed(Context context) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         Libtorrent.setDefaultAnnouncesList(shared.getString(MainApplication.PREFERENCE_ANNOUNCE, ""));
 
         boolean wifi = shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
 
-        if (wifi && !isConnectedWifi(context)) {
+        if (wifi && !WifiReceiver.isConnectedWifi(context)) {
             return false;
         }
 
