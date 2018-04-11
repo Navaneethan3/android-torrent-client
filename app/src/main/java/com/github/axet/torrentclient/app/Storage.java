@@ -657,7 +657,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         // start at least. prevent java.util.ConcurrentModificationException on .torrents
         wifiReciver = new WifiReceiver(context) {
             @Override
-            public boolean getOnly() {
+            public boolean getWifi() {
                 return shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
             }
 

@@ -37,6 +37,7 @@ import com.getbase.floatingactionbutton.FloatingActionButton;
 import com.getbase.floatingactionbutton.FloatingActionsMenu;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.services.StorageProvider;
+import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
@@ -565,7 +566,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             if (!sharedPreferences.getBoolean(MainApplication.PREFERENCE_WIFI, true)) {
                 storage.resume(); // wifi only disabled
             } else { // wifi only enabed
-                if (!Storage.isConnectedWifi(this)) // are we on wifi?
+                if (!WifiReceiver.isConnectedWifi(this)) // are we on wifi?
                     storage.pause(); // no, pause all
             }
         }
