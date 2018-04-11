@@ -462,6 +462,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     public void load(String state) {
+        gridShow = true;
+
         CookieStore cookieStore = http.getCookieStore();
         if (cookieStore == null) {
             cookieStore = new BasicCookieStore();
@@ -515,7 +517,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
         this.grid = list;
         this.gridView = null;
-        this.gridShow = true;
 
         list.setAdapter(null); // old phones crash to addHeader
 
