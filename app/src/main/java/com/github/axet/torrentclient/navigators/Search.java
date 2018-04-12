@@ -1,5 +1,6 @@
 package com.github.axet.torrentclient.navigators;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -11,6 +12,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
+import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.text.Html;
@@ -525,16 +527,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         header = inflater.inflate(R.layout.search_header, null, false);
         footer = inflater.inflate(R.layout.search_footer, null, false);
 
-        View toolbar_grid = main.toolbarBottom.findViewById(R.id.search_bottom_toolbar_grid);
-        toolbar_grid.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                gridShow = !gridShow;
-                gridUpdate();
-                notifyDataSetChanged();
-            }
-        });
-
         footer_progress = (ProgressBar) footer.findViewById(R.id.search_footer_progress);
         footer_stop = footer.findViewById(R.id.search_footer_stop);
         footer_buttons = footer.findViewById(R.id.search_footer_buttons);
@@ -801,14 +793,11 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     void gridUpdate() {
-        ImageView toolbar_grid = (ImageView) main.toolbarBottom.findViewById(R.id.search_bottom_toolbar_grid);
-        toolbar_grid.setImageResource(gridShow ? R.drawable.ic_view_list_black_24dp : R.drawable.ic_view_module_black_24dp);
-        main.toolbarBottom.setVisibility(View.GONE);
+        main.invalidateOptionsMenu();
         main.updateListPadding();
         if (grid == null) // after remove() do not update grid but Search.adapter
             return;
         if (gridView != null) {
-            main.toolbarBottom.setVisibility(View.VISIBLE);
             main.updateListPadding();
             if (gridShow) {
                 grid.setNumColumns(GridView.AUTO_FIT);
@@ -2179,24 +2168,42 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             return true;
         }
 
+        if (id == R.id.action_grid) {
+            gridShow = !gridShow;
+            gridUpdate();
+            notifyDataSetChanged();
+            main.invalidateOptionsMenu();
+        }
+
         return false;
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        MenuItem menuLogin = menu.findItem(R.id.action_login);
-        MenuItem menuHome = menu.findItem(R.id.action_home);
+        MenuItem login = menu.findItem(R.id.action_login);
+        MenuItem home = menu.findItem(R.id.action_home);
+        MenuItem grid = menu.findItem(R.id.action_grid);
+
         if (engine.getMap("login") == null) {
-            menuLogin.setVisible(false);
+            login.setVisible(false);
             Map<String, String> h = Search.this.engine.getMap("home");
             if (h != null)
-                menuHome.setVisible(true);
+                home.setVisible(true);
             else
-                menuHome.setVisible(false);
+                home.setVisible(false);
         } else {
-            menuLogin.setVisible(true);
-            menuHome.setVisible(false);
+            login.setVisible(true);
+            home.setVisible(false);
         }
+
+        grid.setIcon(gridShow ? R.drawable.ic_view_list_black_24dp : R.drawable.ic_view_module_black_24dp);
+        grid.setTitle(gridShow ? R.string.list_view : R.string.grid_view);
+        if (gridView != null) {
+            grid.setVisible(true);
+        } else {
+            grid.setVisible(false);
+        }
+
         return true;
     }
 }

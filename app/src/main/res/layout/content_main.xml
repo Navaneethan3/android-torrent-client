@@ -63,22 +63,10 @@
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@id/toolbar_bottom"
         android:layout_below="@id/space"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:numColumns="1"
         android:stretchMode="columnWidth"
         android:verticalSpacing="2dp" />
-
-    <FrameLayout
-        android:id="@+id/toolbar_bottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <include layout="@layout/toolbar_bottom" />
-    </FrameLayout>
 </RelativeLayout>

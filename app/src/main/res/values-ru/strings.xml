@@ -147,4 +147,6 @@
     <string name="menu_search">Поиск</string>
     <string name="more_engines">Дополнительные Поисковые сервисы доступны из диалога \'О программе\'</string>
     <string name="hide_from_playlist">Скрыть</string>
+    <string name="grid_view">Список Сеткой</string>
+    <string name="list_view">Список Простой</string>
 </resources>

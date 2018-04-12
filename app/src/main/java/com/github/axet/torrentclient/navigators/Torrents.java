@@ -523,7 +523,6 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
     }
 
     public void install(HeaderGridView list) {
-        main.toolbarBottom.setVisibility(View.GONE);
         main.updateListPadding();
 
         unread.clear();
@@ -661,8 +660,13 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        menu.findItem(R.id.action_home).setVisible(false);
-        menu.findItem(R.id.action_login).setVisible(false);
+        MenuItem login = menu.findItem(R.id.action_login);
+        MenuItem home = menu.findItem(R.id.action_home);
+        MenuItem grid = menu.findItem(R.id.action_grid);
+
+        grid.setVisible(false);
+        home.setVisible(false);
+        login.setVisible(false);
         return true;
     }
 }
