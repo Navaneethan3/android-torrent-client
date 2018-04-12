@@ -117,7 +117,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     TextView fab_status;
     Storage storage;
     OpenChoicer choicer;
-    public View toolbarBottom;
 
     public static void showLocked(Window w) {
         AppCompatThemeActivity.showLocked(w);
@@ -236,8 +235,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-
-        toolbarBottom = findViewById(R.id.toolbar_bottom);
 
         drawer = new Drawer(this, toolbar);
 
@@ -368,7 +365,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         progress = (ProgressBar) findViewById(R.id.progress);
 
         list = (HeaderGridView) findViewById(R.id.list);
-        list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getRight(), list.getPaddingBottom() - toolbarBottom.getHeight());
+        list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getRight(), list.getPaddingBottom());
         empty = findViewById(R.id.empty_list);
 
         fab.setVisibility(View.GONE);
@@ -585,6 +582,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         getMenuInflater().inflate(R.menu.menu_main, menu);
 
+        MenuItem login = menu.findItem(R.id.action_login);
+        MenuItem home = menu.findItem(R.id.action_home);
+        MenuItem grid = menu.findItem(R.id.action_grid);
+
         KeyguardManager myKM = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
         if (myKM.inKeyguardRestrictedInputMode() || delayedInit != null) {
             menu.findItem(R.id.action_settings).setVisible(false);
@@ -631,8 +632,9 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             }
         });
 
-        menu.findItem(R.id.action_home).setVisible(false);
-        menu.findItem(R.id.action_login).setVisible(false);
+        home.setVisible(false);
+        login.setVisible(false);
+        grid.setVisible(false);
 
         ListAdapter a = getAdapter();
         if (a instanceof NavigatorInterface) {

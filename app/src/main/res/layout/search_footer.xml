@@ -118,5 +118,4 @@
         android:layout_gravity="center"
         android:src="@drawable/ic_stop_black_24dp"
         android:tint="?attr/colorAccent" />
-
 </FrameLayout>

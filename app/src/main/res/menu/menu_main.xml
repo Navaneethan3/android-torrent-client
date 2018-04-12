@@ -19,6 +19,11 @@
         android:title="Login"
         app:showAsAction="always" />
     <item
+        android:id="@+id/action_grid"
+        android:icon="@drawable/ic_view_list_black_24dp"
+        android:title="@string/list_view"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_settings"
         android:orderInCategory="100"
         android:title="@string/menu_settings"
