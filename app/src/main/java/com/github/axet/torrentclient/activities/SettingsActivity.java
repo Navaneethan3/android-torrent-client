@@ -222,7 +222,8 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
             setHasOptionsMenu(true);
 
             OptimizationPreferenceCompat optimization = (OptimizationPreferenceCompat) findPreference(MainApplication.PREFERENCE_OPTIMIZATION);
-            optimization.enable(TorrentService.class, MainApplication.PREFERENCE_SERVICE);
+            optimization.enable(TorrentService.class);
+            optimization.onCreate(MainApplication.PREFERENCE_OPTIMIZATION_WARNING);
 
             bindPreferenceSummaryToValue(findPreference(MainApplication.PREFERENCE_SCREENLOCK));
             bindPreferenceSummaryToValue(findPreference(MainApplication.PREFERENCE_THEME));
@@ -250,7 +251,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
         public void onResume() {
             super.onResume();
             OptimizationPreferenceCompat optimization = (OptimizationPreferenceCompat) findPreference(MainApplication.PREFERENCE_OPTIMIZATION);
-            optimization.onResume();
+            optimization.onResume(MainApplication.PREFERENCE_OPTIMIZATION_WARNING);
         }
 
         @Override

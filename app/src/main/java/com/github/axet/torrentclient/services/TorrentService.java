@@ -146,7 +146,7 @@ public class TorrentService extends Service {
         Log.d(TAG, "onCreate");
 
         OptimizationPreferenceCompat.REFRESH = AlarmManager.MIN5;
-        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, getClass(), MainApplication.PREFERENCE_SERVICE);
+        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, getClass(), MainApplication.PREFERENCE_OPTIMIZATION);
 
         receiver = new TorrentReceiver();
         IntentFilter filter = new IntentFilter();
