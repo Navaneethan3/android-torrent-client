@@ -11,18 +11,18 @@
     <item
         android:id="@+id/action_home"
         android:icon="@drawable/ic_home_white_24dp"
-        android:title="Home"
-        app:showAsAction="always" />
+        android:title="@string/action_home"
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_login"
         android:icon="@drawable/ic_vpn_key_white_24dp"
-        android:title="Login"
-        app:showAsAction="always" />
+        android:title="@string/action_login"
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_grid"
         android:icon="@drawable/ic_view_list_black_24dp"
-        android:title="@string/list_view"
-        app:showAsAction="ifRoom" />
+        android:title="@string/action_view"
+        app:showAsAction="always" />
     <item
         android:id="@+id/action_settings"
         android:orderInCategory="100"
