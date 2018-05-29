@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 
 public class MainApplication extends com.github.axet.androidlibrary.app.MainApplication {
@@ -65,7 +66,6 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     final ArrayList<Runnable> initArray = new ArrayList<>();
     Thread initThread;
     Handler handler = new Handler();
-    HashSet<Activity> windows = new HashSet<>();
 
     class SaveState extends BroadcastReceiver {
         @Override
@@ -87,40 +87,6 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
         PreferenceManager.setDefaultValues(this, R.xml.pref_general, false);
 
         setTheme(getUserTheme());
-
-        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
-            @Override
-            public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                Log.d(TAG, "activity created " + activity);
-                windows.add(activity);
-            }
-
-            @Override
-            public void onActivityStarted(Activity activity) {
-            }
-
-            @Override
-            public void onActivityResumed(Activity activity) {
-            }
-
-            @Override
-            public void onActivityPaused(Activity activity) {
-            }
-
-            @Override
-            public void onActivityStopped(Activity activity) {
-            }
-
-            @Override
-            public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
-            }
-
-            @Override
-            public void onActivityDestroyed(Activity activity) {
-                Log.d(TAG, "activity destoryed " + activity);
-                windows.remove(activity);
-            }
-        });
     }
 
     public void createThread(Runnable run) {
@@ -171,7 +137,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
                 TorrentPlayer.State state = new TorrentPlayer.State(uri);
                 Storage.Torrent t = storage.find(state.hash);
                 if (t != null) {
-                    player = new TorrentPlayer(windows.iterator().next(), storage, t.t); // TorrentPlayer.open depends on global 'player'
+                    player = new TorrentPlayer(this, storage, t.t); // TorrentPlayer.open depends on global 'player'
                     if (player.open(state.uri))
                         player.seek(state.t);
                     player.notifyProgress();

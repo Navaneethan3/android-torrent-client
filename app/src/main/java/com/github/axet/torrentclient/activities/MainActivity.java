@@ -459,6 +459,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 drawer.updateManager();
 
                 if (app.player != null) {
+                    if (app.player.proximity != null)
+                        app.player.proximity.setContext(MainActivity.this);
                     app.player.notifyProgress(playerReceiver);
                 }
 
