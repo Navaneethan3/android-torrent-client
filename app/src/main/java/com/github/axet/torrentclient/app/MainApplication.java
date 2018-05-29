@@ -1,18 +1,22 @@
 package com.github.axet.torrentclient.app;
 
+import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
+import com.github.axet.androidlibrary.widgets.ProximitySensor;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.services.TorrentService;
@@ -21,6 +25,9 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 
 public class MainApplication extends com.github.axet.androidlibrary.app.MainApplication {
@@ -42,7 +49,6 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public static final String PREFERENCE_DOWNLOAD = "download_rate";
     public static final String PREFERENCE_SPEEDLIMIT = "speedlimit";
     public static final String PREFERENCE_OPTIMIZATION = "optimization";
-    public static final String PREFERENCE_OPTIMIZATION_WARNING = "optimization_warning";
     public static final String PREFERENCE_NEXT = "next";
     public static final String PREFERENCE_PLAYER = "player";
 

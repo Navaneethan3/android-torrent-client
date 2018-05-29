@@ -357,7 +357,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 AlertDialog d = f.create();
 
                 Window w = d.getWindow();
-                MainActivity.showDialogLocked(w);
+                showDialogLocked(w);
 
                 d.show();
                 fab.collapse();
@@ -459,6 +459,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 drawer.updateManager();
 
                 if (app.player != null) {
+                    if (app.player.proximity != null)
+                        app.player.proximity.setContext(MainActivity.this);
                     app.player.notifyProgress(playerReceiver);
                 }
 

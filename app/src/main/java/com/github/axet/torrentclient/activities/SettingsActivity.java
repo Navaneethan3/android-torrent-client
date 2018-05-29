@@ -250,7 +250,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
         public void onResume() {
             super.onResume();
             OptimizationPreferenceCompat optimization = (OptimizationPreferenceCompat) findPreference(MainApplication.PREFERENCE_OPTIMIZATION);
-            optimization.onResume(MainApplication.PREFERENCE_OPTIMIZATION_WARNING);
+            optimization.onResume();
         }
 
         @Override

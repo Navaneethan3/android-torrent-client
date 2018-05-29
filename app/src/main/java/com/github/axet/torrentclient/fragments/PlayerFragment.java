@@ -148,10 +148,13 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     MenuInflater inflater = popup.getMenuInflater();
                     inflater.inflate(R.menu.menu_player, popup.getMenu());
                     final int pos = h.getAdapterPosition(); // view can be removed after refresh
+                    final TorrentPlayer.PlayerFile f = files.getItem(pos);
+                    MenuItem hide = popup.getMenu().findItem(R.id.action_hide);
+                    if (f.arch != null)
+                        hide.setVisible(false);
                     popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
                         @Override
                         public boolean onMenuItemClick(MenuItem item) {
-                            TorrentPlayer.PlayerFile f = files.getItem(pos);
                             String type = TorrentPlayer.getType(f);
                             int id = item.getItemId();
                             if (id == R.id.action_open) {
