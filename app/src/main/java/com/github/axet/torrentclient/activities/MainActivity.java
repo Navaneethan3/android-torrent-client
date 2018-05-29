@@ -357,7 +357,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 AlertDialog d = f.create();
 
                 Window w = d.getWindow();
-                MainActivity.showDialogLocked(w);
+                showDialogLocked(w);
 
                 d.show();
                 fab.collapse();

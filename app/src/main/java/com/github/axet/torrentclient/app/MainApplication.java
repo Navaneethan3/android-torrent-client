@@ -1,18 +1,22 @@
 package com.github.axet.torrentclient.app;
 
+import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
+import com.github.axet.androidlibrary.widgets.ProximitySensor;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.services.TorrentService;
@@ -21,6 +25,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 
 public class MainApplication extends com.github.axet.androidlibrary.app.MainApplication {
@@ -42,7 +48,6 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public static final String PREFERENCE_DOWNLOAD = "download_rate";
     public static final String PREFERENCE_SPEEDLIMIT = "speedlimit";
     public static final String PREFERENCE_OPTIMIZATION = "optimization";
-    public static final String PREFERENCE_OPTIMIZATION_WARNING = "optimization_warning";
     public static final String PREFERENCE_NEXT = "next";
     public static final String PREFERENCE_PLAYER = "player";
 
@@ -60,6 +65,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     final ArrayList<Runnable> initArray = new ArrayList<>();
     Thread initThread;
     Handler handler = new Handler();
+    HashSet<Activity> windows = new HashSet<>();
 
     class SaveState extends BroadcastReceiver {
         @Override
@@ -81,6 +87,40 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
         PreferenceManager.setDefaultValues(this, R.xml.pref_general, false);
 
         setTheme(getUserTheme());
+
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                Log.d(TAG, "activity created " + activity);
+                windows.add(activity);
+            }
+
+            @Override
+            public void onActivityStarted(Activity activity) {
+            }
+
+            @Override
+            public void onActivityResumed(Activity activity) {
+            }
+
+            @Override
+            public void onActivityPaused(Activity activity) {
+            }
+
+            @Override
+            public void onActivityStopped(Activity activity) {
+            }
+
+            @Override
+            public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
+            }
+
+            @Override
+            public void onActivityDestroyed(Activity activity) {
+                Log.d(TAG, "activity destoryed " + activity);
+                windows.remove(activity);
+            }
+        });
     }
 
     public void createThread(Runnable run) {
@@ -131,7 +171,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
                 TorrentPlayer.State state = new TorrentPlayer.State(uri);
                 Storage.Torrent t = storage.find(state.hash);
                 if (t != null) {
-                    player = new TorrentPlayer(this, storage, t.t); // TorrentPlayer.open depends on global 'player'
+                    player = new TorrentPlayer(windows.iterator().next(), storage, t.t); // TorrentPlayer.open depends on global 'player'
                     if (player.open(state.uri))
                         player.seek(state.t);
                     player.notifyProgress();
