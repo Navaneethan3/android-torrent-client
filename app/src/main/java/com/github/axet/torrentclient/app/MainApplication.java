@@ -16,7 +16,6 @@ import android.view.Window;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
-import com.github.axet.androidlibrary.widgets.ProximitySensor;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.services.TorrentService;
