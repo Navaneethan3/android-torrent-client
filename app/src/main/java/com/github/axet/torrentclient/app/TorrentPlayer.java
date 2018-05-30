@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.support.v7.media.MediaRouter;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.Window;
@@ -756,6 +757,10 @@ public class TorrentPlayer {
         update();
     }
 
+    public void setContext(Context context) {
+        this.context = context;
+    }
+
     public Decoder getDecoder(TorFile f) {
         for (Decoder d : DECODERS) {
             if (d.supported(f))
@@ -998,6 +1003,8 @@ public class TorrentPlayer {
             }
 
             void prepare(int next) {
+                if (!MediaRouter.getInstance(context).getDefaultRoute().isDeviceSpeaker())
+                    next = AudioManager.STREAM_MUSIC;
                 if (next != proximityType) {
                     if (player != null) { // can be null during 'next' phase
                         if (Build.VERSION.SDK_INT >= 21) {
