@@ -1,7 +1,6 @@
 package com.github.axet.torrentclient.app;
 
 import android.annotation.TargetApi;
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -9,7 +8,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -17,7 +15,6 @@ import android.os.Looper;
 import android.support.v7.media.MediaRouter;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
-import android.view.Window;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.widgets.ProximitySensor;
@@ -66,7 +63,6 @@ import java.io.PipedOutputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 
 import de.innosystec.unrar.Archive;
@@ -110,20 +106,12 @@ public class TorrentPlayer {
             saveDelay();
         }
     };
-    Handler handler;
+    Handler handler = new Handler(Looper.getMainLooper());
     int video = -1; // index
     public ProximitySensor proximity;
     int proximityType;
 
-    BroadcastReceiver receiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            String a = intent.getAction();
-            if (a.equals(PLAYER_PAUSE)) {
-                pause();
-            }
-        }
-    };
+    Runnable receiver;
 
     public Decoder RAR = new Decoder() {
         ArrayList<Archive> aa = new ArrayList<>();
@@ -744,15 +732,35 @@ public class TorrentPlayer {
         this(context, storage, storage.find(t));
     }
 
-    public TorrentPlayer(Context context, Storage storage, Storage.Torrent t) {
-        this.handler = new Handler(context.getMainLooper());
+    public TorrentPlayer(final Context context, Storage storage, Storage.Torrent t) {
         this.context = context;
         this.storage = storage;
         this.torrent = t;
 
-        IntentFilter ff = new IntentFilter();
-        ff.addAction(PLAYER_PAUSE);
-        context.registerReceiver(receiver, ff);
+        receiver = new BroadcastReceiver() {
+            BroadcastReceiver that = this;
+
+            Runnable close = new Runnable() {
+                @Override
+                public void run() {
+                    context.unregisterReceiver(that);
+                }
+            };
+
+            {
+                IntentFilter ff = new IntentFilter();
+                ff.addAction(PLAYER_PAUSE);
+                context.registerReceiver(that, ff);
+            }
+
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                String a = intent.getAction();
+                if (a.equals(PLAYER_PAUSE)) {
+                    pause();
+                }
+            }
+        }.close;
 
         update();
     }
@@ -1117,7 +1125,7 @@ public class TorrentPlayer {
             player = null;
         }
         if (receiver != null) {
-            context.unregisterReceiver(receiver);
+            receiver.run();
             receiver = null;
         }
     }
