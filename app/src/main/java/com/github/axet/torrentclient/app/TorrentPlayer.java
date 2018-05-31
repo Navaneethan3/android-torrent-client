@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -30,8 +29,6 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.audio.AudioAttributes;
-import com.google.android.exoplayer2.extractor.DefaultExtractorsFactory;
-import com.google.android.exoplayer2.extractor.ExtractorsFactory;
 import com.google.android.exoplayer2.source.ExtractorMediaSource;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -107,7 +104,7 @@ public class TorrentPlayer {
     };
     Handler handler = new Handler(Looper.getMainLooper());
     int video = -1; // index
-    public ProximityPlayer proximity;
+    ProximityPlayer proximity;
 
     Runnable receiver;
 
@@ -360,7 +357,7 @@ public class TorrentPlayer {
         return header;
     }
 
-    public static class ExoMediaPlayer extends SimpleExoPlayer { // ExoPlayer does not support some old (AWM) formats
+    public static class ExoMediaPlayer extends SimpleExoPlayer { // ExoPlayer does not support some old (AMR...) formats
         Context context;
         android.media.MediaPlayer player;
         Uri u;
@@ -420,7 +417,7 @@ public class TorrentPlayer {
                 public boolean onError(android.media.MediaPlayer mp, int what, int extra) {
                     if (listener != null)
                         listener.onPlayerError(ExoPlaybackException.createForSource(new IOException(what + " " + extra)));
-                    return false;
+                    return false; // OnCompletionListener called
                 }
             });
             player.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
