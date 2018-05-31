@@ -767,6 +767,8 @@ public class TorrentPlayer {
 
     public void setContext(Context context) {
         this.context = context;
+        if (proximity != null)
+            proximity.setContext(context);
     }
 
     public Decoder getDecoder(TorFile f) {
