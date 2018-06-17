@@ -1160,8 +1160,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
-        cacheClear();
-        File f = cacheUri(Uri.parse(item.image));
+        CacheImagesAdapter.cacheClear(context);
+        File f = CacheImagesAdapter.cacheUri(context, Uri.parse(item.image));
         try {
             if (f.length() > 0)
                 return BitmapFactory.decodeStream(new FileInputStream(f));

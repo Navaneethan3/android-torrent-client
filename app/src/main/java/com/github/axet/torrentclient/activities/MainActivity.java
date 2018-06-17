@@ -971,17 +971,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             AddDialogFragment.Result r = (AddDialogFragment.Result) dialogInterface;
             if (r.ok) {
                 Storage.Torrent t = storage.add(new Storage.Torrent(this, r.t, r.path, true));
-                if (!t.completed() && !t.isChecking()) {
-                    String s = t.path.getScheme();
-                    if (s.equals(ContentResolver.SCHEME_FILE)) {
-                        File f = new File(t.path.getPath());
-                        if (f.exists()) {
-                            t.check();
-                        }
-                    }
-                }
+                autoCheck(t);
                 if (dialogInterface instanceof CreateDialogFragment.Result) { // created torrent marked as uncompleted, run checks
                     t.done = true;
+                    t.created = true;
                 } else {
                     t.done = t.completed(); // do not show notification for completed new added torrents
                 }
@@ -1236,6 +1229,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             return;
         }
         tt.done = true;
+        tt.created = true;
+        autoCheck(tt);
         if (shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false)) {
             createTorrentDialog(tt.t, pp, tt.hash);
         } else {
@@ -1243,6 +1238,18 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             torrentUnread(tt);
             torrents.notifyDataSetChanged();
             updateUnread();
+        }
+    }
+
+    void autoCheck(Storage.Torrent tt) {
+        if (!tt.completed() && !tt.isChecking()) {
+            String s = tt.path.getScheme();
+            if (s.equals(ContentResolver.SCHEME_FILE)) {
+                File f = new File(tt.path.getPath());
+                if (f.exists()) {
+                    tt.check();
+                }
+            }
         }
     }
 

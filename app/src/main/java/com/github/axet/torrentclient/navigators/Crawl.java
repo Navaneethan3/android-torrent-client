@@ -585,6 +585,8 @@ public class Crawl extends Search {
     }
 
     void crawlNextThread() {
+        Log.d(TAG, "crawls start");
+
         final State s = getNextState();
 
         if (crawlThread != null) {
@@ -610,9 +612,10 @@ public class Crawl extends Search {
                         return;
                     crawlDelay();
                 }
-            }, "Crawl Thread");
+            }, "Crawl Get Thread");
         } else { // no next url, end?
             if (crawlsTopIndex >= crawlsTop.size()) {
+                Log.d(TAG, "crawls done");
                 main.getEngines().save(); // all jobs done, save state
                 if (getCount() == 0)
                     openDefault(); // open default tab
@@ -632,7 +635,7 @@ public class Crawl extends Search {
                     crawlsTopIndex++;
                     crawlDelay();
                 }
-            }, "Crawl Update Thread");
+            }, "Crawl Tops Thread");
         }
 
         progressBar.setVisibility(View.VISIBLE);
@@ -685,8 +688,11 @@ public class Crawl extends Search {
 
     void crawlLoad(final State state) {
         String url = state.next;
-        if (url == null || url.isEmpty())
+        if (url == null || url.isEmpty()) {
             url = state.url;
+            state.end = 0; // start fresh, clear end
+        }
+        Log.d(TAG, "crawl start (" + state.name + ") " + url);
         HttpClient.DownloadResponse html = null;
         if (state.s.containsKey("get")) {
             html = crawlHttp.getResponse(null, url);
@@ -772,6 +778,7 @@ public class Crawl extends Search {
                 db.addWord(engine.getName(), s, id);
             }
             if (endDups >= list.size() || endDups > CRAWL_DUPS) { // all items are dups, stop. or dups more 20 for single refresh page
+                Log.d(TAG, "crawl (" + state.name + ") done (due to dups) " + url);
                 state.end++;
                 state.next = null;
                 state.last = System.currentTimeMillis();
@@ -798,9 +805,11 @@ public class Crawl extends Search {
             next = null;
 
         if (next == null) {
+            Log.d(TAG, "crawl (" + state.name + ") done " + url);
             state.end++;
             state.endPage = state.page;
         } else {
+            Log.d(TAG, "crawl (" + state.name + ") next " + next);
             state.next = next;
             state.page++;
             if (state.page > state.endPage) {
