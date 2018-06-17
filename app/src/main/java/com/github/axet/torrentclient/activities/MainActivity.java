@@ -1242,6 +1242,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     void autoCheck(Storage.Torrent tt) {
+        if (!Libtorrent.metaTorrent(tt.t))
+            return;
         if (!tt.completed() && !tt.isChecking()) {
             String s = tt.path.getScheme();
             if (s.equals(ContentResolver.SCHEME_FILE)) {
