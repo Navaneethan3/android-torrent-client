@@ -220,6 +220,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         public boolean check; // force check required, files were altered
         public boolean readonly; // readonly files or target path, show warning
         public boolean done; // done 'true' notification shown
+        public boolean created; // torrent created manually, do not show 'done' notifications
         public boolean ejected; // unmounted / deleted folder
 
         SpeedInfo downloaded = new SpeedInfo();
@@ -701,11 +702,11 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     void updateDone() {
         for (Torrent t : torrents) {
-            if (Libtorrent.torrentStatus(t.t) == Libtorrent.StatusChecking)
+            if (t.isChecking())
                 continue;
             if (Libtorrent.metaTorrent(t.t)) {
                 if (t.completed()) {
-                    if (!t.done) {
+                    if (!t.done && !t.created) {
                         TorrentService.notifyDone(context, t, torrents.indexOf(t));
                     }
                     t.done = true;

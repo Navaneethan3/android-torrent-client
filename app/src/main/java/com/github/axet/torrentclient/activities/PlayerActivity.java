@@ -17,7 +17,7 @@ import android.widget.TextView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
-import com.google.android.exoplayer2.ui.SimpleExoPlayerView;
+import com.google.android.exoplayer2.ui.PlayerView;
 
 /**
  * An example full-screen activity that shows and hides the system UI (i.e.
@@ -45,7 +45,7 @@ public class PlayerActivity extends AppCompatActivity {
      */
     private static final int UI_ANIMATION_DELAY = 300;
     private final Handler handler = new Handler();
-    private SimpleExoPlayerView exoplayer;
+    private PlayerView exoplayer;
     private final Runnable mHidePart2Runnable = new Runnable() {
         @SuppressLint("InlinedApi")
         @Override
@@ -146,7 +146,7 @@ public class PlayerActivity extends AppCompatActivity {
         playingIndex = player.getPlaying();
 
         frame = findViewById(R.id.player_frame);
-        exoplayer = (SimpleExoPlayerView) findViewById(R.id.fullscreen_content);
+        exoplayer = (PlayerView) findViewById(R.id.fullscreen_content);
         close = findViewById(R.id.player_close);
         controls = findViewById(R.id.player_controls);
 

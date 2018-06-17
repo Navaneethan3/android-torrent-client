@@ -32,6 +32,7 @@ import com.github.axet.androidlibrary.animations.RemoveItemAnimation;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.PopupShareActionProvider;
+import com.github.axet.androidlibrary.widgets.SearchView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
@@ -635,13 +636,12 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     @Override
     public void search(String q) {
-        q = q.toLowerCase();
         filter = new ArrayList<>();
         for (int i = 0; i < storage.count(); i++) {
             Storage.Torrent t = storage.torrent(i);
-            if (t.name().toLowerCase().contains(q))
+            if (SearchView.filter(q, t.name()))
                 filter.add(t);
-            else if (t.hash.toLowerCase().contains(q))
+            else if (SearchView.filter(q, t.hash))
                 filter.add(t);
         }
         notifyDataSetChanged();

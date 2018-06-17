@@ -39,18 +39,6 @@ public class CreateDialogFragment extends AddDialogFragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        long t = getArguments().getLong("torrent");
-        Uri path = Uri.parse(getArguments().getString("path"));
-        Storage.Torrent tt = new Storage.Torrent(getContext(), t, path, true);
-        if (!tt.completed() && !tt.isChecking()) {
-            String s = tt.path.getScheme();
-            if (s.equals(ContentResolver.SCHEME_FILE)) {
-                File f = new File(tt.path.getPath());
-                if (f.exists()) {
-                    tt.check();
-                }
-            }
-        }
     }
 
     void builder(AlertDialog.Builder b) {
