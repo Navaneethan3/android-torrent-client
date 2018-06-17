@@ -416,7 +416,7 @@ public class Crawl extends Search {
         public String name; // json 'crawls' name
         public int page;
         public int end; // have end reached? is it full loaded? try end several times
-        public int endPage; // page where end (next==null) happens. to clear 'end'.
+        public int endPage; // page where end (next==null) happened. to clear 'end'.
         public long last; // last time page were loaded
         public String url;
         public Map<String, String> s; // json 'crawl'
@@ -768,7 +768,7 @@ public class Crawl extends Search {
                     db.dropDup(dup);
                 }
                 c.close();
-                if (state.end > CRAWL_END) { // updating?
+                if (state.endPage > 0) { // updating?
                     endDups++; // inc dup index
                 }
                 db.updateCrawl(id, item);
