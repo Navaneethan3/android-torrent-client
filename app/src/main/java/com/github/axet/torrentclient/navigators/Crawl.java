@@ -780,7 +780,7 @@ public class Crawl extends Search {
             if (endDups >= list.size() || endDups > CRAWL_DUPS) { // all items are dups, stop. or dups more 20 for single refresh page
                 Log.d(TAG, "crawl (" + state.name + ") done (due to dups) " + url);
                 state.end++;
-                state.next = url; // repeat same url again
+                state.next = state.url; // restart from begining
                 state.last = System.currentTimeMillis();
                 return;
             }
