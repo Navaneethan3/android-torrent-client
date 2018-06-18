@@ -559,8 +559,9 @@ public class Crawl extends Search {
                 if (next.last + REFRESH_CRAWL > now) {
                     continue;
                 } else {
-                    if (next.next == null) // if we reach the end, and here is no crawl in progress reset page counter
-                        next.page = 0;
+                    next.next = null;
+                    next.end = 0;
+                    next.page = 0;
                 }
             }
             if (next.last < last) {
@@ -807,6 +808,7 @@ public class Crawl extends Search {
         if (next == null) {
             Log.d(TAG, "crawl (" + state.name + ") done " + url);
             state.end++;
+            state.next = state.url; // restart from begining
             state.endPage = state.page;
         } else {
             Log.d(TAG, "crawl (" + state.name + ") next " + next);
