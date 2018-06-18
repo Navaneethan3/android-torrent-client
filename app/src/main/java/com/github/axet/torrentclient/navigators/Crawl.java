@@ -559,9 +559,10 @@ public class Crawl extends Search {
                 if (next.last + REFRESH_CRAWL > now) {
                     continue;
                 } else {
-                    next.next = null;
-                    next.end = 0;
-                    next.page = 0;
+                    if (next.next == null) {
+                        next.end = 0;
+                        next.page = 0;
+                    }
                 }
             }
             if (next.last < last) {
@@ -691,7 +692,6 @@ public class Crawl extends Search {
         String url = state.next;
         if (url == null || url.isEmpty()) {
             url = state.url;
-            state.end = 0; // start fresh, clear end
         }
         Log.d(TAG, "crawl start (" + state.name + ") " + url);
         HttpClient.DownloadResponse html = null;
@@ -780,8 +780,8 @@ public class Crawl extends Search {
             }
             if (endDups >= list.size() || endDups > CRAWL_DUPS) { // all items are dups, stop. or dups more 20 for single refresh page
                 Log.d(TAG, "crawl (" + state.name + ") done (due to dups) " + url);
-                state.end++;
-                state.next = state.url; // restart from begining
+                state.end += CRAWL_END; // stop trying
+                state.next = null;
                 state.last = System.currentTimeMillis();
                 return;
             }
@@ -807,8 +807,7 @@ public class Crawl extends Search {
 
         if (next == null) {
             Log.d(TAG, "crawl (" + state.name + ") done " + url);
-            state.end++;
-            state.next = state.url; // restart from begining
+            state.end++; // keep current next, try same page again
             state.endPage = state.page;
         } else {
             Log.d(TAG, "crawl (" + state.name + ") next " + next);
