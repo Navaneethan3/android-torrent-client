@@ -415,7 +415,7 @@ public class Crawl extends Search {
     public static class State {
         public String name; // json 'crawls' name
         public int page;
-        public int end; // have end reached? is it full loaded? try end several times
+        public int end; // every next == null, end++
         public int endPage; // page where end (next==null) happened. to clear 'end'.
         public long last; // last time page were loaded
         public String url;
@@ -555,11 +555,11 @@ public class Crawl extends Search {
         long now = System.currentTimeMillis();
         for (String key : crawls.keySet()) {
             State next = crawls.get(key);
-            if (next.end > CRAWL_END + 1) { // have we tried end few times? seems like real end
+            if (next.end >= CRAWL_END) { // have we tried end few times? seems like real end
                 if (next.last + REFRESH_CRAWL > now) {
                     continue;
                 } else {
-                    if (next.next == null) {
+                    if (next.next == null) { // start fresh, reset page counter
                         next.end = 0;
                         next.page = 0;
                     }
@@ -780,7 +780,7 @@ public class Crawl extends Search {
             }
             if (endDups >= list.size() || endDups > CRAWL_DUPS) { // all items are dups, stop. or dups more 20 for single refresh page
                 Log.d(TAG, "crawl (" + state.name + ") done (due to dups) " + url);
-                state.end += CRAWL_END; // stop trying
+                state.end += CRAWL_END; // stop trying due to dups
                 state.next = null;
                 state.last = System.currentTimeMillis();
                 return;
