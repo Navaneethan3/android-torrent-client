@@ -119,6 +119,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     Storage storage;
     OpenChoicer choicer;
 
+    String lastSearch;
+
     public static void showLocked(Window w) {
         AppCompatThemeActivity.showLocked(w);
         ScreenlockPreference.showLocked(w, MainApplication.PREFERENCE_SCREENLOCK);
@@ -610,9 +612,17 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         MenuItem search = menu.findItem(R.id.action_search);
         final SearchView searchView = (SearchView) search.getActionView();
+        searchView.setOnSearchClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (lastSearch != null && !lastSearch.isEmpty())
+                    searchView.setQuery(lastSearch, false);
+            }
+        });
         searchView.setOnQueryTextListener(new android.support.v7.widget.SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
+                lastSearch = query;
                 searchView.clearFocus();
                 Adapter a = getAdapter();
                 if (a != null && a instanceof MainActivity.NavigatorInterface) {
