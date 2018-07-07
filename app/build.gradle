@@ -13,8 +13,8 @@ android {
         applicationId "com.github.axet.torrentclient"
         minSdkVersion 15
         targetSdkVersion 23 // 24+ unable to send file:// Intent's
-        versionCode 644
-        versionName "3.4.156"
+        versionCode 645
+        versionName "3.4.157"
     }
     signingConfigs {
         release {
@@ -55,9 +55,9 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.12'
-    implementation 'com.github.axet:android-library:1.24.26' // implementation project(':android-library')
     implementation 'com.android.support:design:25.3.1'
     implementation 'com.android.support:mediarouter-v7:25.3.1'
+    implementation 'com.github.axet:android-library:1.24.31' // implementation project(':android-library')
     implementation 'org.apache.commons:commons-math3:3.6.1'
     implementation 'com.getbase:floatingactionbutton:1.10.1' // API 14+
     implementation 'org.apmem.tools:layouts:1.10@aar' // API 14+
