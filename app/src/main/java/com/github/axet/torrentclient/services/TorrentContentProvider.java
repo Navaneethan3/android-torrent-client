@@ -278,7 +278,7 @@ public class TorrentContentProvider extends StorageProvider {
                     File ff = new File(u.getPath());
                     return ParcelFileDescriptor.open(ff, fileMode);
                 } else {
-                    throw new RuntimeException("unknown uri");
+                    throw new Storage.UnknownUri();
                 }
             }
         } catch (IOException e) {

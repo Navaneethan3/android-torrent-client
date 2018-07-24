@@ -125,7 +125,7 @@ public class TorrentPlayer {
                     return false;
                 return local.getName().toLowerCase().endsWith(".rar");
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new Storage.UnknownUri();
             }
         }
 
@@ -143,7 +143,7 @@ public class TorrentPlayer {
                     File local = new File(u.getPath());
                     archive = new Archive(new de.innosystec.unrar.NativeStorage(local));
                 } else {
-                    throw new RuntimeException("unknown uri");
+                    throw new Storage.UnknownUri();
                 }
                 List<FileHeader> list = archive.getFileHeaders();
                 for (FileHeader h : list) {
@@ -235,7 +235,7 @@ public class TorrentPlayer {
                     return false;
                 return local.getName().toLowerCase().endsWith(".zip");
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new Storage.UnknownUri();
             }
         }
 
@@ -252,7 +252,7 @@ public class TorrentPlayer {
                     File local = new File(u.getPath());
                     zip = new ZipFile(new NativeStorage(local));
                 } else {
-                    throw new RuntimeException("unknown uri");
+                    throw new Storage.UnknownUri();
                 }
                 aa.add(zip);
                 List list = zip.getFileHeaders();

@@ -331,7 +331,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                                 throw new RuntimeException(e);
                             }
                         } else {
-                            throw new RuntimeException("unkonwn uri");
+                            throw new Storage.UnknownUri();
                         }
                         addTorrentFromBytes(u, buf, show);
                     }
@@ -636,14 +636,19 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 return false;
             }
         });
-        searchView.setOnCloseListener(new android.support.v7.widget.SearchView.OnCloseListener() {
+        searchView.setOnCollapsedListener(new SearchView.OnCollapsedListener() {
             @Override
-            public boolean onClose() {
+            public void onCollapsed() {
                 Adapter a = getAdapter();
                 if (a != null && a instanceof MainActivity.NavigatorInterface) {
                     ((MainActivity.NavigatorInterface) a).searchClose();
                 }
-                return true;
+            }
+        });
+        searchView.setOnCloseButtonListener(new SearchView.OnCloseButtonListener() {
+            @Override
+            public void onClosed() {
+                lastSearch = "";
             }
         });
 

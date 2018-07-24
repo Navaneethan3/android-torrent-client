@@ -1171,7 +1171,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             File ff = new File(t.path.getPath(), path);
             ff.createNewFile();
         } else {
-            throw new RuntimeException("unknown uri");
+            throw new UnknownUri();
         }
     }
 
@@ -1244,7 +1244,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 throw e;
             }
         } else {
-            throw new RuntimeException("unknown uri");
+            throw new UnknownUri();
         }
     }
 
@@ -1281,7 +1281,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     buf[i] = 0;
                 return buf.length;
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new UnknownUri();
             }
         } catch (IOException | IllegalArgumentException e) {
             t.ejected = true;
@@ -1306,7 +1306,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 File f = new File(t.path.getPath(), path);
                 delete(f);
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new UnknownUri();
             }
         } catch (IllegalArgumentException e) {
             t.ejected = true;
@@ -1332,7 +1332,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 File f2 = new File(t.path.getPath(), s2);
                 f1.renameTo(f2);
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new UnknownUri();
             }
         } catch (IllegalArgumentException e) {
             t.ejected = true;
