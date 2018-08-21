@@ -10,6 +10,7 @@ import android.webkit.WebView;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
 public class BrowserDialogFragment extends com.github.axet.androidlibrary.widgets.BrowserDialogFragment implements MainActivity.TorrentFragmentInterface {
@@ -78,7 +79,10 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, String url) {
         if (url.startsWith(OpenIntentDialogFragment.SCHEME_MAGNET)) {
-            getMainActivity().addMagnet(url);
+            String t = null;
+            if (Storage.magnetName(url) == null)
+                t = view.getTitle();
+            getMainActivity().addMagnet(url, t, getArguments().getString("url"));
             return true;
         }
         return false;

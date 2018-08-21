@@ -32,8 +32,6 @@ import java.util.List;
 public class MainApplication extends com.github.axet.androidlibrary.app.MainApplication {
     final String TAG = MainApplication.class.getSimpleName();
 
-    public static final String UTF8 = "UTF8";
-
     public static final String PREFERENCE_STORAGE = "storage_path";
     public static final String PREFERENCE_SCREENLOCK = "screen_lock";
     public static final String PREFERENCE_THEME = "theme";

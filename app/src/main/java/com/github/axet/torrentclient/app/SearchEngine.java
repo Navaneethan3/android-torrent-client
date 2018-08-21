@@ -72,6 +72,7 @@ public class SearchEngine {
         return map.keySet();
     }
 
+    @SuppressWarnings("unchecked")
     public Map<String, String> getMap(String key) {
         return (Map<String, String>) map.get(key);
     }

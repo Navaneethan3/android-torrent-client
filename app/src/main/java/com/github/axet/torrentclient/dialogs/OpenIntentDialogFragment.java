@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLDecoder;
+import java.nio.charset.Charset;
 
 public class OpenIntentDialogFragment extends DialogFragment {
 
@@ -128,7 +129,7 @@ public class OpenIntentDialogFragment extends DialogFragment {
             Uri uri = Uri.parse(str);
             try {
                 String path = uri.getEncodedPath();
-                final String s = URLDecoder.decode(path, MainApplication.UTF8);
+                final String s = URLDecoder.decode(path, Charset.defaultCharset().displayName());
                 final byte[] buf = IOUtils.toByteArray(new FileInputStream(new File(s)));
                 handler.post(new Runnable() {
                     @Override

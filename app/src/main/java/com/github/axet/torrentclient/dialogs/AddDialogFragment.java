@@ -37,6 +37,7 @@ import com.github.axet.torrentclient.widgets.Pieces;
 import java.io.File;
 import java.util.ArrayList;
 
+import libtorrent.InfoTorrent;
 import libtorrent.Libtorrent;
 
 public class AddDialogFragment extends DialogFragment implements MainActivity.TorrentFragmentInterface {
@@ -195,7 +196,12 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
 
         toolbar = header.findViewById(R.id.torrent_files_toolbar);
 
-        adapter = new FilesFragment.Files(getContext(), t) {
+        adapter = new FilesFragment.Files(getContext()) {
+            @Override
+            public long getTorrent() {
+                return getArguments().getLong("torrent");
+            }
+
             @Override
             public void updateTotal() {
                 AddDialogFragment.this.updateTotal();
@@ -388,10 +394,13 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             result.t = t;
             result.path = u;
         } else {
+            String comment = Libtorrent.torrentInfo(t).getComment();
             String m = Libtorrent.torrentMagnet(t);
             storage.cancelTorrent(hash);
             Storage.Torrent tt = storage.prepareTorrentFromMagnet(u, m);
             t = tt.t;
+            if (comment != null)
+                Libtorrent.torrentInfoComment(t, comment);
             getArguments().putString("hash", tt.hash);
             getArguments().putLong("torrent", t);
             result.hash = tt.hash;
