@@ -101,24 +101,18 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         pview.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final AtomicBoolean stop = new AtomicBoolean(false);
                 final FrameLayout f = new FrameLayout(getContext());
                 final Pieces all = new Pieces(getContext());
                 f.addView(all, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
                 all.cells = (int) Math.ceil(Math.sqrt(Libtorrent.torrentPiecesCount(t)));
                 AlertDialog.Builder b = new AlertDialog.Builder(getContext());
                 b.setView(f);
-                b.setOnDismissListener(new DialogInterface.OnDismissListener() {
-                    @Override
-                    public void onDismiss(DialogInterface dialog) {
-                        stop.set(true);
-                    }
-                });
-                b.show();
+                final AlertDialog d = b.create();
+                d.show();
                 Runnable run = new Runnable() {
                     @Override
                     public void run() {
-                        if (stop.get())
+                        if (!d.isShowing())
                             return;
                         all.setTorrent(t);
                         all.postDelayed(this, 1000);
