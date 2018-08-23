@@ -1,6 +1,5 @@
 package com.github.axet.torrentclient.fragments;
 
-import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -12,9 +11,12 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
+import android.support.v7.app.AlertDialog;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -26,6 +28,8 @@ import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.widgets.Pieces;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import libtorrent.InfoTorrent;
 import libtorrent.Libtorrent;
@@ -93,6 +97,36 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
 
         final String h = Libtorrent.torrentHash(t);
         hash.setText(h);
+
+        pview.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final AtomicBoolean stop = new AtomicBoolean(false);
+                final FrameLayout f = new FrameLayout(getContext());
+                final Pieces all = new Pieces(getContext());
+                f.addView(all, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                all.cells = (int) Math.ceil(Math.sqrt(Libtorrent.torrentPiecesCount(t)));
+                AlertDialog.Builder b = new AlertDialog.Builder(getContext());
+                b.setView(f);
+                b.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                    @Override
+                    public void onDismiss(DialogInterface dialog) {
+                        stop.set(true);
+                    }
+                });
+                b.show();
+                Runnable run = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (stop.get())
+                            return;
+                        all.setTorrent(t);
+                        all.postDelayed(this, 1000);
+                    }
+                };
+                run.run();
+            }
+        });
 
         View hashCopy = v.findViewById(R.id.torrent_hash_copy);
         hashCopy.setOnClickListener(new View.OnClickListener() {

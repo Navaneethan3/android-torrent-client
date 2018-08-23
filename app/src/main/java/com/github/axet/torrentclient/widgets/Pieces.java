@@ -17,10 +17,18 @@ public class Pieces extends View {
 
     public final static int CELLS = 18;
 
-    int cells = CELLS;
-    int cellSize = 0;
-    int borderSize = 0;
-    int stepSize;
+    public static final int[] ALL = new int[]{
+            Libtorrent.PieceEmpty,
+            Libtorrent.PieceComplete,
+            Libtorrent.PieceChecking,
+            Libtorrent.PiecePartial,
+            Libtorrent.PieceWriting,
+    };
+
+    public int cells = CELLS;
+    public int cellSize = ThemeUtils.dp2px(getContext(), 4);
+    public int borderSize = ThemeUtils.dp2px(getContext(), 0.5f);
+    public int stepSize = cellSize + borderSize;
 
     Paint border = new Paint();
 
@@ -33,23 +41,22 @@ public class Pieces extends View {
 
     ArrayList<Integer> pieces;
 
+    public Pieces(Context context) {
+        super(context);
+        init();
+    }
+
     public Pieces(Context context, AttributeSet attrs) {
         super(context, attrs);
-
         init();
     }
 
     public Pieces(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-
         init();
     }
 
     void init() {
-        cellSize = ThemeUtils.dp2px(getContext(), 4);
-        borderSize = ThemeUtils.dp2px(getContext(), 0.5f);
-        stepSize = cellSize + borderSize;
-
         border.setStrokeWidth(borderSize);
         border.setColor(Color.LTGRAY);
 
@@ -59,36 +66,38 @@ public class Pieces extends View {
         partial.setColor(Color.GREEN);
         writing.setColor(Color.RED);
         complete.setColor(Color.BLUE);
+
+        if (isInEditMode()) {
+            pieces = new ArrayList<>();
+            for (int i = 0; i < cells * cells - 10; i++) {
+                int s = ALL[(int) (Math.random() * ALL.length)];
+                pieces.add(s);
+            }
+        }
     }
 
     public void setTorrent(long t) {
         if (!Libtorrent.metaTorrent(t))
             return;
 
-        cells = CELLS;
-
         int len = cells * cells;
 
         long l = Libtorrent.torrentPiecesCount(t);
 
         if (l < len) {
-            int c = (int) Math.pow(l, 0.5);
+            int c = (int) Math.ceil(Math.pow(l, 0.5));
             if (c == 0)
                 return;
             cells = c;
-
             len = cells * cells;
         }
 
-        long step = l / len + 1;
+        long step = (long) Math.ceil(l / (float) len);
 
         pieces = new ArrayList<>();
-
         l = Libtorrent.torrentPiecesCompactCount(t, step);
-
-        for (long i = 0; i < l; i++) {
+        for (long i = 0; i < l; i++)
             pieces.add(Libtorrent.torrentPiecesCompact(t, i));
-        }
 
         invalidate();
     }
@@ -96,7 +105,6 @@ public class Pieces extends View {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-
         int w = cells * stepSize + borderSize * 2;
         int h = w;
         setMeasuredDimension(w, h);
@@ -106,23 +114,7 @@ public class Pieces extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
-        if (isInEditMode()) {
-            pieces = new ArrayList<>();
-            int[] status = new int[]{
-                    Libtorrent.PieceEmpty,
-                    Libtorrent.PieceComplete,
-                    Libtorrent.PieceChecking,
-                    Libtorrent.PiecePartial,
-                    Libtorrent.PieceWriting,
-            };
-            for (int i = 0; i < cells * cells - 10; i++) {
-                int s = status[(int) (Math.random() * status.length)];
-                pieces.add(s);
-            }
-        }
-
         canvas.drawColor(0);
-
         canvas.drawRect(0, 0, getWidth(), getBottom(), border);
 
         int pos = 0;
