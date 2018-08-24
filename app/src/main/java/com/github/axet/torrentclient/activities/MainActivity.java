@@ -1048,15 +1048,15 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public void addMagnet(String ff) {
-        addMagnet(ff, null, null);
+        addMagnet(ff, null);
     }
 
-    public void addMagnet(String ff, String name, String url) {
+    public void addMagnet(String ff, String url) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
-        addMagnet(ff, name, url, shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false));
+        addMagnet(ff, url, shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false));
     }
 
-    public void addMagnet(String ff, String name, String url, boolean dialog) {
+    public void addMagnet(String ff, String url, boolean dialog) {
         try {
             List<String> m = Storage.splitMagnets(this, ff);
 
@@ -1072,8 +1072,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                     throw new RuntimeException(Libtorrent.error());
                 if (url != null)
                     Libtorrent.torrentInfoComment(tt.t, url);
-                if (name != null)
-                    Libtorrent.torrentInfoName(tt.t, name);
 
                 addTorrentDialog(tt.t, p, tt.hash); // no hash, we need no file IO interface for magnet torrents
                 return;
@@ -1083,8 +1081,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                         Storage.Torrent tt = storage.addMagnet(s);
                         if (url != null)
                             Libtorrent.torrentInfoComment(tt.t, url);
-                        if (name != null)
-                            Libtorrent.torrentInfoName(tt.t, name);
                         torrentUnread(tt);
                         Toast.makeText(MainActivity.this, getString(R.string.added) + " " + tt.name(), Toast.LENGTH_SHORT).show();
                     }

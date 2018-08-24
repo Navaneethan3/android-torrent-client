@@ -182,6 +182,14 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         return dn;
     }
 
+    public static String magnetName(String m, String dn) {
+        try {
+            return m + "&dn=" + URLEncoder.encode(dn, Charset.defaultCharset().displayName());
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public static List<String> splitMagnets(Context context, String ff) {
         List<String> ret = new ArrayList<>();
 

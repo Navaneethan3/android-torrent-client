@@ -1326,10 +1326,9 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             magnet.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    String t = null;
                     if (Storage.magnetName(item.magnet) == null)
-                        t = item.title;
-                    main.addMagnet(item.magnet, t, item.details);
+                        item.magnet = Storage.magnetName(item.magnet, item.title);
+                    main.addMagnet(item.magnet, item.details);
                 }
             });
             magnet.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
