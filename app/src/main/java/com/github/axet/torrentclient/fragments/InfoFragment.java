@@ -105,7 +105,9 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
                 final FrameLayout f = new FrameLayout(getContext());
                 LinearLayout ll = new LinearLayout(getContext());
                 final Pieces all = new Pieces(getContext());
-                ll.addView(all);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.gravity = Gravity.CENTER;
+                ll.addView(all, lp);
                 inflater.inflate(R.layout.pieces_legend, ll);
                 f.addView(ll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
                 all.cells = (int) Math.ceil(Math.sqrt(Libtorrent.torrentPiecesCount(t)));
