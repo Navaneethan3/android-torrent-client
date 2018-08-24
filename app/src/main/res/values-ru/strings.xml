@@ -150,5 +150,10 @@
     <string name="grid_view">Список Сеткой</string>
     <string name="action_view">Список Простой</string>
     <string name="action_home">Сайт</string>
-    <string name="action_login">Login</string>
+    <string name="action_login">Логин</string>
+    <string name="pieces_empty_chunks">Не загруженая часть</string>
+    <string name="pieces_unpendent_chunks">Не выбранная часть</string>
+    <string name="pieces_partial_chunk">Частично загруженая часть</string>
+    <string name="pieces_complete_and_empty_chunks">Загруженая и не загруженая части</string>
+    <string name="pieces_complete_chunk">Загруженая часть</string>
 </resources>

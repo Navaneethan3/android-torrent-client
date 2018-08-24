@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
@@ -70,7 +71,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(final LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         v = inflater.inflate(R.layout.torrent_status, container, false);
 
@@ -102,8 +103,11 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             @Override
             public void onClick(View v) {
                 final FrameLayout f = new FrameLayout(getContext());
+                LinearLayout ll = new LinearLayout(getContext());
                 final Pieces all = new Pieces(getContext());
-                f.addView(all, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                ll.addView(all);
+                inflater.inflate(R.layout.pieces_legend, ll);
+                f.addView(ll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
                 all.cells = (int) Math.ceil(Math.sqrt(Libtorrent.torrentPiecesCount(t)));
                 AlertDialog.Builder b = new AlertDialog.Builder(getContext());
                 b.setView(f);
