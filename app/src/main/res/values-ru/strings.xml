@@ -156,4 +156,5 @@
     <string name="pieces_partial_chunk">Частично загруженая часть</string>
     <string name="pieces_complete_and_empty_chunks">Загруженая и не загруженая части</string>
     <string name="pieces_complete_chunk">Загруженая часть</string>
+    <string name="pieces_checking_piece">Checking Piece</string>
 </resources>

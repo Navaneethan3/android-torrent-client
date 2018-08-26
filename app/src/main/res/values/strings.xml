@@ -157,4 +157,5 @@
     <string name="pieces_partial_chunk">Partial Chunk</string>
     <string name="pieces_complete_and_empty_chunks">Complete and Empty Chunks</string>
     <string name="pieces_complete_chunk">Complete Chunk</string>
+    <string name="pieces_checking_piece">Checking Piece</string>
 </resources>
