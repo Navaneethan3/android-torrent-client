@@ -66,6 +66,9 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public static final String TAG = Storage.class.getSimpleName();
 
     public static final String SCHEME_MAGNET = "magnet";
+    public static final long SAVE_INTERVAL = AlarmManager.MIN1;
+    public static final int HASH_LEN = 40;
+    public static final String REMOTE_ACTION = Storage.class.getCanonicalName() + ".REMOTE_ACTION";
 
     public static final String ACTION_AUTOSTART = BuildConfig.APPLICATION_ID + ".AUTOSTART";
     public static final String ACTION_SHUTDOWN = BuildConfig.APPLICATION_ID + ".SHUTDOWN";
@@ -73,10 +76,9 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public static final String ACTION_STOP_TORRENT = BuildConfig.APPLICATION_ID + ".STOP_TORRENT";
     public static final String ACTION_START_TORRENT = BuildConfig.APPLICATION_ID + ".START_TORRENT";
     public static final String ACTION_DELETE_TORRENT = BuildConfig.APPLICATION_ID + ".DELETE_TORRENT";
-    public static final String REMOTE_ACTION = Storage.class.getCanonicalName() + ".REMOTE_ACTION";
 
-    public static final long SAVE_INTERVAL = AlarmManager.MIN1;
-    public static final int HASH_LEN = 40;
+    public static final String[] REMOTE_COMMANDS = new String[]{ACTION_AUTOSTART, ACTION_SHUTDOWN,
+            ACTION_ADD_TORRENT, ACTION_STOP_TORRENT, ACTION_START_TORRENT, ACTION_DELETE_TORRENT};
 
     SpeedInfo downloaded = new SpeedInfo();
     SpeedInfo uploaded = new SpeedInfo();
@@ -749,12 +751,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         wifiReciver.create();
 
         IntentFilter rr = new IntentFilter();
-        rr.addAction(ACTION_AUTOSTART);
-        rr.addAction(ACTION_SHUTDOWN);
-        rr.addAction(ACTION_ADD_TORRENT);
-        rr.addAction(ACTION_DELETE_TORRENT);
-        rr.addAction(ACTION_START_TORRENT);
-        rr.addAction(ACTION_STOP_TORRENT);
+        for (String r : REMOTE_COMMANDS)
+            rr.addAction(r);
         context.registerReceiver(remoteCommands, rr);
 
         if (active())
