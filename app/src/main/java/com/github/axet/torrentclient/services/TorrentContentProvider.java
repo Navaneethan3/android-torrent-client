@@ -2,6 +2,7 @@ package com.github.axet.torrentclient.services;
 
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ProviderInfo;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
@@ -50,8 +51,6 @@ public class TorrentContentProvider extends StorageProvider {
 
     public static final int HASH_SIZE = 40;
 
-    protected static ProviderInfo info;
-
     HashMap<TorrentPlayer, Long> players = new HashMap<>();
     Runnable refresh = new Runnable() {
         @Override
@@ -59,6 +58,14 @@ public class TorrentContentProvider extends StorageProvider {
             freePlayers();
         }
     };
+
+    public static Intent openFolderIntent(Context context, Storage.Torrent t) {
+        return getProvider().openFolderIntent(context, t.path);
+    }
+
+    public static StorageProvider getProvider() {
+        return infos.get(TorrentContentProvider.class);
+    }
 
     public static String getTypeByPath(String filePath) {
         String ext = MimeTypeMap.getFileExtensionFromUrl(Uri.encode(filePath));
@@ -68,7 +75,7 @@ public class TorrentContentProvider extends StorageProvider {
     public static Uri getUriForFile(String hash, String file) {
         File f = new File(hash, file);
         String name = f.toString();
-        return new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(info.authority).path(name).build();
+        return new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(getProvider().getAuthority()).path(name).build();
     }
 
     TorrentPlayer find(String hash) {
@@ -278,7 +285,7 @@ public class TorrentContentProvider extends StorageProvider {
                     File ff = new File(u.getPath());
                     return ParcelFileDescriptor.open(ff, fileMode);
                 } else {
-                    throw new RuntimeException("unknown uri");
+                    throw new Storage.UnknownUri();
                 }
             }
         } catch (IOException e) {

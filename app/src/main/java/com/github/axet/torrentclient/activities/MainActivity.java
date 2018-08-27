@@ -80,6 +80,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     public static final int RESULT_ADD_TORRENT = 4;
     public static final int RESULT_CREATE_TORRENT = 5;
 
+    public static final String ACTION_SHUTDOWN = MainActivity.class.getCanonicalName() + ".SHUTDOWN";
+
     public int scrollState;
 
     Runnable refresh;
@@ -103,7 +105,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     ImageView turtle;
 
     // delayedIntent delayedIntent
-    Intent delayedIntent;
+    boolean delayedIntent;
     Runnable delayedInit;
 
     ScreenReceiver screenreceiver;
@@ -138,12 +140,20 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         context.startActivity(i);
     }
 
+    public static void shutdown(Context context) {
+        Intent i = new Intent(context, MainActivity.class);
+        i.setAction(ACTION_SHUTDOWN);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        context.startActivity(i);
+    }
+
     public static Intent openFolderIntent(Context context, Storage.Torrent t) {
-        return StorageProvider.openFolderIntent(context, t.path);
+        return TorrentContentProvider.getProvider().openFolderIntent(context, t.path);
     }
 
     public static boolean isCallable(Context context, Intent intent) {
-        return StorageProvider.isFolderCallable(context, intent, TorrentContentProvider.getAuthority());
+        return StorageProvider.isFolderCallable(context, intent, TorrentContentProvider.getProvider().getAuthority());
     }
 
     public interface TorrentFragmentInterface {
@@ -331,7 +341,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                                 throw new RuntimeException(e);
                             }
                         } else {
-                            throw new RuntimeException("unkonwn uri");
+                            throw new Storage.UnknownUri();
                         }
                         addTorrentFromBytes(u, buf, show);
                     }
@@ -418,7 +428,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         final MainApplication app = getApp();
 
-        delayedIntent = getIntent();
+        delayedIntent = getIntent() != null;
 
         // UI thread
         delayedInit = new Runnable() {
@@ -465,9 +475,9 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                     app.player.notifyProgress(playerReceiver);
                 }
 
-                if (delayedIntent != null) {
-                    openIntent(delayedIntent);
-                    delayedIntent = null;
+                if (delayedIntent) {
+                    openIntent(getIntent());
+                    delayedIntent = false;
                 }
             }
         };
@@ -603,7 +613,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         folder.setVisible(false);
         Storage s = storage;
         if (s != null) {
-            Intent intent = StorageProvider.openFolderIntent(this, s.getStoragePath()); // TorrentContentProvider.getStorageUri());
+            Intent intent = TorrentContentProvider.getProvider().openFolderIntent(this, s.getStoragePath()); // TorrentContentProvider.getStorageUri());
             if (MainActivity.isCallable(this, intent)) {
                 folder.setVisible(true);
                 folder.setIntent(intent);
@@ -636,14 +646,19 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 return false;
             }
         });
-        searchView.setOnCloseListener(new android.support.v7.widget.SearchView.OnCloseListener() {
+        searchView.setOnCollapsedListener(new SearchView.OnCollapsedListener() {
             @Override
-            public boolean onClose() {
+            public void onCollapsed() {
                 Adapter a = getAdapter();
                 if (a != null && a instanceof MainActivity.NavigatorInterface) {
                     ((MainActivity.NavigatorInterface) a).searchClose();
                 }
-                return true;
+            }
+        });
+        searchView.setOnCloseButtonListener(new SearchView.OnCloseButtonListener() {
+            @Override
+            public void onClosed() {
+                lastSearch = "";
             }
         });
 
@@ -803,7 +818,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public Intent openFolderIntent(long t) {
-        return openFolderIntent(this, storage.find(t));
+        return TorrentContentProvider.openFolderIntent(this, storage.find(t));
     }
 
     @Override
@@ -1018,16 +1033,22 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-
-        if (delayedInit == null)
+        setIntent(intent);
+        if (delayedInit == null) // no init pending?
             openIntent(intent);
         else
-            this.delayedIntent = intent;
+            delayedIntent = true;
     }
 
     void openIntent(Intent intent) {
         if (intent == null)
             return;
+
+        String a = intent.getAction();
+        if (a != null && a.equals(ACTION_SHUTDOWN)) {
+            shutdown();
+            return;
+        }
 
         Uri openUri = intent.getData();
         if (openUri == null)
@@ -1043,13 +1064,17 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public void addMagnet(String ff) {
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
-        addMagnet(ff, shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false));
+        addMagnet(ff, null);
     }
 
-    public void addMagnet(String ff, boolean dialog) {
+    public void addMagnet(String ff, String url) {
+        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
+        addMagnet(ff, url, shared.getBoolean(MainApplication.PREFERENCE_DIALOG, false));
+    }
+
+    public void addMagnet(String ff, String url, boolean dialog) {
         try {
-            List<String> m = storage.splitMagnets(ff);
+            List<String> m = Storage.splitMagnets(this, ff);
 
             if (dialog && m.size() == 1) {
                 String s = m.get(0);
@@ -1059,9 +1084,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
                 Uri p = storage.getStoragePath();
                 Storage.Torrent tt = storage.prepareTorrentFromMagnet(p, s);
-                if (tt == null) {
+                if (tt == null)
                     throw new RuntimeException(Libtorrent.error());
-                }
+                if (url != null)
+                    Libtorrent.torrentInfoComment(tt.t, url);
 
                 addTorrentDialog(tt.t, p, tt.hash); // no hash, we need no file IO interface for magnet torrents
                 return;
@@ -1069,6 +1095,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 for (String s : m) {
                     if (!engies.addManget(s)) {
                         Storage.Torrent tt = storage.addMagnet(s);
+                        if (url != null)
+                            Libtorrent.torrentInfoComment(tt.t, url);
                         torrentUnread(tt);
                         Toast.makeText(MainActivity.this, getString(R.string.added) + " " + tt.name(), Toast.LENGTH_SHORT).show();
                     }

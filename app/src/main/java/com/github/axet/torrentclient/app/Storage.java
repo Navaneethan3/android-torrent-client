@@ -12,7 +12,7 @@ import android.database.Cursor;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
-import android.net.wifi.SupplicantState;
+import android.net.UrlQuerySanitizer;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
@@ -29,6 +29,7 @@ import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
+import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.services.TorrentService;
 import com.github.axet.wget.SpeedInfo;
 
@@ -42,10 +43,10 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
-import java.net.MulticastSocket;
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -64,6 +65,10 @@ import libtorrent.StatsTorrent;
 public class Storage extends com.github.axet.androidlibrary.app.Storage implements FileStorageTorrent {
     public static final String TAG = Storage.class.getSimpleName();
 
+    public static final String SCHEME_MAGNET = "magnet";
+
+    public static final String ACTION_AUTOSTART = BuildConfig.APPLICATION_ID + ".AUTOSTART";
+    public static final String ACTION_SHUTDOWN = BuildConfig.APPLICATION_ID + ".SHUTDOWN";
     public static final String ACTION_ADD_TORRENT = BuildConfig.APPLICATION_ID + ".ADD_TORRENT";
     public static final String ACTION_STOP_TORRENT = BuildConfig.APPLICATION_ID + ".STOP_TORRENT";
     public static final String ACTION_START_TORRENT = BuildConfig.APPLICATION_ID + ".START_TORRENT";
@@ -103,11 +108,20 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             String a = intent.getAction();
             if (a == null)
                 return;
+            if (a.equals(ACTION_AUTOSTART)) {
+                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+                SharedPreferences.Editor edit = shared.edit();
+                edit.putBoolean(MainApplication.PREFERENCE_START, intent.getBooleanExtra("start", false));
+                edit.commit();
+            }
+            if (a.equals(ACTION_SHUTDOWN)) {
+                MainActivity.shutdown(context);
+            }
             String url = intent.getStringExtra("url");
             if (url == null)
                 return;
             if (a.equals(ACTION_ADD_TORRENT)) {
-                for (String s : splitMagnets(url)) {
+                for (String s : splitMagnets(context, url)) {
                     try {
                         Storage.Torrent tt = addMagnet(s);
                         tt.start();
@@ -118,7 +132,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 }
             }
             if (a.equals(ACTION_STOP_TORRENT)) {
-                for (String s : splitMagnets(url)) {
+                for (String s : splitMagnets(context, url)) {
                     String h = magnetHash(s);
                     if (h != null) {
                         Storage.Torrent tt = find(h);
@@ -132,7 +146,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 }
             }
             if (a.equals(ACTION_START_TORRENT)) {
-                for (String s : splitMagnets(url)) {
+                for (String s : splitMagnets(context, url)) {
                     String h = magnetHash(s);
                     if (h != null) {
                         Storage.Torrent tt = find(h);
@@ -146,7 +160,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 }
             }
             if (a.equals(ACTION_DELETE_TORRENT)) {
-                for (String s : splitMagnets(url)) {
+                for (String s : splitMagnets(context, url)) {
                     String h = magnetHash(s);
                     if (h != null) {
                         Storage.Torrent tt = find(h);
@@ -169,9 +183,73 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     };
 
     WifiReceiver wifiReciver;
-
     WifiManager.MulticastLock mcastLock;
-    protected static MulticastSocket socket;
+
+    public static String magnetName(String m) {
+        UrlQuerySanitizer q = new UrlQuerySanitizer();
+        q.parseUrl(m);
+        String dn = q.getValue("dn");
+        if (dn == null || dn.isEmpty())
+            return null;
+        return dn;
+    }
+
+    public static String magnetName(String m, String dn) {
+        try {
+            return m + "&dn=" + URLEncoder.encode(dn, Charset.defaultCharset().displayName());
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static List<String> splitMagnets(Context context, String ff) {
+        List<String> ret = new ArrayList<>();
+
+        ff = ff.trim();
+
+        String scheme = SCHEME_MAGNET + ":";
+        String[] ss = ff.split(scheme);
+        if (ss.length > 1) {
+            for (String s : ss) {
+                s = s.trim();
+                if (s.isEmpty())
+                    continue;
+                ret.add(scheme + s);
+            }
+            return ret;
+        }
+
+        ss = ff.split("\\W+");
+
+        for (String s : ss) {
+            s = s.trim();
+            if (s.isEmpty())
+                continue;
+            if (s.length() % HASH_LEN == 0) {
+                int index = 0;
+                // check all are 40 bytes hex strings
+                while (index < s.length()) {
+                    String mag = s.substring(index, index + HASH_LEN);
+                    index += mag.length();
+                    try {
+                        new BigInteger(mag, 16);
+                        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+                        String[] tt = shared.getString(MainApplication.PREFERENCE_ANNOUNCE, "").split("\n");
+                        ff = scheme + "?xt=urn:btih:" + mag;
+                        for (String t : tt) {
+                            try {
+                                ff += "&tr=" + URLEncoder.encode(t, Charset.defaultCharset().displayName());
+                            } catch (UnsupportedEncodingException e) {
+                            }
+                        }
+                        ret.add(ff);
+                    } catch (NumberFormatException e) {
+                    }
+                }
+            }
+        }
+        return ret;
+    }
 
     public static String magnetHash(String mag) {
         if (mag.length() == HASH_LEN)
@@ -242,10 +320,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         public String name() {
             String name = Libtorrent.torrentName(t);
-            // can be empy for magnet links, show hash instead
-            if (name.isEmpty()) {
+            if (name.isEmpty()) // can be empy for magnet links, show hash instead
                 name = hash;
-            }
             return name;
         }
 
@@ -271,7 +347,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         public void stop() {
             if (t == -1)
-                return; // write errors on closed torrent can cause second stop on closed torrent
+                return; // write errors on closed torrent can cause second stop() call
             Libtorrent.stopTorrent(t);
             StatsTorrent b = Libtorrent.torrentStats(t);
             downloaded.end(b.getDownloaded());
@@ -475,7 +551,6 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public void update() {
         BytesInfo b = Libtorrent.stats();
-
         downloaded.step(b.getDownloaded());
         uploaded.step(b.getUploaded());
     }
@@ -624,29 +699,27 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public void create() {
         TorrentService.startService(context, formatHeader());
 
-        String ver = "unknown";
+        String ver = "";
         try {
             PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
             ver = context.getString(R.string.app_name) + " " + pInfo.versionName;
         } catch (PackageManager.NameNotFoundException e) {
         }
 
-        Libtorrent.setBindAddr(":0");
+        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
+        Libtorrent.setDefaultAnnouncesList(shared.getString(MainApplication.PREFERENCE_ANNOUNCE, ""));
+        Libtorrent.setVersion(ver);
+        Libtorrent.setBindAddr(":0");
         Libtorrent.torrentStorageSet(this);
 
-        if (!Libtorrent.create(ver)) {
+        if (!Libtorrent.create())
             throw new RuntimeException(Libtorrent.error());
-        }
 
         updateRates();
 
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        Libtorrent.setDefaultAnnouncesList(shared.getString(MainApplication.PREFERENCE_ANNOUNCE, ""));
-
-        if (!connectionsAllowed(context)) {
+        if (!connectionsAllowed(context))
             pause();
-        }
 
         downloaded.start(0);
         uploaded.start(0);
@@ -681,9 +754,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         rr.addAction(ACTION_STOP_TORRENT);
         context.registerReceiver(remoteCommands, rr);
 
-        if (active()) {
+        if (active())
             saveDelay();
-        }
     }
 
     void refresh() {
@@ -990,61 +1062,11 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         return MainApplication.formatFree(context, free, downloaded.getCurrentSpeed(), uploaded.getCurrentSpeed());
     }
 
-    public List<String> splitMagnets(String ff) {
-        List<String> ret = new ArrayList<>();
-
-        ff = ff.trim();
-
-        String scheme = "magnet:";
-        String[] ss = ff.split(scheme);
-        if (ss.length > 1) {
-            for (String s : ss) {
-                s = s.trim();
-                if (s.isEmpty())
-                    continue;
-                ret.add(scheme + s);
-            }
-            return ret;
-        }
-
-        ss = ff.split("\\W+");
-
-        for (String s : ss) {
-            s = s.trim();
-            if (s.isEmpty())
-                continue;
-            if (s.length() % HASH_LEN == 0) {
-                int index = 0;
-                // check all are 40 bytes hex strings
-                while (index < s.length()) {
-                    String mag = s.substring(index, index + HASH_LEN);
-                    index += mag.length();
-                    try {
-                        new BigInteger(mag, 16);
-                        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-                        String[] tt = shared.getString(MainApplication.PREFERENCE_ANNOUNCE, "").split("\n");
-                        ff = "magnet:?xt=urn:btih:" + mag;
-                        for (String t : tt) {
-                            try {
-                                ff += "&tr=" + URLEncoder.encode(t, "UTF-8");
-                            } catch (UnsupportedEncodingException e) {
-                            }
-                        }
-                        ret.add(ff);
-                    } catch (NumberFormatException e) {
-                    }
-                }
-            }
-        }
-        return ret;
-    }
-
     public Torrent addMagnet(String s) {
         Uri p = getStoragePath();
         Torrent tt = prepareTorrentFromMagnet(p, s);
-        if (tt == null) {
+        if (tt == null)
             throw new RuntimeException(Libtorrent.error());
-        }
         add(tt);
         return tt;
     }
@@ -1052,9 +1074,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public Torrent addTorrentFromBytes(byte[] buf) {
         Uri s = getStoragePath();
         Torrent tt = prepareTorrentFromBytes(s, buf);
-        if (tt == null) {
+        if (tt == null)
             throw new RuntimeException(Libtorrent.error());
-        }
         add(tt);
         return tt;
     }
@@ -1062,9 +1083,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public void addTorrentFromURL(String p) {
         Uri s = getStoragePath();
         long t = Libtorrent.addTorrentFromURL(s.toString(), p);
-        if (t == -1) {
+        if (t == -1)
             throw new RuntimeException(Libtorrent.error());
-        }
         add(new Storage.Torrent(context, t, s, true));
     }
 
@@ -1074,15 +1094,13 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         boolean wifi = shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
 
-        if (wifi && !WifiReceiver.isConnectedWifi(context)) {
+        if (wifi && !WifiReceiver.isConnectedWifi(context))
             return false;
-        }
 
         ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-        if (activeNetwork != null) { // connected to the internet
+        if (activeNetwork != null) // connected to the internet
             return true;
-        }
         return false;
     }
 
@@ -1171,7 +1189,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             File ff = new File(t.path.getPath(), path);
             ff.createNewFile();
         } else {
-            throw new RuntimeException("unknown uri");
+            throw new UnknownUri();
         }
     }
 
@@ -1244,7 +1262,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 throw e;
             }
         } else {
-            throw new RuntimeException("unknown uri");
+            throw new UnknownUri();
         }
     }
 
@@ -1281,7 +1299,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     buf[i] = 0;
                 return buf.length;
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new UnknownUri();
             }
         } catch (IOException | IllegalArgumentException e) {
             t.ejected = true;
@@ -1306,7 +1324,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 File f = new File(t.path.getPath(), path);
                 delete(f);
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new UnknownUri();
             }
         } catch (IllegalArgumentException e) {
             t.ejected = true;
@@ -1332,7 +1350,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 File f2 = new File(t.path.getPath(), s2);
                 f1.renameTo(f2);
             } else {
-                throw new RuntimeException("unknown uri");
+                throw new UnknownUri();
             }
         } catch (IllegalArgumentException e) {
             t.ejected = true;

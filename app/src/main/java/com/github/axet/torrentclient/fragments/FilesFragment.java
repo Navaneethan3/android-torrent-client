@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.DividerItemDecoration;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -143,12 +144,14 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
     public static class Files extends TreeRecyclerView.TreeAdapter<FileHolder> {
         Context context;
-        long t;
         HashMap<String, TorFolder> folders = new HashMap<>();
 
-        public Files(Context context, long t) {
+        public Files(Context context) {
             this.context = context;
-            this.t = t;
+        }
+
+        public long getTorrent() {
+            return 0;
         }
 
         @Override
@@ -195,6 +198,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             }
 
             if (item instanceof TorFile) {
+                final long t = getTorrent();
                 h.fc.setVisibility(View.VISIBLE);
                 h.folder.setVisibility(View.GONE);
 
@@ -238,6 +242,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
 
         public void update() {
+            long t = getTorrent();
             long l = Libtorrent.torrentFilesCount(t);
 
             String torrentName = Libtorrent.torrentName(t);
@@ -301,6 +306,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
 
         public void checkAll() {
+            long t = getTorrent();
             Libtorrent.torrentFilesCheckAll(t, true);
             for (TreeListView.TreeNode n : root.nodes) {
                 if (n.tag instanceof TorFolder) {
@@ -320,6 +326,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
         }
 
         public void checkNone() {
+            long t = getTorrent();
             Libtorrent.torrentFilesCheckAll(t, false);
             for (TreeListView.TreeNode n : root.nodes) {
                 if (n.tag instanceof TorFolder) {
@@ -372,7 +379,12 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
         toolbar = v.findViewById(R.id.torrent_files_toolbar);
 
-        adapter = new Files(getContext(), t) {
+        adapter = new Files(getContext()) {
+            @Override
+            public long getTorrent() {
+                return getArguments().getLong("torrent");
+            }
+
             @Override
             public void updateTotal() {
                 FilesFragment.this.updateTotal();

@@ -62,6 +62,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -1325,7 +1326,9 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             magnet.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    main.addMagnet(item.magnet);
+                    if (Storage.magnetName(item.magnet) == null)
+                        item.magnet = Storage.magnetName(item.magnet, item.title);
+                    main.addMagnet(item.magnet, item.details);
                 }
             });
             magnet.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
@@ -1519,7 +1522,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 String[] params = pp.split(";");
                 for (String param : params) {
                     String[] m = param.split("=");
-                    map.put(URLDecoder.decode(m[0].trim(), MainApplication.UTF8), URLDecoder.decode(m[1].trim(), MainApplication.UTF8));
+                    map.put(URLDecoder.decode(m[0].trim(), Charset.defaultCharset().displayName()), URLDecoder.decode(m[1].trim(), Charset.defaultCharset().displayName()));
                 }
             }
             final HttpClient.DownloadResponse html = http.postResponse(null, post, map);
@@ -1576,7 +1579,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         if (get != null) {
             if (search != null) {
                 try {
-                    String query = URLEncoder.encode(search, MainApplication.UTF8);
+                    String query = URLEncoder.encode(search, Charset.defaultCharset().displayName());
                     url = get.replaceAll("%%QUERY%%", query);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
@@ -1592,7 +1595,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         if (json_get != null) {
             if (search != null) {
                 try {
-                    String query = URLEncoder.encode(search, MainApplication.UTF8);
+                    String query = URLEncoder.encode(search, Charset.defaultCharset().displayName());
                     url = json_get.replaceAll("%%QUERY%%", query);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
@@ -1640,7 +1643,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 for (String param : params) {
                     String[] m = param.split("=");
                     try {
-                        map.put(URLDecoder.decode(m[0].trim(), MainApplication.UTF8), URLDecoder.decode(m[1].trim(), MainApplication.UTF8));
+                        map.put(URLDecoder.decode(m[0].trim(), Charset.defaultCharset().displayName()), URLDecoder.decode(m[1].trim(), Charset.defaultCharset().displayName()));
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }

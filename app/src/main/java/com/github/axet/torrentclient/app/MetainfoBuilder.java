@@ -50,7 +50,7 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
             }
             return list.size();
         } else {
-            throw new RuntimeException("unknown");
+            throw new Storage.UnknownUri();
         }
     }
 
@@ -119,7 +119,7 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
                 throw new RuntimeException("unable to write l!=k " + l + "!=" + k);
             return l;
         } else {
-            throw new RuntimeException("unknown uri");
+            throw new Storage.UnknownUri();
         }
     }
 

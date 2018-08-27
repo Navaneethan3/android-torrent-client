@@ -152,4 +152,10 @@
     <string name="action_view">List View</string>
     <string name="action_home">Home</string>
     <string name="action_login">Login</string>
+    <string name="pieces_empty_chunks">Empty piece</string>
+    <string name="pieces_unpendent_chunks">Unpendent piece</string>
+    <string name="pieces_partial_chunk">Partial piece</string>
+    <string name="pieces_complete_and_empty_chunks">Complete and Empty pieces</string>
+    <string name="pieces_complete_chunk">Complete piece</string>
+    <string name="pieces_checking_piece">Checking piece</string>
 </resources>

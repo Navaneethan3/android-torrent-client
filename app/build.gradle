@@ -13,8 +13,8 @@ android {
         applicationId "com.github.axet.torrentclient"
         minSdkVersion 15
         targetSdkVersion 23 // 24+ unable to send file:// Intent's
-        versionCode 645
-        versionName "3.4.157"
+        versionCode 646
+        versionName "3.4.158"
     }
     signingConfigs {
         release {
@@ -57,7 +57,7 @@ dependencies {
     testImplementation 'junit:junit:4.12'
     implementation 'com.android.support:design:25.3.1'
     implementation 'com.android.support:mediarouter-v7:25.3.1'
-    implementation 'com.github.axet:android-library:1.24.31' // implementation project(':android-library')
+    implementation 'com.github.axet:android-library:1.24.46' // implementation project(':android-library')
     implementation 'org.apache.commons:commons-math3:3.6.1'
     implementation 'com.getbase:floatingactionbutton:1.10.1' // API 14+
     implementation 'org.apmem.tools:layouts:1.10@aar' // API 14+
@@ -65,7 +65,7 @@ dependencies {
     implementation('com.github.axet:wget:1.4.2') {
         exclude group: 'com.thoughtworks.xstream', module: 'xstream'
     }
-    implementation 'com.github.axet:libtorrent:0.13.29@aar' // compile project(":libtorrent") // API 15+
+    implementation 'com.github.axet:libtorrent:0.13.31@aar' // compile project(":libtorrent") // API 15+
     implementation('com.github.axet:java-unrar:1.7.0-3') {
         exclude group: 'commons-logging', module: 'commons-logging'
     }

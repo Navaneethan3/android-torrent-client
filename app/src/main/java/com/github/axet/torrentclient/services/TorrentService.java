@@ -28,6 +28,7 @@ import android.widget.RemoteViews;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
+import com.github.axet.androidlibrary.widgets.ProximityShader;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.BootActivity;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -201,6 +202,7 @@ public class TorrentService extends Service {
                     showNotificationAlarm(true, intent);
                 }
                 if (a.equals(SHOW_ACTIVITY)) {
+                    ProximityShader.closeSystemDialogs(this);
                     MainActivity.startActivity(this);
                 }
             }

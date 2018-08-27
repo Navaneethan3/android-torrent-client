@@ -1,6 +1,5 @@
 package com.github.axet.torrentclient.fragments;
 
-import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -12,10 +11,14 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
+import android.support.v7.app.AlertDialog;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
@@ -26,6 +29,8 @@ import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.widgets.Pieces;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import libtorrent.InfoTorrent;
 import libtorrent.Libtorrent;
@@ -66,7 +71,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(final LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         v = inflater.inflate(R.layout.torrent_status, container, false);
 
@@ -93,6 +98,35 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
 
         final String h = Libtorrent.torrentHash(t);
         hash.setText(h);
+
+        pview.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final FrameLayout f = new FrameLayout(getContext());
+                LinearLayout ll = new LinearLayout(getContext());
+                final Pieces all = new Pieces(getContext());
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.gravity = Gravity.CENTER;
+                ll.addView(all, lp);
+                inflater.inflate(R.layout.pieces_legend, ll);
+                f.addView(ll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                all.cells = (int) Math.ceil(Math.sqrt(Libtorrent.torrentPiecesCount(t)));
+                AlertDialog.Builder b = new AlertDialog.Builder(getContext());
+                b.setView(f);
+                final AlertDialog d = b.create();
+                d.show();
+                Runnable run = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!d.isShowing())
+                            return;
+                        all.setTorrent(t);
+                        all.postDelayed(this, 1000);
+                    }
+                };
+                run.run();
+            }
+        });
 
         View hashCopy = v.findViewById(R.id.torrent_hash_copy);
         hashCopy.setOnClickListener(new View.OnClickListener() {
