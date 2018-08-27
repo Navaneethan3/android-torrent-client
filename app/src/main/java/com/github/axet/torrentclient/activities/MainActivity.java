@@ -826,6 +826,9 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         super.onResume();
         Log.d(TAG, "onResume");
 
+        if(isFinishing())
+            return;
+
         invalidateOptionsMenu();
 
         // update if keyguard enabled or not

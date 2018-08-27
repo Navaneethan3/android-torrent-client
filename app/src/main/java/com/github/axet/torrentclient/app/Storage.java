@@ -103,6 +103,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     BroadcastReceiver remoteCommands = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            Log.d(TAG, "Remote command: " + intent);
             if (intent == null)
                 return;
             String a = intent.getAction();
@@ -111,7 +112,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             if (a.equals(ACTION_AUTOSTART)) {
                 final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
                 SharedPreferences.Editor edit = shared.edit();
-                edit.putBoolean(MainApplication.PREFERENCE_START, intent.getBooleanExtra("start", false));
+                edit.putBoolean(MainApplication.PREFERENCE_START, Boolean.getBoolean(intent.getStringExtra("start")));
                 edit.commit();
             }
             if (a.equals(ACTION_SHUTDOWN)) {
@@ -748,6 +749,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         wifiReciver.create();
 
         IntentFilter rr = new IntentFilter();
+        rr.addAction(ACTION_AUTOSTART);
+        rr.addAction(ACTION_SHUTDOWN);
         rr.addAction(ACTION_ADD_TORRENT);
         rr.addAction(ACTION_DELETE_TORRENT);
         rr.addAction(ACTION_START_TORRENT);
