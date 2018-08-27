@@ -112,7 +112,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             if (a.equals(ACTION_AUTOSTART)) {
                 final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
                 SharedPreferences.Editor edit = shared.edit();
-                edit.putBoolean(MainApplication.PREFERENCE_START, Boolean.getBoolean(intent.getStringExtra("start")));
+                edit.putBoolean(MainApplication.PREFERENCE_START, Boolean.parseBoolean(intent.getStringExtra("start")));
                 edit.commit();
             }
             if (a.equals(ACTION_SHUTDOWN)) {
