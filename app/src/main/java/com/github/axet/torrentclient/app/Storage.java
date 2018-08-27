@@ -29,6 +29,7 @@ import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
+import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.services.TorrentService;
 import com.github.axet.wget.SpeedInfo;
 
@@ -66,6 +67,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public static final String SCHEME_MAGNET = "magnet";
 
+    public static final String ACTION_AUTOSTART = BuildConfig.APPLICATION_ID + ".AUTOSTART";
+    public static final String ACTION_SHUTDOWN = BuildConfig.APPLICATION_ID + ".SHUTDOWN";
     public static final String ACTION_ADD_TORRENT = BuildConfig.APPLICATION_ID + ".ADD_TORRENT";
     public static final String ACTION_STOP_TORRENT = BuildConfig.APPLICATION_ID + ".STOP_TORRENT";
     public static final String ACTION_START_TORRENT = BuildConfig.APPLICATION_ID + ".START_TORRENT";
@@ -105,6 +108,15 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             String a = intent.getAction();
             if (a == null)
                 return;
+            if (a.equals(ACTION_AUTOSTART)) {
+                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+                SharedPreferences.Editor edit = shared.edit();
+                edit.putBoolean(MainApplication.PREFERENCE_START, intent.getBooleanExtra("start", false));
+                edit.commit();
+            }
+            if (a.equals(ACTION_SHUTDOWN)) {
+                MainActivity.shutdown(context);
+            }
             String url = intent.getStringExtra("url");
             if (url == null)
                 return;

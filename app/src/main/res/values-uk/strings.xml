@@ -46,7 +46,7 @@
     <string name="info">Інформація</string>
     <string name="download_metadata">Завантажити метадані</string>
     <string name="path_tab">Шлях:</string>
-    <string name="name_tab">Ім'я:</string>
+    <string name="name_tab">Ім\'я:</string>
     <string name="hash_tab">Хеш:</string>
     <string name="torrent">Торрент</string>
     <string name="no_peers">Немає пірів</string>

@@ -80,6 +80,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     public static final int RESULT_ADD_TORRENT = 4;
     public static final int RESULT_CREATE_TORRENT = 5;
 
+    public static final String ACTION_SHUTDOWN = MainActivity.class.getCanonicalName() + ".SHUTDOWN";
+
     public int scrollState;
 
     Runnable refresh;
@@ -133,6 +135,14 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public static void startActivity(Context context) {
         Intent i = new Intent(context, MainActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        context.startActivity(i);
+    }
+
+    public static void shutdown(Context context) {
+        Intent i = new Intent(context, MainActivity.class);
+        i.setAction(ACTION_SHUTDOWN);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         context.startActivity(i);
@@ -1033,6 +1043,12 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     void openIntent(Intent intent) {
         if (intent == null)
             return;
+
+        String a = intent.getAction();
+        if (a != null && a.equals(ACTION_SHUTDOWN)) {
+            shutdown();
+            return;
+        }
 
         Uri openUri = intent.getData();
         if (openUri == null)
