@@ -64,6 +64,10 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     Thread initThread;
     Handler handler = new Handler();
 
+    static {
+        System.loadLibrary("c++_shared");
+    }
+
     class SaveState extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
