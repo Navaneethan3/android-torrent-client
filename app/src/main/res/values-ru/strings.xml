@@ -151,10 +151,10 @@
     <string name="action_view">Список Простой</string>
     <string name="action_home">Сайт</string>
     <string name="action_login">Логин</string>
-    <string name="pieces_empty_chunks">Не загруженая часть</string>
-    <string name="pieces_unpendent_chunks">Не выбранная часть</string>
-    <string name="pieces_partial_chunk">Частично загруженая часть</string>
-    <string name="pieces_complete_and_empty_chunks">Загруженая и не загруженая части</string>
-    <string name="pieces_complete_chunk">Загруженая часть</string>
-    <string name="pieces_checking_piece">Checking Piece</string>
+    <string name="pieces_empty_chunks">Не загруженные части</string>
+    <string name="pieces_unpendent_chunks">Не выбранные части</string>
+    <string name="pieces_partial_chunk">Частично загруженые части</string>
+    <string name="pieces_complete_and_empty_chunks">Загруженные и не загруженные части</string>
+    <string name="pieces_complete_chunk">Загруженные части</string>
+    <string name="pieces_checking_piece">Проверяемые части</string>
 </resources>
