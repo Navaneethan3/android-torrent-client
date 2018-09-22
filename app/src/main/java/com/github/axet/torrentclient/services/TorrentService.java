@@ -1,7 +1,6 @@
 package com.github.axet.torrentclient.services;
 
 import android.app.Notification;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
@@ -18,6 +17,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.support.annotation.Nullable;
 import android.support.v4.app.NotificationCompat;
+import android.support.v4.app.NotificationManagerCompat;
 import android.support.v4.media.session.MediaButtonReceiver;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
@@ -84,7 +84,7 @@ public class TorrentService extends Service {
         String text = t.name();
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context)
-                .setSmallIcon(R.drawable.ic_stat_downloaded)
+                .setSmallIcon(R.drawable.ic_downloaded)
                 .setContentTitle(title)
                 .setContentText(text);
 
@@ -106,8 +106,10 @@ public class TorrentService extends Service {
         builder.setSound(alarmSound);
         builder.setContent(view);
 
-        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        manager.notify(NOTIFICATION_DOWNLOAD_ICON + i, builder.build());
+        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+        Notification n = builder.build();
+        ((MainApplication) context.getApplicationContext()).channelDownloads.apply(n);
+        nm.notify(NOTIFICATION_DOWNLOAD_ICON + i, n);
     }
 
     static PlaybackStateCompat buildState(boolean playing) {
@@ -287,7 +289,7 @@ public class TorrentService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setContentTitle(getString(R.string.app_name))
-                .setSmallIcon(R.drawable.ic_stat_name)
+                .setSmallIcon(R.drawable.ic_torrent_notification)
                 .setContentText(title)
                 .setContent(view);
 
@@ -301,11 +303,13 @@ public class TorrentService extends Service {
         String title = intent.getStringExtra(TITLE);
         String play = intent.getStringExtra("player");
         boolean playing = intent.getBooleanExtra("playing", false);
-        NotificationManager notificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        NotificationManagerCompat nm = NotificationManagerCompat.from(this);
         if (!show) {
-            notificationManager.cancel(NOTIFICATION_TORRENT_ICON);
+            nm.cancel(NOTIFICATION_TORRENT_ICON);
         } else {
-            notificationManager.notify(NOTIFICATION_TORRENT_ICON, buildNotification(title, play, playing));
+            Notification n = buildNotification(title, play, playing);
+            ((MainApplication) getApplicationContext()).channelStatus.apply(n);
+            nm.notify(NOTIFICATION_TORRENT_ICON, n);
         }
     }
 
