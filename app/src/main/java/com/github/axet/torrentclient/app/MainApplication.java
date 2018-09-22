@@ -9,12 +9,14 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.support.v4.app.NotificationManagerCompat;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.NotificationChannelCompat;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
@@ -64,6 +66,9 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     Thread initThread;
     Handler handler = new Handler();
 
+    public NotificationChannelCompat channelDownloads;
+    public NotificationChannelCompat channelStatus;
+
     class SaveState extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -74,6 +79,13 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
                     s.save();
             }
         }
+    }
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        channelDownloads = new NotificationChannelCompat(this, "downloads", "Downloads", NotificationManagerCompat.IMPORTANCE_DEFAULT);
+        channelStatus = new NotificationChannelCompat(this, "status", "Status", NotificationManagerCompat.IMPORTANCE_LOW);
     }
 
     @Override
