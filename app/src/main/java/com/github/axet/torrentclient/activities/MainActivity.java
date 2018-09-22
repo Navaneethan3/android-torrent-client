@@ -250,7 +250,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         setSupportActionBar(toolbar);
 
         if (OptimizationPreferenceCompat.needKillWarning(this, MainApplication.PREFERENCE_NEXT))
-            OptimizationPreferenceCompat.buildKilledWarning(this, true).show();
+            OptimizationPreferenceCompat.buildKilledWarning(this, true, MainApplication.PREFERENCE_OPTIMIZATION).show();
 
         drawer = new Drawer(this, toolbar);
 
@@ -826,7 +826,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         super.onResume();
         Log.d(TAG, "onResume");
 
-        if(isFinishing())
+        if (isFinishing())
             return;
 
         invalidateOptionsMenu();

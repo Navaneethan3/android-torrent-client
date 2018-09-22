@@ -84,7 +84,7 @@ public class TorrentService extends Service {
         String text = t.name();
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context)
-                .setSmallIcon(R.drawable.ic_stat_downloaded)
+                .setSmallIcon(R.drawable.ic_downloaded)
                 .setContentTitle(title)
                 .setContentText(text);
 
@@ -287,7 +287,7 @@ public class TorrentService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setContentTitle(getString(R.string.app_name))
-                .setSmallIcon(R.drawable.ic_stat_name)
+                .setSmallIcon(R.drawable.ic_torrent_notification)
                 .setContentText(title)
                 .setContent(view);
 
