@@ -23,6 +23,7 @@ import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
+import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -98,9 +99,12 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 new Intent(context, TorrentService.class).setAction(TorrentService.SHOW_ACTIVITY),
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-        RemoteViews view = new RemoteViews(context.getPackageName(), MainApplication.getTheme(context,
-                R.layout.notifictaion_recording_light,
-                R.layout.notifictaion_recording_dark));
+        RemoteViews view = new RemoteViews(context.getPackageName(), MainApplication.getTheme(context, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
+
+        ContextThemeWrapper theme = new ContextThemeWrapper(context, MainApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark));
+        RemoteViewsCompat.setImageViewTint(view, R.id.icon_circle, ThemeUtils.getThemeColor(theme, R.attr.colorButtonNormal)); // tint="?attr/colorButtonNormal" not working API16
+        RemoteViewsCompat.applyTheme(theme, view);
+
         view.setTextViewText(R.id.notification_title, title);
         view.setTextViewText(R.id.notification_text, text);
         view.setViewVisibility(R.id.notification_player, View.GONE);
@@ -156,7 +160,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
     @Override
     public void onCreate() {
-        setTheme(MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark));
         super.onCreate();
         Log.d(TAG, "onCreate");
 
@@ -276,8 +279,9 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
         RemoteViews view = new RemoteViews(getPackageName(), MainApplication.getTheme(this, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
 
-        RemoteViewsCompat.setImageViewTint(view, R.id.icon_circle, ThemeUtils.getThemeColor(this, R.attr.colorButtonNormal)); // tint="?attr/colorButtonNormal" not working API16
-        RemoteViewsCompat.applyTheme(this, view);
+        ContextThemeWrapper theme = new ContextThemeWrapper(this, MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark));
+        RemoteViewsCompat.setImageViewTint(view, R.id.icon_circle, ThemeUtils.getThemeColor(theme, R.attr.colorButtonNormal)); // tint="?attr/colorButtonNormal" not working API16
+        RemoteViewsCompat.applyTheme(theme, view);
 
         // boolean pause = false; // getStorage().isPause();
 
@@ -304,9 +308,8 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 .setContentTitle(getString(R.string.app_name))
                 .setSmallIcon(R.drawable.ic_torrent_notification)
                 .setContentText(title)
-                .setContent(view);
-
-        builder.setWhen(notification == null ? System.currentTimeMillis() : notification.when);
+                .setContent(view)
+                .setWhen(notification == null ? System.currentTimeMillis() : notification.when);
 
         if (Build.VERSION.SDK_INT >= 21)
             builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
@@ -410,8 +413,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         if (key.equals(MainApplication.PREFERENCE_THEME)) {
-            stopService(new Intent(this, getClass()));
-            startService(new Intent(this, getClass()));
         }
     }
 }
