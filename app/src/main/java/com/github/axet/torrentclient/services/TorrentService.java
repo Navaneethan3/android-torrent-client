@@ -1,5 +1,6 @@
 package com.github.axet.torrentclient.services;
 
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -22,8 +23,8 @@ import android.support.v4.media.session.MediaButtonReceiver;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.support.v7.preference.PreferenceManager;
+import android.support.v7.view.ContextThemeWrapper;
 import android.util.Log;
-import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -86,6 +87,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         context.stopService(new Intent(context, TorrentService.class));
     }
 
+    @SuppressLint("RestrictedApi")
     public static void notifyDone(Context context, Storage.Torrent t, int i) {
         String title = context.getString(R.string.app_name);
         String text = t.name();
