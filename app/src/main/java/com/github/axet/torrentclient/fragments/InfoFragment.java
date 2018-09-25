@@ -104,6 +104,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             public void onClick(View v) {
                 final FrameLayout f = new FrameLayout(getContext());
                 LinearLayout ll = new LinearLayout(getContext());
+                ll.setOrientation(LinearLayout.HORIZONTAL);
                 final Pieces all = new Pieces(getContext());
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 lp.gravity = Gravity.CENTER;

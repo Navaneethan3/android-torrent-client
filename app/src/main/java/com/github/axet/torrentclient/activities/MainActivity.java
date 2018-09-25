@@ -3,6 +3,8 @@ package com.github.axet.torrentclient.activities;
 import android.app.KeyguardManager;
 import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -359,6 +361,15 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             public void onClick(View view) {
                 final OpenFileDialog.EditTextDialog f = new OpenFileDialog.EditTextDialog(MainActivity.this);
                 f.setTitle(getString(R.string.add_magnet));
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                ClipData clip = clipboard.getPrimaryClip();
+                if (clip != null) {
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        String text = clip.getItemAt(i).getText().toString().trim();
+                        if (text.startsWith(Storage.SCHEME_MAGNET))
+                            f.setText(text);
+                    }
+                }
                 f.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {

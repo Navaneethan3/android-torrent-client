@@ -78,7 +78,7 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
 
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, String url) {
-        if (url.startsWith(OpenIntentDialogFragment.SCHEME_MAGNET)) {
+        if (url.startsWith(Storage.SCHEME_MAGNET)) {
             if (Storage.magnetName(url) == null)
                 url = Storage.magnetName(url, view.getTitle());
             getMainActivity().addMagnet(url, getArguments().getString("url"));

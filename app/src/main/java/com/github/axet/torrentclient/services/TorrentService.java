@@ -266,6 +266,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         shared.unregisterOnSharedPreferenceChangeListener(this);
     }
 
+    @SuppressLint("RestrictedApi")
     Notification buildNotification(String title, String player, boolean playing) {
         PendingIntent main = PendingIntent.getService(this, 0,
                 new Intent(this, TorrentService.class).setAction(SHOW_ACTIVITY),
