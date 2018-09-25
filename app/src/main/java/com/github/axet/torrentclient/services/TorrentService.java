@@ -31,6 +31,7 @@ import android.widget.RemoteViews;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ProximityShader;
+import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
 import com.github.axet.androidlibrary.widgets.RemoteViewsCompat;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
@@ -92,36 +93,29 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         String title = context.getString(R.string.app_name);
         String text = t.name();
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context)
-                .setSmallIcon(R.drawable.ic_downloaded)
-                .setContentTitle(title)
-                .setContentText(text);
+        RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(context, MainApplication.getTheme(context, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
 
         PendingIntent main = PendingIntent.getService(context, 0,
                 new Intent(context, TorrentService.class).setAction(TorrentService.SHOW_ACTIVITY),
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-        RemoteViews view = new RemoteViews(context.getPackageName(), MainApplication.getTheme(context, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
+        builder.view.setViewVisibility(R.id.notification_player, View.GONE);
 
-        ContextThemeWrapper theme = new ContextThemeWrapper(context, MainApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark));
-        RemoteViewsCompat.setImageViewTint(view, R.id.icon_circle, ThemeUtils.getThemeColor(theme, R.attr.colorButtonNormal)); // tint="?attr/colorButtonNormal" not working API16
-        RemoteViewsCompat.applyTheme(theme, view);
-
-        view.setTextViewText(R.id.notification_title, title);
-        view.setTextViewText(R.id.notification_text, text);
-        view.setViewVisibility(R.id.notification_player, View.GONE);
-
-        builder.setContentIntent(main);
-        builder.setAutoCancel(true);
-        builder.setLights(Color.BLUE, 500, 500);
         Uri alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        builder.setSound(alarmSound);
-        builder.setContent(view);
+
+        builder.setTheme(MainApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
+                .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
+                .setTitle(title)
+                .setText(text)
+                .setMainIntent(main)
+                .setChannel(((MainApplication) context.getApplicationContext()).channelDownloads)
+                .setSmallIcon(R.drawable.ic_downloaded)
+                .setAutoCancel(true)
+                .setLights(Color.BLUE, 500, 500)
+                .setSound(alarmSound);
 
         NotificationManagerCompat nm = NotificationManagerCompat.from(context);
-        Notification n = builder.build();
-        ((MainApplication) context.getApplicationContext()).channelDownloads.apply(n);
-        nm.notify(NOTIFICATION_DOWNLOAD_ICON + i, n);
+        nm.notify(NOTIFICATION_DOWNLOAD_ICON + i, builder.build());
     }
 
     public static PlaybackStateCompat buildState(boolean playing) {
@@ -272,54 +266,45 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 new Intent(this, TorrentService.class).setAction(SHOW_ACTIVITY),
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-//        PendingIntent pe = PendingIntent.getService(this, 0,
-//                new Intent(this, TorrentService.class).setAction(PAUSE_BUTTON),
-//                PendingIntent.FLAG_UPDATE_CURRENT);
+        // PendingIntent pe = PendingIntent.getService(this, 0,
+        //        new Intent(this, TorrentService.class).setAction(PAUSE_BUTTON),
+        //        PendingIntent.FLAG_UPDATE_CURRENT);
 
         pause = PendingIntent.getBroadcast(this, 0,
                 new Intent(TorrentPlayer.PLAYER_PAUSE),
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-        RemoteViews view = new RemoteViews(getPackageName(), MainApplication.getTheme(this, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
-
-        ContextThemeWrapper theme = new ContextThemeWrapper(this, MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark));
-        RemoteViewsCompat.setImageViewTint(view, R.id.icon_circle, ThemeUtils.getThemeColor(theme, R.attr.colorButtonNormal)); // tint="?attr/colorButtonNormal" not working API16
-        RemoteViewsCompat.applyTheme(theme, view);
+        RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(this, MainApplication.getTheme(this, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
 
         // boolean pause = false; // getStorage().isPause();
-
-        view.setOnClickPendingIntent(R.id.status_bar_latest_event_content, main);
-        view.setTextViewText(R.id.notification_text, title);
         // view.setOnClickPendingIntent(R.id.notification_pause, pe);
         // view.setImageViewResource(R.id.notification_pause, pause ? R.drawable.play : R.drawable.pause);
+
         if (player == null || player.isEmpty()) {
-            view.setViewVisibility(R.id.notification_play, View.GONE);
-            view.setViewVisibility(R.id.notification_playing, View.GONE);
+            builder.view.setViewVisibility(R.id.notification_play, View.GONE);
+            builder.view.setViewVisibility(R.id.notification_playing, View.GONE);
             headset(false, playing);
         } else {
-            view.setViewVisibility(R.id.notification_play, View.VISIBLE);
-            view.setViewVisibility(R.id.notification_playing, View.VISIBLE);
-            view.setTextViewText(R.id.notification_play, player);
-            view.setImageViewResource(R.id.notification_playing, playing ? R.drawable.ic_pause_24dp : R.drawable.ic_play_arrow_black_24dp);
+            builder.view.setViewVisibility(R.id.notification_play, View.VISIBLE);
+            builder.view.setViewVisibility(R.id.notification_playing, View.VISIBLE);
+            builder.view.setTextViewText(R.id.notification_play, player);
+            builder.view.setImageViewResource(R.id.notification_playing, playing ? R.drawable.ic_pause_24dp : R.drawable.ic_play_arrow_black_24dp);
             headset(true, playing);
         }
-        view.setOnClickPendingIntent(R.id.notification_playing, pause);
+        builder.view.setOnClickPendingIntent(R.id.notification_playing, pause);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this)
+        builder.setTheme(MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark))
+                .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
+                .setTitle(getString(R.string.app_name))
+                .setText(title)
+                .setMainIntent(main)
+                .setChannel(((MainApplication) getApplicationContext()).channelStatus)
+                .setWhen(notification)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setContentTitle(getString(R.string.app_name))
-                .setSmallIcon(R.drawable.ic_torrent_notification)
-                .setContentText(title)
-                .setContent(view)
-                .setWhen(notification == null ? System.currentTimeMillis() : notification.when);
+                .setSmallIcon(R.drawable.ic_torrent_notification);
 
-        if (Build.VERSION.SDK_INT >= 21)
-            builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
-
-        Notification n = builder.build();
-        ((MainApplication) getApplicationContext()).channelStatus.apply(n);
-        return n;
+        return builder.build();
     }
 
     public void showNotificationAlarm(boolean show, Intent intent) {
