@@ -26,11 +26,9 @@ import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.widgets.Pieces;
-
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import libtorrent.InfoTorrent;
 import libtorrent.Libtorrent;
@@ -66,10 +64,6 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
 
     KeyguardManager myKM;
 
-    MainApplication getApp() {
-        return ((MainApplication) getContext().getApplicationContext());
-    }
-
     @Override
     public View onCreateView(final LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -104,6 +98,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             public void onClick(View v) {
                 final FrameLayout f = new FrameLayout(getContext());
                 LinearLayout ll = new LinearLayout(getContext());
+                ll.setOrientation(LinearLayout.HORIZONTAL);
                 final Pieces all = new Pieces(getContext());
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 lp.gravity = Gravity.CENTER;
@@ -149,7 +144,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             }
         });
 
-        Storage storage = getApp().getStorage();
+        Storage storage = TorrentApplication.from(getContext()).getStorage();
         final Uri p = storage.find(t).path;
 
         TextView path = (TextView) v.findViewById(R.id.torrent_path);
@@ -254,20 +249,20 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
 
         pview.setTorrent(t);
 
-        MainApplication.setTextNA(name, Libtorrent.torrentName(t));
+        TorrentApplication.setTextNA(name, Libtorrent.torrentName(t));
 
-        MainApplication.setTextNA(size, !Libtorrent.metaTorrent(t) ? "" : MainApplication.formatSize(getContext(), Libtorrent.torrentBytesLength(t)));
+        TorrentApplication.setTextNA(size, !Libtorrent.metaTorrent(t) ? "" : TorrentApplication.formatSize(getContext(), Libtorrent.torrentBytesLength(t)));
 
-        MainApplication.setTextNA(pieces, !Libtorrent.metaTorrent(t) ? "" : Libtorrent.torrentPiecesCount(t) + " / " + MainApplication.formatSize(getContext(), Libtorrent.torrentPieceLength(t)));
+        TorrentApplication.setTextNA(pieces, !Libtorrent.metaTorrent(t) ? "" : Libtorrent.torrentPiecesCount(t) + " / " + TorrentApplication.formatSize(getContext(), Libtorrent.torrentPieceLength(t)));
 
         InfoTorrent i = Libtorrent.torrentInfo(t);
 
-        MainApplication.setTextNA(creator, i.getCreator());
+        TorrentApplication.setTextNA(creator, i.getCreator());
 
-        MainApplication.setDate(createdon, i.getCreateOn());
+        TorrentApplication.setDate(createdon, i.getCreateOn());
 
         final String c = i.getComment().trim();
-        MainApplication.setTextNA(comment, c);
+        TorrentApplication.setTextNA(comment, c);
         comment.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -317,9 +312,9 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         progress.setText(String.format("%d%%", Storage.Torrent.getProgress(t)));
 
         StatsTorrent b = Libtorrent.torrentStats(t);
-        downloaded.setText(MainApplication.formatSize(getContext(), b.getDownloaded()));
+        downloaded.setText(TorrentApplication.formatSize(getContext(), b.getDownloaded()));
 
-        uploaded.setText(MainApplication.formatSize(getContext(), b.getUploaded()));
+        uploaded.setText(TorrentApplication.formatSize(getContext(), b.getUploaded()));
 
         float r = 0;
         if (Libtorrent.metaTorrent(t)) {
@@ -333,13 +328,13 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
 
         InfoTorrent info = Libtorrent.torrentInfo(t);
 
-        MainApplication.setDate(added, info.getDateAdded());
+        TorrentApplication.setDate(added, info.getDateAdded());
 
-        MainApplication.setDate(completed, info.getDateCompleted());
+        TorrentApplication.setDate(completed, info.getDateCompleted());
 
-        downloading.setText(MainApplication.formatDuration(getContext(), b.getDownloading() / 1000000));
+        downloading.setText(TorrentApplication.formatDuration(getContext(), b.getDownloading() / 1000000));
 
-        seeding.setText(MainApplication.formatDuration(getContext(), b.getSeeding() / 1000000));
+        seeding.setText(TorrentApplication.formatDuration(getContext(), b.getSeeding() / 1000000));
     }
 
     @Override

@@ -74,8 +74,8 @@
         android:layout_width="wrap_content"
         android:layout_height="56dp"
         android:layout_gravity="bottom|right"
-        android:layout_marginBottom="@dimen/fab_margin"
         android:layout_marginRight="80dp"
+        android:layout_marginBottom="@dimen/fab_margin"
         android:background="?attr/round_corners"
         android:elevation="6dp"
         android:minWidth="250dp"
@@ -90,15 +90,38 @@
             android:tint="@android:color/white"
             app:borderWidth="0dp" />
 
-        <TextView
-            android:id="@+id/fab_status"
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:padding="5dp"
-            android:text="Test"
-            android:textColor="@android:color/white" />
+            android:orientation="vertical">
+
+            <com.github.axet.androidlibrary.widgets.TextMax
+                android:id="@+id/fab_title_max"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_gravity="center"
+                android:layout_weight="1">
+
+                <TextView
+                    android:id="@+id/fab_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="5dp"
+                    android:text="Test"
+                    android:textColor="@android:color/white" />
+            </com.github.axet.androidlibrary.widgets.TextMax>
+
+            <TextView
+                android:id="@+id/fab_status"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:padding="5dp"
+                android:text="00:05/00:12"
+                android:textColor="@android:color/white" />
+        </LinearLayout>
 
         <android.support.design.widget.FloatingActionButton
             android:id="@+id/fab_stop"

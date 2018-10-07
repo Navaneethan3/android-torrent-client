@@ -1,9 +1,7 @@
 package com.github.axet.torrentclient.dialogs;
 
 import android.app.Activity;
-import android.content.ContentProvider;
 import android.content.ContentResolver;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,7 +16,7 @@ import android.widget.ProgressBar;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.Storage;
 
 import org.apache.commons.io.IOUtils;
 
@@ -31,8 +29,6 @@ import java.net.URLDecoder;
 import java.nio.charset.Charset;
 
 public class OpenIntentDialogFragment extends DialogFragment {
-
-    public static final String SCHEME_MAGNET = "magnet";
 
     Handler handler = new Handler();
     Thread t;
@@ -75,7 +71,7 @@ public class OpenIntentDialogFragment extends DialogFragment {
         if (activity == null) // when app was destoryed
             return;
 
-        if (str.startsWith(SCHEME_MAGNET)) {
+        if (str.startsWith(Storage.SCHEME_MAGNET)) {
             handler.post(new Runnable() {
                 @Override
                 public void run() {

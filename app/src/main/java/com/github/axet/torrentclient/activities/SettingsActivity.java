@@ -1,7 +1,6 @@
 package com.github.axet.torrentclient.activities;
 
 
-import android.Manifest;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -17,19 +16,16 @@ import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
 import android.support.v7.preference.ListPreference;
 import android.support.v7.preference.Preference;
 import android.support.v7.preference.PreferenceFragmentCompat;
 import android.view.MenuItem;
-import android.widget.Toast;
 
 import com.github.axet.androidlibrary.widgets.AppCompatSettingsThemeActivity;
-import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.StoragePathPreferenceCompat;
 import com.github.axet.torrentclient.R;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.services.TorrentService;
 
@@ -120,12 +116,12 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
 
     @Override
     public int getAppTheme() {
-        return MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark);
+        return TorrentApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark);
     }
 
     @Override
     public String getAppThemeKey() {
-        return MainApplication.PREFERENCE_THEME;
+        return TorrentApplication.PREFERENCE_THEME;
     }
 
     @Override
@@ -145,7 +141,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
         if (actionBar != null) {
             // Show the Up button in the action bar.
             actionBar.setDisplayHomeAsUpEnabled(true);
-//            actionBar.setBackgroundDrawable(new ColorDrawable(MainApplication.getActionbarColor(this)));
+//            actionBar.setBackgroundDrawable(new ColorDrawable(TorrentApplication.getActionbarColor(this)));
         }
     }
 
@@ -171,8 +167,8 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         super.onSharedPreferenceChanged(sharedPreferences, key);
-        if (key.equals(MainApplication.PREFERENCE_STORAGE)) {
-            String path = sharedPreferences.getString(MainApplication.PREFERENCE_STORAGE, "");
+        if (key.equals(TorrentApplication.PREFERENCE_STORAGE)) {
+            String path = sharedPreferences.getString(TorrentApplication.PREFERENCE_STORAGE, "");
 
             if (path.startsWith(ContentResolver.SCHEME_FILE)) {
                 path = Uri.parse(path).getPath();
@@ -185,14 +181,14 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
                     d.show();
                     SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
                     SharedPreferences.Editor editor = sharedPreferences.edit();
-                    String old = shared.getString(MainApplication.PREFERENCE_STORAGE, ""); // old
-                    editor.putString(MainApplication.PREFERENCE_STORAGE, old);
+                    String old = shared.getString(TorrentApplication.PREFERENCE_STORAGE, ""); // old
+                    editor.putString(TorrentApplication.PREFERENCE_STORAGE, old);
                     editor.commit();
                     return; // ignore migrate
                 }
             }
 
-            Storage storage = ((MainApplication) getApplicationContext()).getStorage();
+            Storage storage = TorrentApplication.from(this).getStorage();
             Storage.migrateLocalStorageDialog(this, handler, storage);
         }
     }
@@ -221,15 +217,15 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
             addPreferencesFromResource(R.xml.pref_general);
             setHasOptionsMenu(true);
 
-            OptimizationPreferenceCompat optimization = (OptimizationPreferenceCompat) findPreference(MainApplication.PREFERENCE_OPTIMIZATION);
+            OptimizationPreferenceCompat optimization = (OptimizationPreferenceCompat) findPreference(TorrentApplication.PREFERENCE_OPTIMIZATION);
             optimization.enable(TorrentService.class);
 
-            bindPreferenceSummaryToValue(findPreference(MainApplication.PREFERENCE_SCREENLOCK));
-            bindPreferenceSummaryToValue(findPreference(MainApplication.PREFERENCE_THEME));
-            bindPreferenceSummaryToValue(findPreference(MainApplication.PREFERENCE_ANNOUNCE));
+            bindPreferenceSummaryToValue(findPreference(TorrentApplication.PREFERENCE_SCREENLOCK));
+            bindPreferenceSummaryToValue(findPreference(TorrentApplication.PREFERENCE_THEME));
+            bindPreferenceSummaryToValue(findPreference(TorrentApplication.PREFERENCE_ANNOUNCE));
 
-            Storage storage = ((MainApplication) getContext().getApplicationContext()).getStorage();
-            StoragePathPreferenceCompat s = (StoragePathPreferenceCompat) findPreference(MainApplication.PREFERENCE_STORAGE);
+            Storage storage = (TorrentApplication.from(getContext())).getStorage();
+            StoragePathPreferenceCompat s = (StoragePathPreferenceCompat) findPreference(TorrentApplication.PREFERENCE_STORAGE);
             s.setStorage(storage);
             s.setPermissionsDialog(this, Storage.PERMISSIONS_RW, RESULT_STORAGE);
             if (Build.VERSION.SDK_INT >= 21)
@@ -249,7 +245,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
         @Override
         public void onResume() {
             super.onResume();
-            OptimizationPreferenceCompat optimization = (OptimizationPreferenceCompat) findPreference(MainApplication.PREFERENCE_OPTIMIZATION);
+            OptimizationPreferenceCompat optimization = (OptimizationPreferenceCompat) findPreference(TorrentApplication.PREFERENCE_OPTIMIZATION);
             optimization.onResume();
         }
 
@@ -257,7 +253,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
         public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
             super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
-            StoragePathPreferenceCompat s = (StoragePathPreferenceCompat) findPreference(MainApplication.PREFERENCE_STORAGE);
+            StoragePathPreferenceCompat s = (StoragePathPreferenceCompat) findPreference(TorrentApplication.PREFERENCE_STORAGE);
 
             switch (requestCode) {
                 case RESULT_STORAGE:
@@ -270,7 +266,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
 
-            StoragePathPreferenceCompat s = (StoragePathPreferenceCompat) findPreference(MainApplication.PREFERENCE_STORAGE);
+            StoragePathPreferenceCompat s = (StoragePathPreferenceCompat) findPreference(TorrentApplication.PREFERENCE_STORAGE);
 
             switch (requestCode) {
                 case RESULT_STORAGE:

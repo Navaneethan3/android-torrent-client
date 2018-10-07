@@ -343,17 +343,17 @@ public class TorrentPlayer {
         if (player != null) {
             Uri uri = player.getStateUri();
             if (uri != null) {
-                edit.putString(MainApplication.PREFERENCE_PLAYER, uri.toString());
+                edit.putString(TorrentApplication.PREFERENCE_PLAYER, uri.toString());
                 return;
             }
         }
-        edit.remove(MainApplication.PREFERENCE_PLAYER);
+        edit.remove(TorrentApplication.PREFERENCE_PLAYER);
     }
 
     public static String formatHeader(Context context, long pos, long dur) {
-        String header = MainApplication.formatDuration(context, pos);
+        String header = TorrentApplication.formatDuration(context, pos);
         if (dur > 0)
-            header += "/" + MainApplication.formatDuration(context, dur);
+            header += "/" + TorrentApplication.formatDuration(context, dur);
         return header;
     }
 
@@ -572,8 +572,8 @@ public class TorrentPlayer {
     }
 
     public static int compareFiles(String f1, String f2) { // can point to files only, no folders
-        List<String> s1 = MainApplication.splitPath(f1);
-        List<String> s2 = MainApplication.splitPath(f2);
+        List<String> s1 = TorrentApplication.splitPath(f1);
+        List<String> s2 = TorrentApplication.splitPath(f2);
 
         int c = Integer.valueOf(s1.size()).compareTo(s2.size());
         if (c != 0) { // not same folder, compare only parent folders
@@ -1111,6 +1111,10 @@ public class TorrentPlayer {
         if (player != null) {
             intent.putExtra("pos", player.getCurrentPosition());
             intent.putExtra("dur", getDuration());
+            if (playingFile != null) {
+                List<String> ss = TorrentApplication.splitPath(playingFile.getName());
+                intent.putExtra("title", TorrentApplication.DOTSLASH + ss.get(ss.size() - 1));
+            }
         }
         return intent;
     }

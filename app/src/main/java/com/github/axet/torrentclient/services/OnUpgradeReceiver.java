@@ -8,7 +8,7 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 
 import com.github.axet.torrentclient.activities.BootActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 
 /**
  * http://stackoverflow.com/questions/2133986
@@ -22,7 +22,7 @@ public class OnUpgradeReceiver extends BroadcastReceiver {
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
-        if (shared.getBoolean(MainApplication.PREFERENCE_RUN, false)) {
+        if (shared.getBoolean(TorrentApplication.PREFERENCE_RUN, false)) {
             Log.d(TAG, "Restart Application");
             BootActivity.createApplication(context);
             return;

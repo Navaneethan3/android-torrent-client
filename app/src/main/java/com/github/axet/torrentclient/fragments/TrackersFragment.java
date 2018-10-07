@@ -21,7 +21,7 @@ import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.WrapperRecyclerAdapter;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.wget.SpeedInfo;
 
 import java.util.ArrayList;
@@ -115,12 +115,12 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
 
             h.url.setText(f.getAddr());
 
-            String scrape = MainApplication.formatDate(f.getLastScrape());
+            String scrape = TorrentApplication.formatDate(f.getLastScrape());
 
             if (f.getLastScrape() != 0)
                 scrape += " (S:" + f.getSeeders() + " L:" + f.getLeechers() + " D:" + f.getDownloaded() + ")";
 
-            String ann = MainApplication.formatDate(f.getLastAnnounce());
+            String ann = TorrentApplication.formatDate(f.getLastAnnounce());
 
             if (f.getError() != null && !f.getError().isEmpty()) {
                 ann += " (" + f.getError() + ")";
@@ -128,9 +128,9 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                 if (f.getLastAnnounce() != 0)
                     ann += " (P:" + f.getPeers() + ")";
             }
-            MainApplication.setTextNA(h.lastAnnounce, ann);
-            MainApplication.setDate(h.nextAnnounce, f.getNextAnnounce());
-            MainApplication.setTextNA(h.lastScrape, scrape);
+            TorrentApplication.setTextNA(h.lastAnnounce, ann);
+            TorrentApplication.setDate(h.nextAnnounce, f.getNextAnnounce());
+            TorrentApplication.setTextNA(h.lastScrape, scrape);
         }
 
         void update() {
@@ -141,22 +141,22 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
                 Tracker tt = Libtorrent.torrentTrackers(t, i);
                 String url = tt.getAddr();
                 if (url.equals("PEX")) {
-                    MainApplication.setTextNA(pex, Libtorrent.torrentActive(t) ? tt.getPeers() + "" : "");
+                    TorrentApplication.setTextNA(pex, Libtorrent.torrentActive(t) ? tt.getPeers() + "" : "");
                     continue;
                 }
                 if (url.equals("LPD")) {
-                    MainApplication.setTextNA(lpd, Libtorrent.torrentActive(t) ? tt.getPeers() + "" : "");
+                    TorrentApplication.setTextNA(lpd, Libtorrent.torrentActive(t) ? tt.getPeers() + "" : "");
                     continue;
                 }
                 if (url.equals("DHT")) {
-                    String str = MainApplication.formatDate(tt.getLastAnnounce());
+                    String str = TorrentApplication.formatDate(tt.getLastAnnounce());
                     if (tt.getError() != null && !tt.getError().isEmpty())
                         str += " (" + tt.getError() + ")";
                     else {
                         if (tt.getLastAnnounce() != 0)
                             str += " (P: " + tt.getPeers() + ")";
                     }
-                    MainApplication.setTextNA(dhtLast, str);
+                    TorrentApplication.setTextNA(dhtLast, str);
                     continue;
                 }
                 ff.add(tt);
@@ -228,7 +228,7 @@ public class TrackersFragment extends Fragment implements MainActivity.TorrentFr
             } else {
                 error.setVisibility(View.GONE);
                 if (f.downloaded != null) {
-                    text.setText(MainApplication.formatSize(getContext(), f.downloaded.getAverageSpeed()) + getContext().getString(R.string.per_second));
+                    text.setText(TorrentApplication.formatSize(getContext(), f.downloaded.getAverageSpeed()) + getContext().getString(R.string.per_second));
                 }
             }
 

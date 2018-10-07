@@ -22,7 +22,7 @@ import android.widget.FrameLayout;
 
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 
 public class RatesDialogFragment extends DialogFragment {
     Handler handler = new Handler();
@@ -59,17 +59,17 @@ public class RatesDialogFragment extends DialogFragment {
                                 dialog.dismiss();
                                 final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(getContext());
                                 SharedPreferences.Editor edit = shared.edit();
-                                edit.putBoolean(MainApplication.PREFERENCE_SPEEDLIMIT, speedlimit.isChecked());
+                                edit.putBoolean(TorrentApplication.PREFERENCE_SPEEDLIMIT, speedlimit.isChecked());
                                 String u = upload.getText().toString();
                                 Integer i = new Integer(-1);
                                 if (u != null && !u.isEmpty())
                                     i = Integer.parseInt(u);
-                                edit.putInt(MainApplication.PREFERENCE_UPLOAD, i);
+                                edit.putInt(TorrentApplication.PREFERENCE_UPLOAD, i);
                                 u = download.getText().toString();
                                 i = new Integer(-1);
                                 if (u != null && !u.isEmpty())
                                     i = Integer.parseInt(u);
-                                edit.putInt(MainApplication.PREFERENCE_DOWNLOAD, i);
+                                edit.putInt(TorrentApplication.PREFERENCE_DOWNLOAD, i);
                                 edit.commit();
                             }
                         }
@@ -99,7 +99,7 @@ public class RatesDialogFragment extends DialogFragment {
         speedlimit = (CheckBox) vv.findViewById(R.id.speedlimit);
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(getContext());
-        int u = shared.getInt(MainApplication.PREFERENCE_UPLOAD, 50);
+        int u = shared.getInt(TorrentApplication.PREFERENCE_UPLOAD, 50);
         if (u > 0) {
             upload.setText(u + "");
         } else {
@@ -107,7 +107,7 @@ public class RatesDialogFragment extends DialogFragment {
             upload.setHint(R.string.unlimited);
         }
 
-        u = shared.getInt(MainApplication.PREFERENCE_DOWNLOAD, 100);
+        u = shared.getInt(TorrentApplication.PREFERENCE_DOWNLOAD, 100);
         if (u > 0) {
             download.setText(u + "");
         } else {
@@ -145,7 +145,7 @@ public class RatesDialogFragment extends DialogFragment {
             }
         });
 
-        speedlimit.setChecked(shared.getBoolean(MainApplication.PREFERENCE_SPEEDLIMIT, false));
+        speedlimit.setChecked(shared.getBoolean(TorrentApplication.PREFERENCE_SPEEDLIMIT, false));
 
         update();
 

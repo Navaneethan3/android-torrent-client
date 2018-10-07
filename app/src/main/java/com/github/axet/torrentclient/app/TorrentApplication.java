@@ -1,24 +1,21 @@
 package com.github.axet.torrentclient.app;
 
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.support.v4.app.NotificationManagerCompat;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
-import android.view.Window;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.app.MainApplication;
 import com.github.axet.androidlibrary.widgets.NotificationChannelCompat;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
-import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.services.TorrentService;
 
@@ -26,13 +23,12 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 
-public class MainApplication extends com.github.axet.androidlibrary.app.MainApplication {
-    final String TAG = MainApplication.class.getSimpleName();
+public class TorrentApplication extends MainApplication {
+    final String TAG = TorrentApplication.class.getSimpleName();
+
+    public static final String DOTSLASH = "./";
 
     public static final String PREFERENCE_STORAGE = "storage_path";
     public static final String PREFERENCE_SCREENLOCK = "screen_lock";
@@ -51,7 +47,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public static final String PREFERENCE_NEXT = "next";
     public static final String PREFERENCE_PLAYER = "player";
 
-    public static final String SAVE_STATE = MainApplication.class.getName() + ".SAVE_STATE";
+    public static final String SAVE_STATE = TorrentApplication.class.getName() + ".SAVE_STATE";
 
     OptimizationPreferenceCompat.ApplicationReceiver optimization;
 
@@ -69,6 +65,76 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public NotificationChannelCompat channelDownloads;
     public NotificationChannelCompat channelStatus;
 
+    public static TorrentApplication from(Context context) {
+        return (TorrentApplication) MainApplication.from(context);
+    }
+
+    public static String getPreferenceLastPath(Context context) {
+        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+        String def = Environment.getExternalStorageDirectory().getPath();
+        String path = shared.getString(TorrentApplication.PREFERENCE_LAST_PATH, def);
+        if (!new File(path).canRead()) {
+            return def;
+        }
+        return path;
+    }
+
+    public static List<String> splitPath(String s) {
+        return new ArrayList<>(Arrays.asList(s.split("[//\\\\]")));
+    }
+
+    public static String formatFree(Context context, long free, long d, long u) {
+        return context.getString(R.string.free, formatSize(context, free),
+                formatSize(context, d) + context.getString(R.string.per_second),
+                formatSize(context, u) + context.getString(R.string.per_second));
+    }
+
+    public static void setTextNA(View v, String text) {
+        TextView t = (TextView) v;
+        if (text.isEmpty()) {
+            t.setEnabled(false);
+            t.setText(R.string.n_a);
+        } else {
+            t.setEnabled(true);
+            t.setText(text);
+        }
+    }
+
+    public static void setDate(View v, long d) {
+        String s = formatDate(d);
+        setTextNA(v, s);
+    }
+
+    public static String formatDate(long d) {
+        if (d == 0)
+            return "";
+        return SIMPLE.format(new Date(d / 1000000));
+    }
+
+    public static int getTheme(Context context, int light, int dark) {
+        return MainApplication.getTheme(context, PREFERENCE_THEME, light, dark);
+    }
+
+    public static String onTrimString(int level) {
+        switch (level) {
+            case TRIM_MEMORY_COMPLETE:
+                return "TRIM_MEMORY_COMPLETE";
+            case TRIM_MEMORY_MODERATE:
+                return "TRIM_MEMORY_MODERATE";
+            case TRIM_MEMORY_BACKGROUND:
+                return "TRIM_MEMORY_BACKGROUND";
+            case TRIM_MEMORY_UI_HIDDEN:
+                return "TRIM_MEMORY_UI_HIDDEN";
+            case TRIM_MEMORY_RUNNING_CRITICAL:
+                return "TRIM_MEMORY_RUNNING_CRITICAL";
+            case TRIM_MEMORY_RUNNING_LOW:
+                return "TRIM_MEMORY_RUNNING_LOW";
+            case TRIM_MEMORY_RUNNING_MODERATE:
+                return "TRIM_MEMORY_RUNNING_MODERATE";
+        }
+        return "unknown";
+    }
+
     class SaveState extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -82,20 +148,14 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     }
 
     @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
-        channelDownloads = new NotificationChannelCompat(this, "downloads", "Downloads", NotificationManagerCompat.IMPORTANCE_DEFAULT);
-        channelStatus = new NotificationChannelCompat(this, "status", "Status", NotificationManagerCompat.IMPORTANCE_LOW);
-    }
-
-    @Override
     public void onCreate() {
         super.onCreate();
         Log.d(TAG, "onCreate");
 
-        PreferenceManager.setDefaultValues(this, R.xml.pref_general, false);
+        channelDownloads = new NotificationChannelCompat(this, "downloads", "Downloads", NotificationManagerCompat.IMPORTANCE_DEFAULT);
+        channelStatus = new NotificationChannelCompat(this, "status", "Status", NotificationManagerCompat.IMPORTANCE_LOW);
 
-        setTheme(getUserTheme());
+        PreferenceManager.setDefaultValues(this, R.xml.pref_general, false);
     }
 
     public void createThread(Runnable run) {
@@ -123,9 +183,8 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
 
     public void create() {
         Log.d(TAG, "create");
-        if (optimization == null) {
+        if (optimization == null)
             optimization = new OptimizationPreferenceCompat.ApplicationReceiver(this, TorrentService.class);
-        }
         if (storage == null) {
             storage = new Storage(this);
             storage.create();
@@ -141,7 +200,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
         }
         if (player == null) {
             final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-            String uri = shared.getString(MainApplication.PREFERENCE_PLAYER, "");
+            String uri = shared.getString(TorrentApplication.PREFERENCE_PLAYER, "");
             if (!uri.isEmpty()) {
                 TorrentPlayer.State state = new TorrentPlayer.State(uri);
                 Storage.Torrent t = storage.find(state.hash);
@@ -229,90 +288,13 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
         Log.d(TAG, "onLowMemory");
     }
 
-    public static String onTrimString(int level) {
-        switch (level) {
-            case TRIM_MEMORY_COMPLETE:
-                return "TRIM_MEMORY_COMPLETE";
-            case TRIM_MEMORY_MODERATE:
-                return "TRIM_MEMORY_MODERATE";
-            case TRIM_MEMORY_BACKGROUND:
-                return "TRIM_MEMORY_BACKGROUND";
-            case TRIM_MEMORY_UI_HIDDEN:
-                return "TRIM_MEMORY_UI_HIDDEN";
-            case TRIM_MEMORY_RUNNING_CRITICAL:
-                return "TRIM_MEMORY_RUNNING_CRITICAL";
-            case TRIM_MEMORY_RUNNING_LOW:
-                return "TRIM_MEMORY_RUNNING_LOW";
-            case TRIM_MEMORY_RUNNING_MODERATE:
-                return "TRIM_MEMORY_RUNNING_MODERATE";
-        }
-        return "unknown";
-    }
-
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         Log.d(TAG, "onTrimMemory: " + onTrimString(level));
     }
 
-    public static int getTheme(Context context, int light, int dark) {
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        String theme = shared.getString(PREFERENCE_THEME, "");
-        if (theme.equals(context.getString(R.string.Theme_Dark))) {
-            return dark;
-        } else {
-            return light;
-        }
-    }
-
-    public int getUserTheme() {
-        return getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark);
-    }
-
-    public static String formatFree(Context context, long free, long d, long u) {
-        return context.getString(R.string.free, formatSize(context, free),
-                formatSize(context, d) + context.getString(R.string.per_second),
-                formatSize(context, u) + context.getString(R.string.per_second));
-    }
-
-    static public void setTextNA(View v, String text) {
-        TextView t = (TextView) v;
-        if (text.isEmpty()) {
-            t.setEnabled(false);
-            t.setText(R.string.n_a);
-        } else {
-            t.setEnabled(true);
-            t.setText(text);
-        }
-    }
-
-    static public void setDate(View v, long d) {
-        String s = formatDate(d);
-        setTextNA(v, s);
-    }
-
-    public static String formatDate(long d) {
-        if (d == 0)
-            return "";
-
-        return SIMPLE.format(new Date(d / 1000000));
-    }
-
     public Storage getStorage() {
         return storage;
-    }
-
-    public static String getPreferenceLastPath(Context context) {
-        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        String def = Environment.getExternalStorageDirectory().getPath();
-        String path = shared.getString(MainApplication.PREFERENCE_LAST_PATH, def);
-        if (!new File(path).canRead()) {
-            return def;
-        }
-        return path;
-    }
-
-    public static List<String> splitPath(String s) {
-        return new ArrayList<>(Arrays.asList(s.split("[//\\\\]")));
     }
 }

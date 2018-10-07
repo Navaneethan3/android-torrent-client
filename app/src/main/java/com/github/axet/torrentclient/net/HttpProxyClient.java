@@ -6,7 +6,7 @@ import android.preference.PreferenceManager;
 
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -134,7 +134,7 @@ public class HttpProxyClient extends HttpClient {
 
     public void update(Context context) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        String name = shared.getString(MainApplication.PREFERENCE_PROXY, "");
+        String name = shared.getString(TorrentApplication.PREFERENCE_PROXY, "");
 
         enabled = !name.isEmpty();
 

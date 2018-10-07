@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 
 public class BootActivity extends Activity {
 
@@ -15,14 +15,10 @@ public class BootActivity extends Activity {
         context.startActivity(intent);
     }
 
-    public MainApplication getApp() {
-        return (MainApplication) getApplication();
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getApp().createThread(null);
+        TorrentApplication.from(this).createThread(null);
         finish();
     }
 }

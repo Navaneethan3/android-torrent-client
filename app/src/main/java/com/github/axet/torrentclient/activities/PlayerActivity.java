@@ -15,7 +15,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import com.github.axet.torrentclient.R;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 import com.google.android.exoplayer2.ui.PlayerView;
 
@@ -134,9 +134,7 @@ public class PlayerActivity extends AppCompatActivity {
             }
         }
 
-        final MainApplication app = (MainApplication) getApplicationContext();
-
-        player = app.player;
+        player = TorrentApplication.from(this).player;
 
         if (player == null) { // player closed before activity started
             finish();
@@ -197,7 +195,7 @@ public class PlayerActivity extends AppCompatActivity {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
                     player.seek(progress);
-                    playerPos.setText(MainApplication.formatDuration(PlayerActivity.this, progress));
+                    playerPos.setText(TorrentApplication.formatDuration(PlayerActivity.this, progress));
                 }
             }
 
@@ -219,8 +217,8 @@ public class PlayerActivity extends AppCompatActivity {
                     long pos = intent.getLongExtra("pos", 0);
                     long dur = intent.getLongExtra("dur", 0);
                     boolean play = intent.getBooleanExtra("play", false);
-                    playerPos.setText(MainApplication.formatDuration(context, pos));
-                    playerDur.setText(MainApplication.formatDuration(context, dur));
+                    playerPos.setText(TorrentApplication.formatDuration(context, pos));
+                    playerDur.setText(TorrentApplication.formatDuration(context, dur));
                     if (play)
                         fab_play.setImageResource(R.drawable.ic_pause_24dp);
                     else
@@ -230,8 +228,8 @@ public class PlayerActivity extends AppCompatActivity {
                 }
                 if (a.equals(TorrentPlayer.PLAYER_NEXT)) {
                     playerTorrent = intent.getLongExtra("t", -1);
-                    playerPos.setText(MainApplication.formatDuration(context, 0));
-                    playerDur.setText(MainApplication.formatDuration(context, 0));
+                    playerPos.setText(TorrentApplication.formatDuration(context, 0));
+                    playerDur.setText(TorrentApplication.formatDuration(context, 0));
                     seek.setMax(0);
                     seek.setProgress(0);
                     fab_play.setImageResource(R.drawable.ic_pause_24dp);

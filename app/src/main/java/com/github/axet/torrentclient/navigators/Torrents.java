@@ -38,7 +38,7 @@ import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.animations.RecordingAnimation;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
 
@@ -118,7 +118,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         this.main = main;
         this.context = main;
         this.list = list;
-        this.storage = getApp().getStorage();
+        this.storage = TorrentApplication.from(getContext()).getStorage();
 
         receiver = new BroadcastReceiver() {
             @Override
@@ -146,10 +146,6 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     public Context getContext() {
         return context;
-    }
-
-    public MainApplication getApp() {
-        return (MainApplication) main.getApplication();
     }
 
     @Override

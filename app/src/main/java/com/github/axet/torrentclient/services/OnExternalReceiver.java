@@ -11,7 +11,7 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 
 import com.github.axet.torrentclient.activities.BootActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 
 public class OnExternalReceiver extends BroadcastReceiver {
     String TAG = OnExternalReceiver.class.getSimpleName();
@@ -35,12 +35,12 @@ public class OnExternalReceiver extends BroadcastReceiver {
             return;
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        if (shared.getBoolean(MainApplication.PREFERENCE_START, false)) {
+        if (shared.getBoolean(TorrentApplication.PREFERENCE_START, false)) {
             BootActivity.createApplication(context);
             return;
         }
 
-        if (shared.getBoolean(MainApplication.PREFERENCE_RUN, false)) {
+        if (shared.getBoolean(TorrentApplication.PREFERENCE_RUN, false)) {
             Log.d(TAG, "Restart Application");
             BootActivity.createApplication(context);
             return;
