@@ -94,7 +94,9 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <com.github.axet.androidlibrary.widgets.TextMax
                 android:id="@+id/fab_title_max"
@@ -107,7 +109,6 @@
                     android:id="@+id/fab_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:padding="5dp"
                     android:text="Test"
                     android:textColor="@android:color/white" />
             </com.github.axet.androidlibrary.widgets.TextMax>
@@ -118,7 +119,6 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:padding="5dp"
                 android:text="00:05/00:12"
                 android:textColor="@android:color/white" />
         </LinearLayout>
