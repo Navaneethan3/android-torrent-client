@@ -1111,6 +1111,10 @@ public class TorrentPlayer {
         if (player != null) {
             intent.putExtra("pos", player.getCurrentPosition());
             intent.putExtra("dur", getDuration());
+            if (playingFile != null) {
+                List<String> ss = TorrentApplication.splitPath(playingFile.getName());
+                intent.putExtra("title", TorrentApplication.DOTSLASH + ss.get(ss.size() - 1));
+            }
         }
         return intent;
     }

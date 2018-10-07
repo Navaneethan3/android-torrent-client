@@ -116,6 +116,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     View fab_panel;
     android.support.design.widget.FloatingActionButton fab_play;
     View fab_stop;
+    View fab_title_max;
+    TextView fab_title;
     TextView fab_status;
     Storage storage;
     OpenChoicer choicer;
@@ -502,6 +504,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
 
         fab_panel = findViewById(R.id.fab_panel);
+        fab_title_max = findViewById(R.id.fab_title_max);
+        fab_title = (TextView) findViewById(R.id.fab_title);
         fab_status = (TextView) findViewById(R.id.fab_status);
         fab_play = (android.support.design.widget.FloatingActionButton) findViewById(R.id.fab_play);
         fab_stop = findViewById(R.id.fab_stop);
@@ -545,6 +549,13 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                     long pos = intent.getLongExtra("pos", 0);
                     long dur = intent.getLongExtra("dur", 0);
                     boolean play = intent.getBooleanExtra("play", false);
+                    String title = intent.getStringExtra("title");
+                    if (title == null || title.isEmpty()) {
+                        fab_title_max.setVisibility(View.GONE);
+                    } else {
+                        fab_title_max.setVisibility(View.VISIBLE);
+                        fab_title.setText(title);
+                    }
                     fab_status.setText(TorrentPlayer.formatHeader(MainActivity.this, pos, dur));
                     if (play)
                         fab_play.setImageResource(R.drawable.ic_pause_24dp);
@@ -557,11 +568,17 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                     long pos = intent.getLongExtra("pos", 0);
                     long dur = intent.getLongExtra("dur", 0);
                     boolean play = intent.getBooleanExtra("play", false);
-                    if (play) {
-                        fab_status.setText(TorrentPlayer.formatHeader(MainActivity.this, pos, dur));
-                    } else { // next can point on non audio file
-                        fab_status.setText("--");
+                    String title = intent.getStringExtra("title");
+                    if (title == null || title.isEmpty()) {
+                        fab_title_max.setVisibility(View.GONE);
+                    } else {
+                        fab_title_max.setVisibility(View.VISIBLE);
+                        fab_title.setText(title);
                     }
+                    if (play)
+                        fab_status.setText(TorrentPlayer.formatHeader(MainActivity.this, pos, dur));
+                    else  // next can point on non audio file
+                        fab_status.setText("--");
                     fab_play.setImageResource(R.drawable.ic_pause_24dp);
                 }
                 if (a.equals(TorrentPlayer.PLAYER_STOP)) {

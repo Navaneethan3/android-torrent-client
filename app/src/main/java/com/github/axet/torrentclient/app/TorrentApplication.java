@@ -28,6 +28,8 @@ import java.util.List;
 public class TorrentApplication extends MainApplication {
     final String TAG = TorrentApplication.class.getSimpleName();
 
+    public static final String DOTSLASH = "./";
+
     public static final String PREFERENCE_STORAGE = "storage_path";
     public static final String PREFERENCE_SCREENLOCK = "screen_lock";
     public static final String PREFERENCE_THEME = "theme";

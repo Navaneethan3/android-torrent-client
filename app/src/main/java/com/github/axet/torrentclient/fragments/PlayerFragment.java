@@ -216,12 +216,12 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
 
             if (ss.size() == 0) {
                 h.folder.setVisibility(View.GONE);
-                h.file.setText("./" + s);
+                h.file.setText(TorrentApplication.DOTSLASH + s);
             } else {
                 if (position == 0) {
                     File p1 = new File(makePath(ss)).getParentFile();
                     if (p1 != null) {
-                        h.folder.setText("./" + p1.getPath());
+                        h.folder.setText(TorrentApplication.DOTSLASH + p1.getPath());
                         h.folder.setVisibility(View.VISIBLE);
                     } else {
                         h.folder.setVisibility(View.GONE);
@@ -234,11 +234,11 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     if (p1 == null || p1.equals(p2)) {
                         h.folder.setVisibility(View.GONE);
                     } else {
-                        h.folder.setText("./" + p1.getPath());
+                        h.folder.setText(TorrentApplication.DOTSLASH + p1.getPath());
                         h.folder.setVisibility(View.VISIBLE);
                     }
                 }
-                h.file.setText("./" + ss.get(ss.size() - 1));
+                h.file.setText(TorrentApplication.DOTSLASH + ss.get(ss.size() - 1));
             }
         }
     }

@@ -251,7 +251,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                 folders.clear();
                 if (l == 1) {
                     TorFile f = new TorFile(t, 0);
-                    f.name = "./" + f.file.getPath();
+                    f.name = TorrentApplication.DOTSLASH + f.file.getPath();
                     TreeListView.TreeNode n = new TreeListView.TreeNode(root, f);
                     f.node = n;
                     root.nodes.add(n);
@@ -265,7 +265,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                         f.path = fp;
                         File file = new File(fp);
                         String parent = file.getParent();
-                        f.name = "./" + file.getName();
+                        f.name = TorrentApplication.DOTSLASH + file.getName();
 
                         if (parent != null) {
                             TorFolder folder = folders.get(parent);
