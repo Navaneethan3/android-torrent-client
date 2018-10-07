@@ -74,6 +74,7 @@
         android:layout_width="wrap_content"
         android:layout_height="56dp"
         android:layout_gravity="bottom|right"
+        android:layout_marginLeft="@dimen/fab_margin"
         android:layout_marginRight="80dp"
         android:layout_marginBottom="@dimen/fab_margin"
         android:background="?attr/round_corners"
