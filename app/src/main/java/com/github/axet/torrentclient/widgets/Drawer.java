@@ -37,7 +37,7 @@ import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.EnginesManager;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.SearchEngine;
 import com.github.axet.torrentclient.navigators.Search;
 import com.github.axet.torrentclient.navigators.Torrents;
@@ -52,12 +52,8 @@ import com.mikepenz.materialdrawer.model.interfaces.IDrawerItem;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.net.Inet6Address;
-import java.net.InetAddress;
-import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 
@@ -608,10 +604,10 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
             list.add(tor);
         } else {
             final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-            String tag = shared.getString(MainApplication.PREFERENCE_PROXY, "");
+            String tag = shared.getString(TorrentApplication.PREFERENCE_PROXY, "");
             if (tag.equals(TorProxy.NAME)) {
                 SharedPreferences.Editor edit = shared.edit();
-                edit.putString(MainApplication.PREFERENCE_PROXY, "");
+                edit.putString(TorrentApplication.PREFERENCE_PROXY, "");
                 edit.commit();
             }
         }
@@ -619,7 +615,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
     ProxyDrawerItem createProxy(final String tag, final int res) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        final String proxy = shared.getString(MainApplication.PREFERENCE_PROXY, "");
+        final String proxy = shared.getString(TorrentApplication.PREFERENCE_PROXY, "");
         ProxyDrawerItem google = new ProxyDrawerItem() {
             @Override
             public void bindView(final ViewHolder viewHolder) {
@@ -630,9 +626,9 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                     public void onClick(View v) {
                         SharedPreferences.Editor edit = shared.edit();
                         if (viewHolder.w.isChecked()) {
-                            edit.putString(MainApplication.PREFERENCE_PROXY, tag);
+                            edit.putString(TorrentApplication.PREFERENCE_PROXY, tag);
                         } else {
-                            edit.putString(MainApplication.PREFERENCE_PROXY, "");
+                            edit.putString(TorrentApplication.PREFERENCE_PROXY, "");
                         }
                         edit.commit();
                         for (ViewHolder h : viewList.values()) {
@@ -783,8 +779,8 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         }
 
         if (id == R.id.nav_add) {
-            Uri u = getApp().getStorage().getStoragePath();
-            String path = MainApplication.getPreferenceLastPath(context);
+            Uri u = TorrentApplication.from(context).getStorage().getStoragePath();
+            String path = TorrentApplication.getPreferenceLastPath(context);
             if (path.startsWith(ContentResolver.SCHEME_FILE))
                 u = Uri.fromFile(new File(path));
             choicer = new OpenChoicer(OpenFileDialog.DIALOG_TYPE.FILE_DIALOG, true) {
@@ -794,7 +790,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                     if (s.equals(ContentResolver.SCHEME_FILE)) {
                         File f = new File(uri.getPath());
                         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-                        shared.edit().putString(MainApplication.PREFERENCE_LAST_PATH, f.getParent()).commit();
+                        shared.edit().putString(TorrentApplication.PREFERENCE_LAST_PATH, f.getParent()).commit();
                     }
                     save(uri);
                 }
@@ -845,9 +841,4 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         updateManager();
         openDrawer(search);
     }
-
-    public MainApplication getApp() {
-        return (MainApplication) context.getApplicationContext();
-    }
-
 }

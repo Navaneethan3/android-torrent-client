@@ -38,7 +38,6 @@ import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.SearchEngine;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.dialogs.BrowserDialogFragment;

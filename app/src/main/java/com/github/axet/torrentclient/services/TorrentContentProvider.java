@@ -18,7 +18,7 @@ import android.webkit.MimeTypeMap;
 
 import com.github.axet.androidlibrary.services.FileProvider;
 import com.github.axet.androidlibrary.services.StorageProvider;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 
@@ -59,12 +59,12 @@ public class TorrentContentProvider extends StorageProvider {
         }
     };
 
-    public static Intent openFolderIntent(Context context, Storage.Torrent t) {
-        return getProvider().openFolderIntent(context, t.path);
+    public Intent openFolderIntent(Storage.Torrent t) {
+        return openFolderIntent(t.path);
     }
 
-    public static StorageProvider getProvider() {
-        return infos.get(TorrentContentProvider.class);
+    public static TorrentContentProvider getProvider() {
+        return (TorrentContentProvider) infos.get(TorrentContentProvider.class);
     }
 
     public static String getTypeByPath(String filePath) {
@@ -140,13 +140,13 @@ public class TorrentContentProvider extends StorageProvider {
 
     TorrentPlayer.PlayerFile getPlayerFile(Uri uri) {
         TorrentPlayer.PlayerFile file = null;
-        MainApplication app = ((MainApplication) getContext().getApplicationContext());
+        TorrentApplication app = TorrentApplication.from(getContext());
         if (app.player != null) {
             file = app.player.find(uri);
         }
         if (file == null) {
             String hash = uri.getPathSegments().get(0);
-            Storage storage = ((MainApplication) getContext().getApplicationContext()).getStorage();
+            Storage storage = app.getStorage();
             TorrentPlayer player = find(hash);
             if (player == null) {
                 player = new TorrentPlayer(getContext(), storage, storage.find(hash).t);

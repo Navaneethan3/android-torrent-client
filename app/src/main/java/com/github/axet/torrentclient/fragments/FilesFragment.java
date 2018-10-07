@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.DividerItemDecoration;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,7 +18,7 @@ import com.github.axet.androidlibrary.widgets.TreeListView;
 import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 
 import java.io.File;
 import java.util.Collections;
@@ -189,7 +188,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                     }
                 });
 
-                h.fsize.setText(MainApplication.formatSize(context, item.size));
+                h.fsize.setText(TorrentApplication.formatSize(context, item.size));
 
                 if (!n.expanded)
                     h.expand.setImageResource(R.drawable.ic_expand_more_black_24dp);
@@ -216,9 +215,9 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
                 h.percent.setEnabled(false);
                 if (f.file.getLength() > 0)
-                    MainApplication.setTextNA(h.percent, (f.file.getBytesCompleted() * 100 / f.file.getLength()) + "%");
+                    TorrentApplication.setTextNA(h.percent, (f.file.getBytesCompleted() * 100 / f.file.getLength()) + "%");
                 else
-                    MainApplication.setTextNA(h.percent, "100%");
+                    TorrentApplication.setTextNA(h.percent, "100%");
 
                 h.fc.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -232,7 +231,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
 
                 h.file.setText(f.name);
 
-                h.size.setText(MainApplication.formatSize(context, item.size));
+                h.size.setText(TorrentApplication.formatSize(context, item.size));
 
                 if (f.parent == null)
                     h.itemView.setBackgroundColor(0);
@@ -352,9 +351,9 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
     void updateTotal() {
         String p = "";
         if (Libtorrent.metaTorrent(t)) {
-            p = MainApplication.formatSize(getContext(), Libtorrent.torrentPendingBytesLength(t));
+            p = TorrentApplication.formatSize(getContext(), Libtorrent.torrentPendingBytesLength(t));
         }
-        MainApplication.setTextNA(size, p);
+        TorrentApplication.setTextNA(size, p);
     }
 
     @Override
@@ -369,7 +368,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             @Override
             public void onClick(View v) {
                 if (!Libtorrent.downloadMetadata(t)) {
-                    ((MainActivity) getActivity().getApplicationContext()).Error(Libtorrent.error());
+                    ((MainActivity) getActivity()).Error(Libtorrent.error());
                     return;
                 }
             }

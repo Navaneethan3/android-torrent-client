@@ -13,31 +13,24 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.Build;
-import android.os.Handler;
 import android.os.IBinder;
 import android.support.annotation.Nullable;
-import android.support.v4.app.NotificationCompat;
 import android.support.v4.app.NotificationManagerCompat;
 import android.support.v4.media.session.MediaButtonReceiver;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.support.v7.preference.PreferenceManager;
-import android.support.v7.view.ContextThemeWrapper;
 import android.util.Log;
 import android.view.View;
-import android.widget.RemoteViews;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ProximityShader;
 import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
-import com.github.axet.androidlibrary.widgets.RemoteViewsCompat;
-import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.BootActivity;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 
@@ -62,28 +55,27 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
     public static void startService(Context context, String title) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor edit = shared.edit();
-        edit.putBoolean(MainApplication.PREFERENCE_RUN, true);
+        edit.putBoolean(TorrentApplication.PREFERENCE_RUN, true);
         edit.commit();
         Intent i = new Intent(context, TorrentService.class).setAction(UPDATE_NOTIFY).putExtra(TITLE, title);
         context.startService(i);
     }
 
-    public static Intent updateNotify(String title, String player, boolean playing) {
-        Intent i = new Intent(UPDATE_NOTIFY)
+    public static Intent createIntent(String title, String player, boolean playing) {
+        return new Intent(UPDATE_NOTIFY)
                 .putExtra(TITLE, title)
                 .putExtra("player", player)
                 .putExtra("playing", playing);
-        return i;
     }
 
     public static void updateNotify(Context context, String title, String player, boolean playing) {
-        context.sendBroadcast(updateNotify(title, player, playing));
+        context.sendBroadcast(createIntent(title, player, playing));
     }
 
     public static void stopService(Context context) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor edit = shared.edit();
-        edit.putBoolean(MainApplication.PREFERENCE_RUN, false);
+        edit.putBoolean(TorrentApplication.PREFERENCE_RUN, false);
         edit.commit();
         context.stopService(new Intent(context, TorrentService.class));
     }
@@ -93,22 +85,22 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         String title = context.getString(R.string.app_name);
         String text = t.name();
 
-        RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(context, MainApplication.getTheme(context, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
+        RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(context, R.layout.notifictaion);
 
         PendingIntent main = PendingIntent.getService(context, 0,
                 new Intent(context, TorrentService.class).setAction(TorrentService.SHOW_ACTIVITY),
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-        builder.view.setViewVisibility(R.id.notification_player, View.GONE);
+        builder.setViewVisibility(R.id.notification_player, View.GONE);
 
         Uri alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
 
-        builder.setTheme(MainApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
+        builder.setTheme(TorrentApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
                 .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
                 .setTitle(title)
                 .setText(text)
                 .setMainIntent(main)
-                .setChannel(((MainApplication) context.getApplicationContext()).channelDownloads)
+                .setChannel(TorrentApplication.from(context).channelDownloads)
                 .setSmallIcon(R.drawable.ic_downloaded)
                 .setAutoCancel(true)
                 .setLights(Color.BLUE, 500, 500)
@@ -146,7 +138,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
     boolean isRunning() {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-        return shared.getBoolean(MainApplication.PREFERENCE_RUN, false);
+        return shared.getBoolean(TorrentApplication.PREFERENCE_RUN, false);
     }
 
     @Override
@@ -160,17 +152,17 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         Log.d(TAG, "onCreate");
 
         OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
-        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, getClass(), MainApplication.PREFERENCE_OPTIMIZATION) {
+        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, getClass(), TorrentApplication.PREFERENCE_OPTIMIZATION) {
             @Override
             public void register() {
                 super.register();
-                OptimizationPreferenceCompat.setKillCheck(TorrentService.this, next, MainApplication.PREFERENCE_NEXT);
+                OptimizationPreferenceCompat.setKillCheck(TorrentService.this, next, TorrentApplication.PREFERENCE_NEXT);
             }
 
             @Override
             public void unregister() {
                 super.unregister();
-                OptimizationPreferenceCompat.setKillCheck(TorrentService.this, 0, MainApplication.PREFERENCE_NEXT);
+                OptimizationPreferenceCompat.setKillCheck(TorrentService.this, 0, TorrentApplication.PREFERENCE_NEXT);
             }
         };
 
@@ -184,7 +176,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
             return;
         }
 
-        showNotificationAlarm(true, updateNotify(getString(R.string.tap_restart), "", false));
+        showNotificationAlarm(true, createIntent(getString(R.string.tap_restart), "", false));
 
         SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
         shared.registerOnSharedPreferenceChangeListener(this);
@@ -245,7 +237,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
             optimization = null;
         }
 
-        sendBroadcast(new Intent(MainApplication.SAVE_STATE));
+        sendBroadcast(new Intent(TorrentApplication.SAVE_STATE));
 
         showNotificationAlarm(false, new Intent());
 
@@ -274,31 +266,31 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 new Intent(TorrentPlayer.PLAYER_PAUSE),
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-        RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(this, MainApplication.getTheme(this, R.layout.notifictaion_recording_light, R.layout.notifictaion_recording_dark));
+        RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(this, R.layout.notifictaion);
 
         // boolean pause = false; // getStorage().isPause();
         // view.setOnClickPendingIntent(R.id.notification_pause, pe);
         // view.setImageViewResource(R.id.notification_pause, pause ? R.drawable.play : R.drawable.pause);
 
         if (player == null || player.isEmpty()) {
-            builder.view.setViewVisibility(R.id.notification_play, View.GONE);
-            builder.view.setViewVisibility(R.id.notification_playing, View.GONE);
+            builder.setViewVisibility(R.id.notification_play, View.GONE);
+            builder.setViewVisibility(R.id.notification_playing, View.GONE);
             headset(false, playing);
         } else {
-            builder.view.setViewVisibility(R.id.notification_play, View.VISIBLE);
-            builder.view.setViewVisibility(R.id.notification_playing, View.VISIBLE);
-            builder.view.setTextViewText(R.id.notification_play, player);
-            builder.view.setImageViewResource(R.id.notification_playing, playing ? R.drawable.ic_pause_24dp : R.drawable.ic_play_arrow_black_24dp);
+            builder.setViewVisibility(R.id.notification_play, View.VISIBLE);
+            builder.setViewVisibility(R.id.notification_playing, View.VISIBLE);
+            builder.setTextViewText(R.id.notification_play, player);
+            builder.setImageViewResource(R.id.notification_playing, playing ? R.drawable.ic_pause_24dp : R.drawable.ic_play_arrow_black_24dp);
             headset(true, playing);
         }
-        builder.view.setOnClickPendingIntent(R.id.notification_playing, pause);
+        builder.setOnClickPendingIntent(R.id.notification_playing, pause);
 
-        builder.setTheme(MainApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark))
-                .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
+        builder.setTheme(TorrentApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark))
+                .setChannel(TorrentApplication.from(this).channelStatus)
+                .setMainIntent(main)
                 .setTitle(getString(R.string.app_name))
                 .setText(title)
-                .setMainIntent(main)
-                .setChannel(((MainApplication) getApplicationContext()).channelStatus)
+                .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
                 .setWhen(notification)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -337,9 +329,8 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         if (b) {
             if (msc == null) {
                 Log.d(TAG, "headset mediabutton on");
-                ComponentName tr = new ComponentName(this, TorrentReceiver.class);
-                msc = new MediaSessionCompat(this, TAG, tr, null);
-                final MainApplication app = (MainApplication) getApplicationContext();
+                msc = new MediaSessionCompat(this, TAG, new ComponentName(this, TorrentReceiver.class), null);
+                final TorrentApplication app = TorrentApplication.from(this);
                 msc.setCallback(new MediaSessionCompat.Callback() {
                     @Override
                     public void onPlay() {
@@ -400,7 +391,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals(MainApplication.PREFERENCE_THEME)) {
+        if (key.equals(TorrentApplication.PREFERENCE_THEME)) {
         }
     }
 }

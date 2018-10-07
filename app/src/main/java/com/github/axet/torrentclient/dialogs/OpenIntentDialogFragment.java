@@ -1,9 +1,7 @@
 package com.github.axet.torrentclient.dialogs;
 
 import android.app.Activity;
-import android.content.ContentProvider;
 import android.content.ContentResolver;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,7 +16,6 @@ import android.widget.ProgressBar;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
 import com.github.axet.torrentclient.app.Storage;
 
 import org.apache.commons.io.IOUtils;

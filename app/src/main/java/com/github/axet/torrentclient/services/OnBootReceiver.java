@@ -8,7 +8,7 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 
 import com.github.axet.torrentclient.activities.BootActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 
 public class OnBootReceiver extends BroadcastReceiver {
     String TAG = OnBootReceiver.class.getSimpleName();
@@ -17,7 +17,7 @@ public class OnBootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent i) {
         Log.d(TAG, "onReceive");
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        if (shared.getBoolean(MainApplication.PREFERENCE_START, false))
+        if (shared.getBoolean(TorrentApplication.PREFERENCE_START, false))
             BootActivity.createApplication(context);
     }
 }

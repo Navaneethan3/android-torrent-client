@@ -2,36 +2,37 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/status_bar_latest_event_content"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/notification_large_icon_height"
+    android:layout_height="match_parent"
     android:background="?android:windowBackground">
+
+    <FrameLayout
+        android:layout_width="@dimen/notification_large_icon_width"
+        android:layout_height="@dimen/notification_large_icon_height">
+
+        <ImageView
+            android:id="@+id/icon_circle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="5dp"
+            android:src="@drawable/ic_circle_black_24dp" />
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="5dp"
+            android:src="@drawable/ic_torrent"
+            android:tint="?android:attr/colorForeground" />
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/notification_main_column"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="top"
+        android:layout_marginLeft="@dimen/notification_large_icon_height"
         android:minHeight="@dimen/notification_large_icon_height"
         android:orientation="horizontal">
-
-        <FrameLayout
-            android:layout_width="@dimen/notification_large_icon_width"
-            android:layout_height="@dimen/notification_large_icon_height">
-
-            <ImageView
-                android:id="@+id/icon_circle"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="5dp"
-                android:src="@drawable/ic_circle_black_24dp" />
-
-            <ImageView
-                android:id="@+id/icon"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="5dp"
-                android:src="@drawable/ic_torrent"
-                android:tint="?android:attr/colorForeground" />
-        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -60,7 +61,6 @@
             android:id="@+id/notification_player"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:clickable="true"
             android:orientation="vertical">
 

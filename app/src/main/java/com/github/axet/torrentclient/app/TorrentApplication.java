@@ -1,24 +1,20 @@
 package com.github.axet.torrentclient.app;
 
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.support.v4.app.NotificationManagerCompat;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
-import android.view.Window;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.NotificationChannelCompat;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
-import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.services.TorrentService;
 
@@ -26,13 +22,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 
-public class MainApplication extends com.github.axet.androidlibrary.app.MainApplication {
-    final String TAG = MainApplication.class.getSimpleName();
+public class TorrentApplication extends com.github.axet.androidlibrary.app.MainApplication {
+    final String TAG = TorrentApplication.class.getSimpleName();
 
     public static final String PREFERENCE_STORAGE = "storage_path";
     public static final String PREFERENCE_SCREENLOCK = "screen_lock";
@@ -51,7 +44,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public static final String PREFERENCE_NEXT = "next";
     public static final String PREFERENCE_PLAYER = "player";
 
-    public static final String SAVE_STATE = MainApplication.class.getName() + ".SAVE_STATE";
+    public static final String SAVE_STATE = TorrentApplication.class.getName() + ".SAVE_STATE";
 
     OptimizationPreferenceCompat.ApplicationReceiver optimization;
 
@@ -68,6 +61,10 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
 
     public NotificationChannelCompat channelDownloads;
     public NotificationChannelCompat channelStatus;
+
+    public static TorrentApplication from(Context context) {
+        return (TorrentApplication) com.github.axet.androidlibrary.app.MainApplication.from(context);
+    }
 
     class SaveState extends BroadcastReceiver {
         @Override
@@ -141,7 +138,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
         }
         if (player == null) {
             final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-            String uri = shared.getString(MainApplication.PREFERENCE_PLAYER, "");
+            String uri = shared.getString(TorrentApplication.PREFERENCE_PLAYER, "");
             if (!uri.isEmpty()) {
                 TorrentPlayer.State state = new TorrentPlayer.State(uri);
                 Storage.Torrent t = storage.find(state.hash);
@@ -305,7 +302,7 @@ public class MainApplication extends com.github.axet.androidlibrary.app.MainAppl
     public static String getPreferenceLastPath(Context context) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         String def = Environment.getExternalStorageDirectory().getPath();
-        String path = shared.getString(MainApplication.PREFERENCE_LAST_PATH, def);
+        String path = shared.getString(TorrentApplication.PREFERENCE_LAST_PATH, def);
         if (!new File(path).canRead()) {
             return def;
         }

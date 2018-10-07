@@ -114,7 +114,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             if (a.equals(ACTION_AUTOSTART)) {
                 final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
                 SharedPreferences.Editor edit = shared.edit();
-                edit.putBoolean(MainApplication.PREFERENCE_START, Boolean.parseBoolean(intent.getStringExtra("start")));
+                edit.putBoolean(TorrentApplication.PREFERENCE_START, Boolean.parseBoolean(intent.getStringExtra("start")));
                 edit.commit();
             }
             if (a.equals(ACTION_SHUTDOWN)) {
@@ -237,7 +237,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     try {
                         new BigInteger(mag, 16);
                         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-                        String[] tt = shared.getString(MainApplication.PREFERENCE_ANNOUNCE, "").split("\n");
+                        String[] tt = shared.getString(TorrentApplication.PREFERENCE_ANNOUNCE, "").split("\n");
                         ff = scheme + "?xt=urn:btih:" + mag;
                         for (String t : tt) {
                             try {
@@ -367,10 +367,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 case Libtorrent.StatusPaused:
                 case Libtorrent.StatusSeeding:
                     if (Libtorrent.metaTorrent(t))
-                        str += MainApplication.formatSize(context, Libtorrent.torrentBytesLength(t)) + " · ";
+                        str += TorrentApplication.formatSize(context, Libtorrent.torrentBytesLength(t)) + " · ";
 
-                    str += "↓ " + MainApplication.formatSize(context, downloaded.getCurrentSpeed()) + context.getString(R.string.per_second);
-                    str += " · ↑ " + MainApplication.formatSize(context, uploaded.getCurrentSpeed()) + context.getString(R.string.per_second);
+                    str += "↓ " + TorrentApplication.formatSize(context, downloaded.getCurrentSpeed()) + context.getString(R.string.per_second);
+                    str += " · ↑ " + TorrentApplication.formatSize(context, uploaded.getCurrentSpeed()) + context.getString(R.string.per_second);
                     break;
                 case Libtorrent.StatusDownloading:
                     long c = 0;
@@ -382,11 +382,11 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                         long diff = c * 1000 / a;
                         int diffDays = (int) (diff / (AlarmManager.DAY1));
                         if (diffDays < 30)
-                            left = "" + MainApplication.formatDuration(context, diff) + "";
+                            left = "" + TorrentApplication.formatDuration(context, diff) + "";
                     }
                     str += left;
-                    str += " · ↓ " + MainApplication.formatSize(context, downloaded.getCurrentSpeed()) + context.getString(R.string.per_second);
-                    str += " · ↑ " + MainApplication.formatSize(context, uploaded.getCurrentSpeed()) + context.getString(R.string.per_second);
+                    str += " · ↓ " + TorrentApplication.formatSize(context, downloaded.getCurrentSpeed()) + context.getString(R.string.per_second);
+                    str += " · ↑ " + TorrentApplication.formatSize(context, uploaded.getCurrentSpeed()) + context.getString(R.string.per_second);
                     break;
             }
 
@@ -404,7 +404,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             String str = name();
 
             if (Libtorrent.metaTorrent(t))
-                str += " · " + MainApplication.formatSize(context, Libtorrent.torrentBytesLength(t));
+                str += " · " + TorrentApplication.formatSize(context, Libtorrent.torrentBytesLength(t));
 
             str += " · (" + getProgress() + "%)";
 
@@ -548,10 +548,6 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         handler = new Handler(context.getMainLooper());
     }
 
-    public MainApplication getApp() {
-        return (MainApplication) context.getApplicationContext();
-    }
-
     public void update() {
         BytesInfo b = Libtorrent.stats();
         downloaded.step(b.getDownloaded());
@@ -571,7 +567,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 }
             }
         }
-        TorrentPlayer p = getApp().player;
+        TorrentPlayer p = TorrentApplication.from(context).player;
         String player = "";
         boolean playing = false;
         if (p != null) {
@@ -711,7 +707,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
-        Libtorrent.setDefaultAnnouncesList(shared.getString(MainApplication.PREFERENCE_ANNOUNCE, ""));
+        Libtorrent.setDefaultAnnouncesList(shared.getString(TorrentApplication.PREFERENCE_ANNOUNCE, ""));
         Libtorrent.setVersion(ver);
         Libtorrent.setBindAddr(":0");
         Libtorrent.torrentStorageSet(this);
@@ -735,7 +731,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         wifiReciver = new WifiReceiver(context) {
             @Override
             public boolean getWifi() {
-                return shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
+                return shared.getBoolean(TorrentApplication.PREFERENCE_WIFI, true);
             }
 
             @Override
@@ -891,7 +887,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public Uri getStoragePath() {
         SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        String path = shared.getString(MainApplication.PREFERENCE_STORAGE, "");
+        String path = shared.getString(TorrentApplication.PREFERENCE_STORAGE, "");
         return getStoragePath(path);
     }
 
@@ -1043,7 +1039,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         Log.d(TAG, "resume()");
 
         if (mcastLock == null) {
-            WifiManager wm = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            WifiManager wm = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE); // must use ApplicationContext
             if (wm != null) {
                 mcastLock = wm.createMulticastLock(TAG);
                 mcastLock.acquire();
@@ -1060,7 +1056,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public String formatHeader() {
         Uri f = getStoragePath();
         long free = getFree(f);
-        return MainApplication.formatFree(context, free, downloaded.getCurrentSpeed(), uploaded.getCurrentSpeed());
+        return TorrentApplication.formatFree(context, free, downloaded.getCurrentSpeed(), uploaded.getCurrentSpeed());
     }
 
     public Torrent addMagnet(String s) {
@@ -1091,9 +1087,9 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public static boolean connectionsAllowed(Context context) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        Libtorrent.setDefaultAnnouncesList(shared.getString(MainApplication.PREFERENCE_ANNOUNCE, ""));
+        Libtorrent.setDefaultAnnouncesList(shared.getString(TorrentApplication.PREFERENCE_ANNOUNCE, ""));
 
-        boolean wifi = shared.getBoolean(MainApplication.PREFERENCE_WIFI, true);
+        boolean wifi = shared.getBoolean(TorrentApplication.PREFERENCE_WIFI, true);
 
         if (wifi && !WifiReceiver.isConnectedWifi(context))
             return false;
@@ -1171,12 +1167,12 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public void updateRates() {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        if (!shared.getBoolean(MainApplication.PREFERENCE_SPEEDLIMIT, false)) {
+        if (!shared.getBoolean(TorrentApplication.PREFERENCE_SPEEDLIMIT, false)) {
             Libtorrent.setUploadRate(-1);
             Libtorrent.setDownloadRate(-1);
         } else {
-            Libtorrent.setUploadRate(shared.getInt(MainApplication.PREFERENCE_UPLOAD, -1) * 1024);
-            Libtorrent.setDownloadRate(shared.getInt(MainApplication.PREFERENCE_DOWNLOAD, -1) * 1024);
+            Libtorrent.setUploadRate(shared.getInt(TorrentApplication.PREFERENCE_UPLOAD, -1) * 1024);
+            Libtorrent.setDownloadRate(shared.getInt(TorrentApplication.PREFERENCE_DOWNLOAD, -1) * 1024);
         }
     }
 

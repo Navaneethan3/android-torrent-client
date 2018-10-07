@@ -12,7 +12,7 @@ import android.widget.TextView;
 
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.widgets.EmptyRecyclerView;
 import com.github.axet.wget.SpeedInfo;
 
@@ -115,8 +115,8 @@ public class PeersFragment extends Fragment implements MainActivity.TorrentFragm
             h.addr.setText(f.getAddr());
             h.stats.setText(str);
             h.name.setText(f.getName());
-            h.d.setText("↓ " + MainApplication.formatSize(getContext(), di.getCurrentSpeed()) + getContext().getString(R.string.per_second));
-            h.u.setText("↑ " + MainApplication.formatSize(getContext(), ui.getCurrentSpeed()) + getContext().getString(R.string.per_second));
+            h.d.setText("↓ " + TorrentApplication.formatSize(getContext(), di.getCurrentSpeed()) + getContext().getString(R.string.per_second));
+            h.u.setText("↑ " + TorrentApplication.formatSize(getContext(), ui.getCurrentSpeed()) + getContext().getString(R.string.per_second));
         }
     }
 

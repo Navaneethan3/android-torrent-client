@@ -24,12 +24,10 @@ import android.widget.TextView;
 import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
-import com.github.axet.androidlibrary.widgets.RecyclerViewHeader;
-import com.github.axet.androidlibrary.widgets.TreeListView;
 import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.MainApplication;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.fragments.FilesFragment;
 import com.github.axet.torrentclient.widgets.Pieces;
@@ -37,7 +35,6 @@ import com.github.axet.torrentclient.widgets.Pieces;
 import java.io.File;
 import java.util.ArrayList;
 
-import libtorrent.InfoTorrent;
 import libtorrent.Libtorrent;
 
 public class AddDialogFragment extends DialogFragment implements MainActivity.TorrentFragmentInterface {
@@ -88,14 +85,6 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
     public void updateView(View view) {
     }
 
-    MainApplication getApp() {
-        return (MainApplication) getActivity().getApplicationContext();
-    }
-
-    MainActivity getMainActivity() {
-        return (MainActivity) getActivity();
-    }
-
     @Override
     public void onDismiss(DialogInterface dialog) {
         super.onDismiss(dialog);
@@ -112,7 +101,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        storage = getApp().getStorage();
+        storage = TorrentApplication.from(getContext()).getStorage();
     }
 
     @Override
@@ -184,7 +173,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             public void onClick(View v) {
                 long t = getArguments().getLong("torrent");
                 if (!Libtorrent.downloadMetadata(t)) {
-                    getMainActivity().Error(Libtorrent.error());
+                    ((MainActivity)getActivity()).Error(Libtorrent.error());
                     return;
                 }
             }
@@ -316,9 +305,9 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
 
         renameButton.setVisibility(Libtorrent.metaTorrent(t) ? View.VISIBLE : View.GONE);
 
-        MainApplication.setTextNA(size, !Libtorrent.metaTorrent(t) ? "" : MainApplication.formatSize(getContext(), Libtorrent.torrentBytesLength(t)));
+        TorrentApplication.setTextNA(size, !Libtorrent.metaTorrent(t) ? "" : TorrentApplication.formatSize(getContext(), Libtorrent.torrentBytesLength(t)));
 
-        MainApplication.setTextNA(pieces, !Libtorrent.metaTorrent(t) ? "" : Libtorrent.torrentPiecesCount(t) + " / " + MainApplication.formatSize(getContext(), Libtorrent.torrentPieceLength(t)));
+        TorrentApplication.setTextNA(pieces, !Libtorrent.metaTorrent(t) ? "" : Libtorrent.torrentPiecesCount(t) + " / " + TorrentApplication.formatSize(getContext(), Libtorrent.torrentPieceLength(t)));
 
         Uri u = Uri.parse(getArguments().getString("path"));
         String s = u.getScheme();
@@ -415,9 +404,9 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         long t = getArguments().getLong("torrent");
         String p = "";
         if (Libtorrent.metaTorrent(t)) {
-            p = MainApplication.formatSize(getContext(), Libtorrent.torrentPendingBytesLength(t));
+            p = TorrentApplication.formatSize(getContext(), Libtorrent.torrentPendingBytesLength(t));
         }
-        MainApplication.setTextNA(total, p);
+        TorrentApplication.setTextNA(total, p);
     }
 
     @Override
