@@ -95,8 +95,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp">
+            android:padding="5dp">
 
             <com.github.axet.androidlibrary.widgets.TextMax
                 android:id="@+id/fab_title_max"
