@@ -278,7 +278,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                         String path = p.getPath();
                         File parent = new File(path).getParentFile();
                         if (parent == null) {
-                            parent = new File("/");
+                            parent = new File(OpenFileDialog.ROOT);
                             path = ".";
                         }
                         try {

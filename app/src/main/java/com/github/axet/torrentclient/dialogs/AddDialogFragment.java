@@ -355,7 +355,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         updateTotal();
 
         if (Libtorrent.metaTorrent(t)) {
-            String n = "./" + Libtorrent.torrentName(t);
+            String n = TorrentApplication.DOTSLASH + Libtorrent.torrentName(t);
             if (files.size() > 1)
                 n += "/";
             name.setText(n);

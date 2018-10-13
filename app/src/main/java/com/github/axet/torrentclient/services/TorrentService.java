@@ -30,8 +30,8 @@ import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.BootActivity;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 
 public class TorrentService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -41,6 +41,8 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
     public static final int NOTIFICATION_DOWNLOAD_ICON = 10; // 10 + number of torrents
 
     public static String TITLE = "TITLE";
+    public static String PLAYER = "player";
+    public static String PLAYING = "playing";
 
     public static String UPDATE_NOTIFY = TorrentService.class.getCanonicalName() + ".UPDATE_NOTIFY";
     public static String SHOW_ACTIVITY = TorrentService.class.getCanonicalName() + ".SHOW_ACTIVITY";
@@ -64,8 +66,8 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
     public static Intent createIntent(String title, String player, boolean playing) {
         return new Intent(UPDATE_NOTIFY)
                 .putExtra(TITLE, title)
-                .putExtra("player", player)
-                .putExtra("playing", playing);
+                .putExtra(PLAYER, player)
+                .putExtra(PLAYING, playing);
     }
 
     public static void updateNotify(Context context, String title, String player, boolean playing) {
@@ -96,11 +98,11 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         Uri alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
 
         builder.setTheme(TorrentApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
+                .setChannel(TorrentApplication.from(context).channelDownloads)
                 .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
                 .setTitle(title)
                 .setText(text)
                 .setMainIntent(main)
-                .setChannel(TorrentApplication.from(context).channelDownloads)
                 .setSmallIcon(R.drawable.ic_downloaded)
                 .setAutoCancel(true)
                 .setLights(Color.BLUE, 500, 500)
@@ -108,14 +110,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
         NotificationManagerCompat nm = NotificationManagerCompat.from(context);
         nm.notify(NOTIFICATION_DOWNLOAD_ICON + i, builder.build());
-    }
-
-    public static PlaybackStateCompat buildState(boolean playing) {
-        PlaybackStateCompat.Builder builder = new PlaybackStateCompat.Builder()
-                .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_PLAY_PAUSE |
-                        PlaybackStateCompat.ACTION_STOP | PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS)
-                .setState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED, 0, 1);
-        return builder.build();
     }
 
     public class TorrentReceiver extends BroadcastReceiver {
@@ -139,11 +133,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
     boolean isRunning() {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
         return shared.getBoolean(TorrentApplication.PREFERENCE_RUN, false);
-    }
-
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
     }
 
     @Override
@@ -301,8 +290,8 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
     public void showNotificationAlarm(boolean show, Intent intent) {
         String title = intent.getStringExtra(TITLE);
-        String play = intent.getStringExtra("player");
-        boolean playing = intent.getBooleanExtra("playing", false);
+        String play = intent.getStringExtra(PLAYER);
+        boolean playing = intent.getBooleanExtra(PLAYING, false);
         NotificationManagerCompat nm = NotificationManagerCompat.from(this);
         if (!show) {
             stopForeground(false);
@@ -369,9 +358,13 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 });
                 msc.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_QUEUE_COMMANDS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
                 msc.setActive(true);
-                msc.setPlaybackState(buildState(true)); // bug, when after device boot we have to set playing state to 'playing' to make mediabutton work
+                msc.setPlaybackState(new PlaybackStateCompat.Builder().setState(PlaybackStateCompat.STATE_PLAYING, 0, 1).build()); // bug, when after device reboots we have to set playing state to 'playing' to make mediabutton work
             }
-            msc.setPlaybackState(buildState(playing));
+            PlaybackStateCompat.Builder builder = new PlaybackStateCompat.Builder()
+                    .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_PLAY_PAUSE |
+                            PlaybackStateCompat.ACTION_STOP | PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS)
+                    .setState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED, 0, 1);
+            msc.setPlaybackState(builder.build());
         } else {
             if (msc != null) {
                 Log.d(TAG, "headset mediabutton off");

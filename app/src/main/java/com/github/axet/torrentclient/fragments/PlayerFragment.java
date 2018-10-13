@@ -22,6 +22,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.services.FileProvider;
+import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -249,7 +250,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
 
     public static String makePath(List<String> ss) {
         if (ss.size() == 0)
-            return "/";
+            return OpenFileDialog.ROOT;
         return TextUtils.join(File.separator, ss);
     }
 

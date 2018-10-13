@@ -165,7 +165,7 @@ public class TorrentApplication extends MainApplication {
         }
         if (initThread != null)
             return;
-        initThread = new Thread(new Runnable() {
+        initThread = new Thread("Main Init Thread") {
             @Override
             public void run() {
                 create();
@@ -177,7 +177,7 @@ public class TorrentApplication extends MainApplication {
                     initThread = null;
                 }
             }
-        }, "Main Init Thread");
+        };
         initThread.start();
     }
 

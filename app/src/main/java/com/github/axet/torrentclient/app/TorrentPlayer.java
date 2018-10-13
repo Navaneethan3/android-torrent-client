@@ -666,14 +666,14 @@ public class TorrentPlayer {
 
         public PlayerFile(TorFile t) {
             this.tor = t;
-            uri = TorrentContentProvider.getUriForFile(torrentHash, t.file.getPath());
+            uri = TorrentContentProvider.getProvider().getUriForFile(torrentHash, t.file.getPath());
         }
 
         public PlayerFile(TorFile t, ArchiveFile f) {
             this.tor = t;
             this.arch = f;
             File ff = new File(tor.file.getPath(), arch.getPath());
-            uri = TorrentContentProvider.getUriForFile(torrentHash, ff.getPath());
+            uri = TorrentContentProvider.getProvider().getUriForFile(torrentHash, ff.getPath());
         }
 
         public PlayerFile index(int i, int count) {
