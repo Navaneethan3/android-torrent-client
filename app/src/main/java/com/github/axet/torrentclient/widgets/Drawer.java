@@ -29,6 +29,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.AdminPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
@@ -37,8 +38,8 @@ import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.EnginesManager;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.SearchEngine;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.navigators.Search;
 import com.github.axet.torrentclient.navigators.Torrents;
 import com.github.axet.torrentclient.net.GoogleProxy;
@@ -93,6 +94,28 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     HashMap<ProxyDrawerItem, ProxyDrawerItem.ViewHolder> viewList = new HashMap<>();
 
     ItemTouchHelper touchHelper;
+
+    public static boolean signatureCheck(Context context, int[] dd) {
+        for (int d : dd) {
+            if (signatureCheck(context, d))
+                return true;
+        }
+        return false;
+    }
+
+    public static boolean signatureCheck(Context context, int d) {
+        try {
+            PackageManager pm = context.getPackageManager();
+            Signature[] ss = pm.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNATURES).signatures;
+            for (Signature s : ss) {
+                int hash = s.hashCode();
+                if (d == hash)
+                    return true;
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+        }
+        return false;
+    }
 
     public Drawer(final MainActivity main, final Toolbar toolbar) {
         this.context = main;
@@ -530,26 +553,14 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
     void versionCheck() {
         PackageManager pm = context.getPackageManager();
-        String installer = pm.getInstallerPackageName(context.getPackageName());
-        boolean apk = installer == null || installer.startsWith("com.android.packageinstaller"); // apk installed
-        boolean store = installer != null && installer.startsWith("com.android.vending"); // google play or amazon store
+        AdminPreferenceCompat.Installer installer = AdminPreferenceCompat.getInstaller(context);
 
-        if (store) // no version check for play store
+        if (installer == AdminPreferenceCompat.Installer.PLAYSTORE) // no version check for play store
             return;
 
-        try {
-            boolean developer = false;
-            Signature[] ss = pm.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNATURES).signatures;
-            for (Signature s : ss) {
-                int hash = s.hashCode();
-                for (int d : DEVELOPERS) {
-                    if (d == hash)
-                        developer = true;
-                }
-            }
-            if (apk && !developer) // no version check for releases signed by other side
+        if (!signatureCheck(context, DEVELOPERS)) {
+            if (installer == AdminPreferenceCompat.Installer.APK) // no version check for releases signed by other side
                 return;
-        } catch (PackageManager.NameNotFoundException e) {
         }
 
         final View b = navigationHeader.findViewById(R.id.search_engine_new);
