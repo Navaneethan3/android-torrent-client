@@ -312,7 +312,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         Uri u = Uri.parse(getArguments().getString("path"));
         String s = u.getScheme();
         if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-            File f = new File(u.getPath());
+            File f = Storage.getFile(u);
             while (!f.exists())
                 f = f.getParentFile();
             boolean e = true;

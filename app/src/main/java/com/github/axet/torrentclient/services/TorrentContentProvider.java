@@ -262,7 +262,7 @@ public class TorrentContentProvider extends StorageProvider {
                 if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                     return resolver.openFileDescriptor(u, mode);
                 } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                    File ff = new File(u.getPath());
+                    File ff = Storage.getFile(u);
                     return ParcelFileDescriptor.open(ff, fileMode);
                 } else {
                     throw new Storage.UnknownUri();

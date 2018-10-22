@@ -25,8 +25,8 @@ import com.github.axet.androidlibrary.widgets.AppCompatSettingsThemeActivity;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.StoragePathPreferenceCompat;
 import com.github.axet.torrentclient.R;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.services.TorrentService;
 
 import java.io.File;
@@ -171,8 +171,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
             String path = sharedPreferences.getString(TorrentApplication.PREFERENCE_STORAGE, "");
 
             if (path.startsWith(ContentResolver.SCHEME_FILE)) {
-                path = Uri.parse(path).getPath();
-                File f = new File(path);
+                File f = Storage.getFile(Uri.parse(path));
                 if (!f.canWrite()) {
                     AlertDialog.Builder b = new AlertDialog.Builder(this);
                     b.setTitle(R.string.storage_path);

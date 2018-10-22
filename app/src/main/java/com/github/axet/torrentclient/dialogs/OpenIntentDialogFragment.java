@@ -51,7 +51,7 @@ public class OpenIntentDialogFragment extends DialogFragment {
                 try {
                     openURL(getArguments().getString("url"));
                 } catch (final RuntimeException e) {
-                    activity.post(e);
+                    activity.Post(e);
                 }
                 handler.post(new Runnable() {
                     @Override

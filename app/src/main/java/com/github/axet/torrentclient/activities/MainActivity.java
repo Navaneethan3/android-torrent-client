@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -42,15 +43,16 @@ import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
+import com.github.axet.androidlibrary.widgets.PopupWindowCompat;
 import com.github.axet.androidlibrary.widgets.ScreenlockPreference;
 import com.github.axet.androidlibrary.widgets.SearchView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.app.EnginesManager;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.MetainfoBuilder;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 import com.github.axet.torrentclient.dialogs.AddDialogFragment;
 import com.github.axet.torrentclient.dialogs.CreateDialogFragment;
@@ -255,24 +257,23 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         fab = (FloatingActionsMenu) findViewById(R.id.fab);
 
+        final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
+
         create = (FloatingActionButton) findViewById(R.id.torrent_create_button);
         create.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 String path = "";
 
-                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
-
-                if (path == null || path.isEmpty()) {
+                if (path == null || path.isEmpty())
                     path = TorrentApplication.getPreferenceLastPath(MainActivity.this);
-                }
 
                 Uri u = Uri.fromFile(new File(path));
 
                 choicer = new OpenChoicer(OpenFileDialog.DIALOG_TYPE.BOOTH, true) {
                     @Override
                     public void onResult(Uri uri) {
-                        File p = new File(uri.getPath());
+                        File p = Storage.getFile(uri);
                         shared.edit().putString(TorrentApplication.PREFERENCE_LAST_PATH, p.getParent()).commit();
 
                         String path = p.getPath();
@@ -304,7 +305,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
                 Uri u = storage.getStoragePath();
                 String path = TorrentApplication.getPreferenceLastPath(MainActivity.this);
                 if (path.startsWith(ContentResolver.SCHEME_FILE))
@@ -317,7 +317,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                         boolean show = shared.getBoolean(TorrentApplication.PREFERENCE_DIALOG, false);
                         Uri u = storage.getStoragePath();
                         if (s.equals(ContentResolver.SCHEME_FILE)) { // we open torrent on top file
-                            File f = new File(uri.getPath());
+                            File f = Storage.getFile(uri);
                             File p = f.getParentFile();
                             shared.edit().putString(TorrentApplication.PREFERENCE_LAST_PATH, p.getAbsolutePath()).commit();
                             try {
@@ -407,7 +407,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         turtle.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
                 boolean b = shared.getBoolean(TorrentApplication.PREFERENCE_SPEEDLIMIT, false);
                 b = !b;
                 boolean bb = shared.getInt(TorrentApplication.PREFERENCE_UPLOAD, -1) == -1 && shared.getInt(TorrentApplication.PREFERENCE_DOWNLOAD, -1) == -1;
@@ -451,7 +450,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 list.setOnScrollListener(MainActivity.this);
                 list.setEmptyView(empty);
 
-                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
                 shared.registerOnSharedPreferenceChangeListener(MainActivity.this);
 
                 torrents = new Torrents(MainActivity.this, list);
@@ -581,9 +579,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                         fab_status.setText("--");
                     fab_play.setImageResource(R.drawable.ic_pause_24dp);
                 }
-                if (a.equals(TorrentPlayer.PLAYER_STOP)) {
+                if (a.equals(TorrentPlayer.PLAYER_STOP))
                     playerStop();
-                }
             }
         };
     }
@@ -594,9 +591,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals(TorrentApplication.PREFERENCE_ANNOUNCE)) {
+        if (key.equals(TorrentApplication.PREFERENCE_ANNOUNCE))
             Libtorrent.setDefaultAnnouncesList(sharedPreferences.getString(TorrentApplication.PREFERENCE_ANNOUNCE, ""));
-        }
         if (key.equals(TorrentApplication.PREFERENCE_WIFI)) {
             if (!sharedPreferences.getBoolean(TorrentApplication.PREFERENCE_WIFI, true)) {
                 storage.resume(); // wifi only disabled
@@ -609,9 +605,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             updateHeader(storage);
             storage.updateRates();
         }
-        if (key.equals(TorrentApplication.PREFERENCE_UPLOAD) || key.equals(TorrentApplication.PREFERENCE_DOWNLOAD)) {
+        if (key.equals(TorrentApplication.PREFERENCE_UPLOAD) || key.equals(TorrentApplication.PREFERENCE_DOWNLOAD))
             storage.updateRates();
-        }
     }
 
     @Override
@@ -688,9 +683,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         grid.setVisible(false);
 
         ListAdapter a = getAdapter();
-        if (a instanceof NavigatorInterface) {
+        if (a instanceof NavigatorInterface)
             ((NavigatorInterface) a).onCreateOptionsMenu(menu);
-        }
 
         return true;
     }
@@ -761,15 +755,15 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         ExitActivity.exitApplication(this);
     }
 
-    public void post(final Throwable e) {
+    public void Post(final Throwable e) {
         Log.e(TAG, "Exception", e);
         Throwable t = e;
         while (t.getCause() != null)
             t = t.getCause();
-        post(t.getClass().getCanonicalName() + ": " + t.getMessage());
+        Post(t.getClass().getCanonicalName() + ": " + t.getMessage());
     }
 
-    public void post(final String msg) {
+    public void Post(final String msg) {
         handler.post(new Runnable() {
             @Override
             public void run() {
@@ -1226,7 +1220,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                     }
 
                     if (!Libtorrent.hashMetaInfo(i.get())) {
-                        activity.post(Libtorrent.error());
+                        activity.Post(Libtorrent.error());
                         Libtorrent.closeMetaInfo();
                         handler.post(new Runnable() {
                             @Override
@@ -1309,7 +1303,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         if (!tt.completed() && !tt.isChecking()) {
             String s = tt.path.getScheme();
             if (s.equals(ContentResolver.SCHEME_FILE)) {
-                File f = new File(tt.path.getPath());
+                File f = Storage.getFile(tt.path);
                 if (f.exists()) {
                     tt.check();
                 }
@@ -1345,17 +1339,15 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public void show(NavigatorInterface nav) {
         Adapter a = getAdapter();
-        if (a != null && a instanceof MainActivity.NavigatorInterface) {
+        if (a instanceof MainActivity.NavigatorInterface)
             ((MainActivity.NavigatorInterface) a).remove(list);
-        }
 
         empty.setVisibility(View.GONE);
 
-        if (nav instanceof Torrents) {
+        if (nav instanceof Torrents)
             list.setEmptyView(empty);
-        } else {
+        else
             list.setEmptyView(null);
-        }
 
         nav.install(list);
 
@@ -1366,12 +1358,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         handler.post(new Runnable() {
             @Override
             public void run() {
-                int[] cc = new int[2];
-                list.getLocationOnScreen(cc);
+                Rect cc = PopupWindowCompat.getOnScreenRect(list);
                 View v = fab.findViewById(R.id.fab_expand_menu_button);
-                int[] tt = new int[2];
-                v.getLocationOnScreen(tt);
-                int p = (cc[1] + list.getHeight()) - tt[1];
+                Rect tt = PopupWindowCompat.getOnScreenRect(v);
+                int p = (cc.height() + list.getHeight()) - tt.height();
                 list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), p);
             }
         });
@@ -1393,5 +1383,4 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             return; // delayed init
         show(torrents);
     }
-
 }

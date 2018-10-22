@@ -39,6 +39,7 @@ import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.EnginesManager;
 import com.github.axet.torrentclient.app.SearchEngine;
+import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.navigators.Search;
 import com.github.axet.torrentclient.navigators.Torrents;
@@ -555,7 +556,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         PackageManager pm = context.getPackageManager();
         AdminPreferenceCompat.Installer installer = AdminPreferenceCompat.getInstaller(context);
 
-        if (installer == AdminPreferenceCompat.Installer.PLAYSTORE) // no version check for play store
+        if (installer == AdminPreferenceCompat.Installer.STORE) // no version check for play store
             return;
 
         if (!signatureCheck(context, DEVELOPERS)) {
@@ -799,7 +800,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                 public void onResult(Uri uri) {
                     String s = uri.getScheme();
                     if (s.equals(ContentResolver.SCHEME_FILE)) {
-                        File f = new File(uri.getPath());
+                        File f = Storage.getFile(uri);
                         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
                         shared.edit().putString(TorrentApplication.PREFERENCE_LAST_PATH, f.getParent()).commit();
                     }
