@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "name": "rutracker.org",
   "home": {
     "get": "http://rutracker.org",
@@ -31,7 +31,7 @@
     "post_login": "login_username",
     "post_password": "login_password",
     "post_params": "login=вход",
-    "js": "if(document.querySelectorAll('a.logged-in-as-uname').length==0) {\n  alert('Not Logged In');\n}"
+    "js": "if(document.querySelectorAll('a#logged-in-username').length==0) {\n  alert('Not Logged In');\n}"
   },
   "details": {
     "image": ".postImg:regex(.*title=\"([^\"]*)\".*)",
@@ -41,7 +41,7 @@
     "post": "http://rutracker.org/forum/tracker.php",
     "post_search": "nm",
     "post_params": "o=10",
-    "js": "if(document.querySelectorAll('a.logged-in-as-uname').length==0) {\n  alert('Not Logged In');\n}",
+    "js": "if(document.querySelectorAll('a#logged-in-username').length==0) {\n  alert('Not Logged In');\n}",
     "grid": ".forumline.tablesorter tbody tr",
     "title": "a.tLink",
     "details": "a.tLink:regex(.*href=\"([^\"]*)\".*)",

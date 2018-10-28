@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "name": "rutracker.org - books",
+  "home": {
+    "get": "http://rutracker.org",
+    "default": "tops/Recent"
+  },
+  "news": {
+    "get": "http://rutracker.org/forum/viewforum.php?f=1960",
+    "list": ".hl-tr",
+    "title": "a.topictitle",
+    "details": "a.topictitle:regex(.*href=\"([^\"]*)\".*)",
+    "date": "td:eq(4):regex(.*<p>(.*)</p>.*<p>.*</p>.*)",
+    "next": ".nav b+a:regex(.*href=\"([^\"]*)\".*)"
+  },
+  "crawl": {
+    "query": "engine = ?",
+    "get": "crawls",
+    "list": ".hl-tr",
+    "title": "a.torTopic",
+    "details": "a.torTopic:regex(.*href=\"([^\"]*)\".*)",
+    "date": "td.vf-col-last-post p:eq(0)",
+    "next": ".nav b+a:regex(.*href=\"([^\"]*)\".*)"
+  },
+  "crawls": {
+    "enfant": "https://rutracker.org/forum/viewforum.php?f=2388",
+    "rufant": "https://rutracker.org/forum/viewforum.php?f=2387",
+    "love": "https://rutracker.org/forum/viewforum.php?f=661",
+    "coll": "https://rutracker.org/forum/viewforum.php?f=2348",
+    "poez": "https://rutracker.org/forum/viewforum.php?f=695",
+    "enlit": "https://rutracker.org/forum/viewforum.php?f=399",
+    "rulit": "https://rutracker.org/forum/viewforum.php?f=402",
+    "kids": "https://rutracker.org/forum/viewforum.php?f=490",
+    "detk": "https://rutracker.org/forum/viewforum.php?f=499"
+  },
+  "top": {
+    "get": "tops",
+    "grid": "crawl",
+    "update": "details"
+  },
+  "tops": {
+    "Recent": "substr(date,7,4)||substr(date,4,2)||substr(date,1,2)||substr(date,12,5) desc"
+  },
+  "details": {
+    "image": ".postImg:regex(.*title=\"([^\"]*)\".*)",
+    "magnet": "a[href*=magnet]:regex(.*href=\"([^\"]*)\".*)"
+  },
+  "search": {
+    "get": "substr(date,7,4)||substr(date,4,2)||substr(date,1,2)||substr(date,12,5) desc",
+    "grid": "crawl",
+    "details_js": "var ee = document.querySelectorAll('a[href*=details]')\nfor(var i = 0; i < ee.length; i++) {\n  var e = ee[i];\n  e.href = e.href.replace('details.php', 'download.php')\n}",
+    "update": "details"
+  },
+  "favs": {
+    "query": "engine = ? and fav = 1",
+    "get": "substr(date,7,4)||substr(date,4,2)||substr(date,1,2)||substr(date,12,5) desc",
+    "grid": "crawl",
+    "details_js": "var ee = document.querySelectorAll('a[href*=details]')\nfor(var i = 0; i < ee.length; i++) {\n  var e = ee[i];\n  e.href = e.href.replace('details.php', 'download.php')\n}",
+    "update": "details"
+  }
+}
