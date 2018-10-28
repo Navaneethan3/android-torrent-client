@@ -10,7 +10,7 @@
     "list": ".hl-tr",
     "title": "a.topictitle",
     "details": "a.topictitle:regex(.*href=\"([^\"]*)\".*)",
-    "date": "td:eq(4):regex(.*<p>(.*)</p>.*<p>.*</p>.*)",
+    "date": "td.vf-col-last-post p:eq(0)",
     "next": ".nav b+a:regex(.*href=\"([^\"]*)\".*)"
   },
   "top": {
