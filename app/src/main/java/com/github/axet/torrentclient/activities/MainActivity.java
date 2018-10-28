@@ -1361,7 +1361,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 Rect cc = PopupWindowCompat.getOnScreenRect(list);
                 View v = fab.findViewById(R.id.fab_expand_menu_button);
                 Rect tt = PopupWindowCompat.getOnScreenRect(v);
-                int p = (cc.height() + list.getHeight()) - tt.height();
+                int p = (cc.top + list.getHeight()) - tt.top;
                 list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), p);
             }
         });
