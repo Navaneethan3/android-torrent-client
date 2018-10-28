@@ -10,7 +10,7 @@
     "list": ".hl-tr",
     "title": "a.topictitle",
     "details": "a.topictitle:regex(.*href=\"([^\"]*)\".*)",
-    "date": "td:eq(4):regex(.*<p>(.*)</p>.*<p>.*</p>.*)",
+    "date": "td.vf-col-last-post p:eq(0)",
     "next": ".nav b+a:regex(.*href=\"([^\"]*)\".*)"
   },
   "crawl": {
@@ -42,20 +42,20 @@
     "Recent": "substr(date,7,4)||substr(date,4,2)||substr(date,1,2)||substr(date,12,5) desc"
   },
   "details": {
+    "date": "p.post-time span.hl-scrolled-to-wrap a:eq(0)",
     "image": ".postImg:regex(.*title=\"([^\"]*)\".*)",
     "magnet": "a[href*=magnet]:regex(.*href=\"([^\"]*)\".*)"
   },
   "search": {
-    "get": "substr(date,7,4)||substr(date,4,2)||substr(date,1,2)||substr(date,12,5) desc",
+    "get": "'20'||substr(date,-2,2)||case substr(date,-6,3) when 'Янв' then '01' when 'Фев' then '02' when 'Мар' then '03' when 'Апр' then '04' when 'Май' then '05' when 'Июн' then '06' when 'Июл' then '07' when 'Авг' then '08' when 'Сен' then '09' when 'Окт' then '10' when 'Ноя' then '11' when 'Дек' then '12' end||substr('00'||trim(substr(date,0,3),'-'),-2,2) desc",
     "grid": "crawl",
     "details_js": "var ee = document.querySelectorAll('a[href*=details]')\nfor(var i = 0; i < ee.length; i++) {\n  var e = ee[i];\n  e.href = e.href.replace('details.php', 'download.php')\n}",
     "update": "details"
   },
   "favs": {
     "query": "engine = ? and fav = 1",
-    "get": "substr(date,7,4)||substr(date,4,2)||substr(date,1,2)||substr(date,12,5) desc",
+    "get": "'20'||substr(date,-2,2)||case substr(date,-6,3) when 'Янв' then '01' when 'Фев' then '02' when 'Мар' then '03' when 'Апр' then '04' when 'Май' then '05' when 'Июн' then '06' when 'Июл' then '07' when 'Авг' then '08' when 'Сен' then '09' when 'Окт' then '10' when 'Ноя' then '11' when 'Дек' then '12' end||substr('00'||trim(substr(date,0,3),'-'),-2,2) desc",
     "grid": "crawl",
-    "details_js": "var ee = document.querySelectorAll('a[href*=details]')\nfor(var i = 0; i < ee.length; i++) {\n  var e = ee[i];\n  e.href = e.href.replace('details.php', 'download.php')\n}",
     "update": "details"
   }
 }
