@@ -553,16 +553,13 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     }
 
     void versionCheck() {
-        PackageManager pm = context.getPackageManager();
         AdminPreferenceCompat.Installer installer = AdminPreferenceCompat.getInstaller(context);
 
         if (installer == AdminPreferenceCompat.Installer.STORE) // no version check for play store
             return;
 
-        if (!signatureCheck(context, DEVELOPERS)) {
-            if (installer == AdminPreferenceCompat.Installer.APK) // no version check for releases signed by other side
-                return;
-        }
+        if (installer == AdminPreferenceCompat.Installer.APK && !signatureCheck(context, DEVELOPERS)) // no version check for releases signed by other side
+            return;
 
         final View b = navigationHeader.findViewById(R.id.search_engine_new);
         String url = VERSION_CHECK;
