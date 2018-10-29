@@ -652,13 +652,24 @@ public class Crawl extends Search {
                         @Override
                         public void run() {
                             try {
+                                LimitThreadPool l = new LimitThreadPool(3);
                                 Cursor c = db.getDataNull(engine.getName());
-                                if (c != null) {
-                                    SearchItem item = db.getSearchItem(top, c);
-                                    Log.d(TAG, "date load: " + item.title);
-                                    detailsLoad(crawlHttp, item);
-                                    c.close();
+                                for (int i = 0; c != null && i < l.getMaximumPoolSize(); i++) {
+                                    final SearchItem item = db.getSearchItem(top, c);
+                                    l.blockExecute(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            Log.d(TAG, "date load: " + item.title);
+                                            detailsLoad(crawlHttp, item);
+                                        }
+                                    });
+                                    c.moveToNext();
                                 }
+                                if (c != null)
+                                    c.close();
+                                l.waitUntilTermination();
+                            } catch (InterruptedException e) {
+                                return;
                             } catch (RuntimeException e) {
                                 post(e);
                             }
@@ -802,6 +813,7 @@ public class Crawl extends Search {
             SearchItem item = new SearchItem(state.s, url, list.get(i).outerHtml());
             Cursor c = db.exist(engine.getName(), item);
             if (c != null) { // exists?
+                Log.d(TAG, "item " + item.title);
                 id = getLong(c, CrawlEntry._ID);
                 while (c.moveToNext()) { // remove dups
                     long dup = getLong(c, CrawlEntry._ID);
@@ -812,6 +824,7 @@ public class Crawl extends Search {
                     endDups++; // inc dup index
                 db.updateCrawl(id, item);
             } else { // new item to add
+                Log.d(TAG, "new item " + item.title);
                 endDups = 0; // reset dups, we need seq of dups to stop refreshing
                 id = db.addCrawl(engine.getName(), item);
                 String s = item.title.toLowerCase(EN);
@@ -824,7 +837,6 @@ public class Crawl extends Search {
                 state.last = System.currentTimeMillis();
                 return;
             }
-            Log.d(TAG, "item " + item.title);
             handler.post(new Runnable() {
                 @Override
                 public void run() {
