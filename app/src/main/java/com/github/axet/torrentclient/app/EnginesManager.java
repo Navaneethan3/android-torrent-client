@@ -113,7 +113,7 @@ public class EnginesManager {
                             }
                         });
                     } catch (RuntimeException e) {
-                        main.post(e);
+                        main.Post(e);
                     }
                 }
             }, "DownloadJson");
@@ -136,7 +136,7 @@ public class EnginesManager {
         try {
             String s = f.getScheme();
             if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                return add(new File(f.getPath()));
+                return add(Storage.getFile(f));
             }
             ContentResolver res = context.getContentResolver();
             String json = IOUtils.toString(res.openInputStream(f), Charset.defaultCharset());

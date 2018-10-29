@@ -123,6 +123,6 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
 
     @Override
     public void onErrorMessage(String msg) {
-        ((MainActivity) getActivity()).post(msg);
+        ((MainActivity) getActivity()).Post(msg);
     }
 }

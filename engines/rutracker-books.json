@@ -19,6 +19,7 @@
     "list": ".hl-tr",
     "title": "a.torTopic",
     "details": "a.torTopic:regex(.*href=\"([^\"]*)\".*)",
+    "date": "td.vf-col-last-post p:eq(0)",
     "next": ".nav b+a:regex(.*href=\"([^\"]*)\".*)"
   },
   "crawls": {

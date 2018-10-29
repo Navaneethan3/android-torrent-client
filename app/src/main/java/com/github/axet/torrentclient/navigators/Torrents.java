@@ -588,7 +588,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
     void start(Storage.Torrent t) {
         String s = t.path.getScheme();
         if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-            File p = new File(t.path.getPath());
+            File p = Storage.getFile(t.path);
             if (!p.exists() && !p.mkdirs()) {
                 Toast.makeText(main, R.string.torrent_notfound, Toast.LENGTH_LONG).show();
                 t.ejected = true;

@@ -312,7 +312,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         Uri u = Uri.parse(getArguments().getString("path"));
         String s = u.getScheme();
         if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-            File f = new File(u.getPath());
+            File f = Storage.getFile(u);
             while (!f.exists())
                 f = f.getParentFile();
             boolean e = true;
@@ -355,7 +355,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         updateTotal();
 
         if (Libtorrent.metaTorrent(t)) {
-            String n = "./" + Libtorrent.torrentName(t);
+            String n = TorrentApplication.DOTSLASH + Libtorrent.torrentName(t);
             if (files.size() > 1)
                 n += "/";
             name.setText(n);

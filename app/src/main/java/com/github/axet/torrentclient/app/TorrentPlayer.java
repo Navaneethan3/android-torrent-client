@@ -118,7 +118,7 @@ public class TorrentPlayer {
             if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".rar");
             } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                File local = new File(u.getPath());
+                File local = Storage.getFile(u);
                 if (!local.exists())
                     return false;
                 if (!local.isFile())
@@ -140,7 +140,7 @@ public class TorrentPlayer {
                     RarNativeStorageSAF local = new RarNativeStorageSAF(storage, torrent.path, u);
                     archive = new Archive(new RarNativeStorageSAF(local));
                 } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                    File local = new File(u.getPath());
+                    File local = Storage.getFile(u);
                     archive = new Archive(new de.innosystec.unrar.NativeStorage(local));
                 } else {
                     throw new Storage.UnknownUri();
@@ -228,7 +228,7 @@ public class TorrentPlayer {
             if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".zip");
             } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                File local = new File(u.getPath());
+                File local = Storage.getFile(u);
                 if (!local.exists())
                     return false;
                 if (!local.isFile())
@@ -249,7 +249,7 @@ public class TorrentPlayer {
                 if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                     zip = new ZipFile(new ZipNativeStorageSAF(storage, torrent.path, u));
                 } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                    File local = new File(u.getPath());
+                    File local = Storage.getFile(u);
                     zip = new ZipFile(new NativeStorage(local));
                 } else {
                     throw new Storage.UnknownUri();
@@ -666,14 +666,14 @@ public class TorrentPlayer {
 
         public PlayerFile(TorFile t) {
             this.tor = t;
-            uri = TorrentContentProvider.getUriForFile(torrentHash, t.file.getPath());
+            uri = TorrentContentProvider.getProvider().getUriForFile(torrentHash, t.file.getPath());
         }
 
         public PlayerFile(TorFile t, ArchiveFile f) {
             this.tor = t;
             this.arch = f;
             File ff = new File(tor.file.getPath(), arch.getPath());
-            uri = TorrentContentProvider.getUriForFile(torrentHash, ff.getPath());
+            uri = TorrentContentProvider.getProvider().getUriForFile(torrentHash, ff.getPath());
         }
 
         public PlayerFile index(int i, int count) {

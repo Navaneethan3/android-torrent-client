@@ -1,9 +1,7 @@
 package com.github.axet.torrentclient.services;
 
 import android.content.ContentResolver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ProviderInfo;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
 import android.database.MatrixCursor;
@@ -18,8 +16,8 @@ import android.webkit.MimeTypeMap;
 
 import com.github.axet.androidlibrary.services.FileProvider;
 import com.github.axet.androidlibrary.services.StorageProvider;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 
 import java.io.File;
@@ -42,7 +40,7 @@ import java.util.HashSet;
 //
 // url example:
 // content://com.github.axet.torrentclient/778811221de5b06a33807f4c80832ad93b58016e/image.rar/123.mp3
-
+//
 public class TorrentContentProvider extends StorageProvider {
     public static String TAG = TorrentContentProvider.class.getSimpleName();
 
@@ -59,10 +57,6 @@ public class TorrentContentProvider extends StorageProvider {
         }
     };
 
-    public Intent openFolderIntent(Storage.Torrent t) {
-        return openFolderIntent(t.path);
-    }
-
     public static TorrentContentProvider getProvider() {
         return (TorrentContentProvider) infos.get(TorrentContentProvider.class);
     }
@@ -72,10 +66,14 @@ public class TorrentContentProvider extends StorageProvider {
         return Storage.getTypeByName(ext);
     }
 
-    public static Uri getUriForFile(String hash, String file) {
+    public Uri getUriForFile(String hash, String file) {
         File f = new File(hash, file);
         String name = f.toString();
-        return new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(getProvider().getAuthority()).path(name).build();
+        return new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(getAuthority()).path(name).build();
+    }
+
+    public Intent openFolderIntent(Storage.Torrent t) {
+        return openFolderIntent(t.path);
     }
 
     TorrentPlayer find(String hash) {
@@ -125,19 +123,6 @@ public class TorrentContentProvider extends StorageProvider {
         }
     }
 
-    @Override
-    public void attachInfo(Context context, ProviderInfo i) {
-        super.attachInfo(context, i);
-        info = i;
-        // Sanity check our security
-        if (info.exported) {
-            throw new SecurityException("Provider must not be exported");
-        }
-        if (!info.grantUriPermissions) {
-            throw new SecurityException("Provider must grant uri permissions");
-        }
-    }
-
     TorrentPlayer.PlayerFile getPlayerFile(Uri uri) {
         TorrentPlayer.PlayerFile file = null;
         TorrentApplication app = TorrentApplication.from(getContext());
@@ -169,15 +154,13 @@ public class TorrentContentProvider extends StorageProvider {
     @Nullable
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder, CancellationSignal cancellationSignal) {
-        if (isStorageUri(uri)) {
+        if (isStorageUri(uri))
             return super.query(uri, projection, selection, selectionArgs, sortOrder, cancellationSignal);
-        }
         TorrentPlayer.PlayerFile f = getPlayerFile(uri);
         if (f == null)
             return null;
-        if (projection == null) {
+        if (projection == null)
             projection = FileProvider.COLUMNS;
-        }
         Object[] values = new Object[projection.length];
         int i = 0;
         for (String col : projection) {
@@ -195,9 +178,8 @@ public class TorrentContentProvider extends StorageProvider {
 
     @Override
     public String getType(Uri uri) {
-        if (isStorageUri(uri)) {
+        if (isStorageUri(uri))
             return super.getType(uri);
-        }
         final TorrentPlayer.PlayerFile file = getPlayerFile(uri);
         if (file == null)
             return null;
@@ -207,9 +189,8 @@ public class TorrentContentProvider extends StorageProvider {
     @Nullable
     @Override
     public AssetFileDescriptor openAssetFile(@NonNull Uri uri, @NonNull String mode) throws FileNotFoundException {
-        if (isStorageUri(uri)) {
+        if (isStorageUri(uri))
             return super.openAssetFile(uri, mode);
-        }
         final TorrentPlayer.PlayerFile file = getPlayerFile(uri);
         if (file == null)
             return null;
@@ -220,9 +201,8 @@ public class TorrentContentProvider extends StorageProvider {
     @Nullable
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        if (isStorageUri(uri)) {
+        if (isStorageUri(uri))
             return super.openFile(uri, mode);
-        }
         final TorrentPlayer.PlayerFile file = getPlayerFile(uri);
         if (file == null)
             return null;
@@ -240,7 +220,7 @@ public class TorrentContentProvider extends StorageProvider {
                     ParcelFileDescriptor[] ff = ParcelFileDescriptor.createPipe();
                     final ParcelFileDescriptor r = ff[0];
                     final ParcelFileDescriptor w = ff[1];
-                    Thread thread = new Thread(new Runnable() {
+                    Thread thread = new Thread("TorrentContentProvider") {
                         @Override
                         public void run() {
                             OutputStream os = new ParcelFileDescriptor.AutoCloseOutputStream(w);
@@ -256,7 +236,7 @@ public class TorrentContentProvider extends StorageProvider {
                                 }
                             }
                         }
-                    });
+                    };
                     thread.start();
                     return r;
                 } else { // rw - need File
@@ -282,7 +262,7 @@ public class TorrentContentProvider extends StorageProvider {
                 if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                     return resolver.openFileDescriptor(u, mode);
                 } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                    File ff = new File(u.getPath());
+                    File ff = Storage.getFile(u);
                     return ParcelFileDescriptor.open(ff, fileMode);
                 } else {
                     throw new Storage.UnknownUri();

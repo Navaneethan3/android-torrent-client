@@ -39,7 +39,7 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
         if (s.equals(ContentResolver.SCHEME_CONTENT)) {
             return 0; // TODO add SAF support
         } else if (s.equals(ContentResolver.SCHEME_FILE)) {
-            File f = new File(u.getPath());
+            File f = Storage.getFile(u);
             if (f.isFile()) {
                 Info info = new Info();
                 info.name = f.getName();
@@ -102,7 +102,7 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
             buf.write(bb.array(), 0, l);
             return l;
         } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-            File f = new File(parent.getPath(), path);
+            File f = new File(Storage.getFile(parent), path);
             RandomAccessFile r = new RandomAccessFile(f, "r");
             r.seek(off);
             int l = (int) buf.length();

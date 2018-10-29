@@ -61,7 +61,7 @@ import libtorrent.FileStorageTorrent;
 import libtorrent.Libtorrent;
 import libtorrent.StatsTorrent;
 
-// am broadcast -a com.github.axet.torrentclient.ADD_TORRENT -e url DCD05728CAC719C8E26F0768DD0AD59CB5964009
+// adb shell "am broadcast -a com.github.axet.torrentclient.ADD_TORRENT -e url 'magnet:?xt=urn:btih:DDCCAA28CAC719C8E26F0768DD0AD59CB5964009'"
 public class Storage extends com.github.axet.androidlibrary.app.Storage implements FileStorageTorrent {
     public static final String TAG = Storage.class.getSimpleName();
 
@@ -275,7 +275,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         b.setView(progress);
         b.setCancelable(false);
         final AlertDialog dialog = b.create();
-        final Thread thread = new Thread(new Runnable() {
+        final Thread thread = new Thread("Migrate") {
             @Override
             public void run() {
                 storage.migrateLocalStorage();
@@ -286,7 +286,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     }
                 });
             }
-        });
+        };
         dialog.show();
         thread.start();
     }
@@ -331,7 +331,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         public void start() {
             String s = path.getScheme();
             if (s.equals(ContentResolver.SCHEME_FILE)) {
-                File f = new File(path.getPath());
+                File f = Storage.getFile(path);
                 if (!f.exists())
                     f.mkdirs();
             }
@@ -437,7 +437,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                             return true;
                         }
                     } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                        File file = new File(path.getPath(), f.getPath());
+                        File file = new File(Storage.getFile(path), f.getPath());
                         if (!file.exists() || file.length() == 0) {
                             return true;
                         }
@@ -455,7 +455,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 if (Libtorrent.metaTorrent(t) && completed()) {
                     return false;  // ignore, readonly we fully downloaded
                 }
-                File p = new File(path.getPath());
+                File p = Storage.getFile(path);
                 if (readonly(p))
                     return true;
                 long l = Libtorrent.torrentFilesCount(t);
@@ -911,7 +911,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         }
         File f;
         if (path.startsWith(ContentResolver.SCHEME_FILE)) {
-            f = new File(Uri.parse(path).getPath());
+            f = Storage.getFile(Uri.parse(path));
         } else {
             f = new File(path);
         }
@@ -947,7 +947,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         String s = u.getScheme();
         if (!s.startsWith(ContentResolver.SCHEME_FILE))
             return false;
-        File f = new File(u.getPath());
+        File f = Storage.getFile(u);
         String p = f.getPath();
         File l1 = getLocalInternal();
         File l2 = getLocalExternal();
@@ -1113,7 +1113,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     Uri file = child(t.path, f.getPath());
                     size -= getLength(file);
                 } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                    File file = new File(t.path.getPath(), f.getPath());
+                    File file = new File(Storage.getFile(t.path), f.getPath());
                     size -= file.length();
                 }
             }
@@ -1183,7 +1183,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
             createFile(t.path, path);
         } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-            File ff = new File(t.path.getPath(), path);
+            File ff = new File(Storage.getFile(t.path), path);
             ff.createNewFile();
         } else {
             throw new UnknownUri();
@@ -1233,7 +1233,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 throw e;
             }
         } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-            File p = new File(t.path.getPath());
+            File p = Storage.getFile(t.path);
             try {
                 File f = new File(p, path);
                 RandomAccessFile r = new RandomAccessFile(f, "r");
@@ -1284,7 +1284,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 fd.close();
                 return l;
             } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                File f = new File(t.path.getPath(), path);
+                File f = new File(Storage.getFile(t.path), path);
                 File p = f.getParentFile();
                 if (!p.exists() && !p.mkdirs())
                     throw new IOException("unable to create dir");
@@ -1318,7 +1318,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 Uri u = createFile(t.path, path);
                 delete(u);
             } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                File f = new File(t.path.getPath(), path);
+                File f = new File(Storage.getFile(t.path), path);
                 delete(f);
             } else {
                 throw new UnknownUri();
@@ -1343,8 +1343,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 Uri u = child(t.path, s1);
                 rename(u, s2);
             } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                File f1 = new File(t.path.getPath(), s1);
-                File f2 = new File(t.path.getPath(), s2);
+                File f1 = new File(Storage.getFile(t.path), s1);
+                File f2 = new File(Storage.getFile(t.path), s2);
                 f1.renameTo(f2);
             } else {
                 throw new UnknownUri();

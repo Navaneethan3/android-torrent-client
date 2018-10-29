@@ -22,6 +22,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.services.FileProvider;
+import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -105,6 +106,8 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             final long t = getArguments().getLong("torrent");
             TorrentPlayer.PlayerFile f = getItem(pos);
             Libtorrent.torrentFilesCheck(t, f.index, false);
+            if (pos == selected)
+                selected = -1;
             update();
         }
 
@@ -152,6 +155,8 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     MenuItem hide = popup.getMenu().findItem(R.id.action_hide);
                     if (f.arch != null)
                         hide.setVisible(false);
+                    files.selected = pos;
+                    files.notifyDataSetChanged();
                     popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
                         @Override
                         public boolean onMenuItemClick(MenuItem item) {
@@ -245,7 +250,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
 
     public static String makePath(List<String> ss) {
         if (ss.size() == 0)
-            return "/";
+            return OpenFileDialog.ROOT;
         return TextUtils.join(File.separator, ss);
     }
 

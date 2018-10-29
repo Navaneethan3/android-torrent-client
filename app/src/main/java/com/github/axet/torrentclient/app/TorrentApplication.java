@@ -112,7 +112,7 @@ public class TorrentApplication extends MainApplication {
     }
 
     public static int getTheme(Context context, int light, int dark) {
-        return MainApplication.getTheme(context, PREFERENCE_THEME, light, dark);
+        return MainApplication.getTheme(context, PREFERENCE_THEME, light, dark, context.getString(R.string.Theme_Dark));
     }
 
     public static String onTrimString(int level) {
@@ -165,7 +165,7 @@ public class TorrentApplication extends MainApplication {
         }
         if (initThread != null)
             return;
-        initThread = new Thread(new Runnable() {
+        initThread = new Thread("Main Init Thread") {
             @Override
             public void run() {
                 create();
@@ -177,7 +177,7 @@ public class TorrentApplication extends MainApplication {
                     initThread = null;
                 }
             }
-        }, "Main Init Thread");
+        };
         initThread.start();
     }
 
