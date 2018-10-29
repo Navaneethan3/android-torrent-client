@@ -220,7 +220,7 @@ public class TorrentContentProvider extends StorageProvider {
                     ParcelFileDescriptor[] ff = ParcelFileDescriptor.createPipe();
                     final ParcelFileDescriptor r = ff[0];
                     final ParcelFileDescriptor w = ff[1];
-                    Thread thread = new Thread(new Runnable() {
+                    Thread thread = new Thread("TorrentContentProvider") {
                         @Override
                         public void run() {
                             OutputStream os = new ParcelFileDescriptor.AutoCloseOutputStream(w);
@@ -236,7 +236,7 @@ public class TorrentContentProvider extends StorageProvider {
                                 }
                             }
                         }
-                    });
+                    };
                     thread.start();
                     return r;
                 } else { // rw - need File

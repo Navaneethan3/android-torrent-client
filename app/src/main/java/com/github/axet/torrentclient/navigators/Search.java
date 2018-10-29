@@ -2016,6 +2016,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 if (!c.moveToNext())
                     break;
             }
+            if (c != null)
+                c.close();
         } else {
             String q = s.get("query");
             Cursor c = db.query(q, engine.getName(), order, this.list.size(), CRAWL_SHOW + 1);
@@ -2032,6 +2034,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 if (!c.moveToNext())
                     break;
             }
+            if (c != null)
+                c.close();
         }
 
         this.nextSearch = s;

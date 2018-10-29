@@ -275,7 +275,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         b.setView(progress);
         b.setCancelable(false);
         final AlertDialog dialog = b.create();
-        final Thread thread = new Thread(new Runnable() {
+        final Thread thread = new Thread("Migrate") {
             @Override
             public void run() {
                 storage.migrateLocalStorage();
@@ -286,7 +286,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     }
                 });
             }
-        });
+        };
         dialog.show();
         thread.start();
     }

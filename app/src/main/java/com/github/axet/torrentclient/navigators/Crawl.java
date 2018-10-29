@@ -28,6 +28,7 @@ import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
+import com.github.axet.threads.LimitThreadPool;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.Storage;
@@ -161,6 +162,7 @@ public class Crawl extends Search {
         public static final String DATABASE_NAME = "crawl.db";
 
         public static String SEARCH = CrawlEntry.COLUMN_ENGINE + " = ?";
+        public static String DATES = CrawlEntry.COLUMN_ENGINE + " = ? and " + CrawlEntry.COLUMN_DATE + " is null";
         public static String FAVS = CrawlEntry.COLUMN_ENGINE + " = ? and " + CrawlEntry.COLUMN_FAV + " = 1";
         public static String WORDMATCHES = IndexEntry.TABLE_NAME + "." + IndexEntry.COL_ENGINE + " = ? AND " + IndexEntry.COL_WORD + " MATCH ?";
         public static String INDEXQUERY = IndexEntry.TABLE_NAME + " INNER JOIN " + CrawlEntry.TABLE_NAME + " ON " + IndexEntry.TABLE_NAME + "." + IndexEntry.COL_CRAWL + "=" + CrawlEntry.TABLE_NAME + "." + CrawlEntry._ID;
@@ -311,6 +313,14 @@ public class Crawl extends Search {
 
         public Cursor query(String q, String engine, String order, int offset, int limit) {
             return query(q, new String[]{engine}, null, order, offset + ", " + limit);
+        }
+
+        public long dataNullCount(String engine) {
+            return DatabaseUtils.queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, DATES, new String[]{engine});
+        }
+
+        public Cursor getDataNull(String engine) {
+            return query(DATES, new String[]{engine}, null, null, null);
         }
 
         public long favsCount(String engine) {
@@ -589,7 +599,7 @@ public class Crawl extends Search {
     void crawlNextThread() {
         Log.d(TAG, "crawls start");
 
-        final State s = getNextState();
+        State s = getNextState();
 
         if (crawlThread != null) {
             crawlStop();
@@ -602,11 +612,12 @@ public class Crawl extends Search {
 
         if (s != null) { // we have another url to check
             crawlsTopIndex = 0;
-            crawlThread = new Thread(new Runnable() {
+            final State ss = s;
+            crawlThread = new Thread("Crawl Get Thread") {
                 @Override
                 public void run() {
                     try {
-                        crawlLoad(s);
+                        crawlLoad(ss);
                     } catch (RuntimeException e) {
                         post(e);
                     }
@@ -614,35 +625,63 @@ public class Crawl extends Search {
                         return;
                     crawlDelay();
                 }
-            }, "Crawl Get Thread");
+            };
         } else { // no next url, end?
-            if (crawlsTopIndex >= crawlsTop.size()) {
-                Log.d(TAG, "crawls done");
-                main.getEngines().save(); // all jobs done, save state
-                if (getCount() == 0)
-                    openDefault(); // open default tab
-                return;
-            }
-            final State t = crawlsTop.get(crawlsTopIndex);
-            crawlThread = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        crawlTopsLoad(t);
-                    } catch (RuntimeException e) {
-                        post(e);
+            if (crawlsTopIndex < crawlsTop.size()) {
+                final State t = crawlsTop.get(crawlsTopIndex);
+                crawlThread = new Thread("Crawl Tops Thread") {
+                    @Override
+                    public void run() {
+                        try {
+                            crawlTopsLoad(t);
+                        } catch (RuntimeException e) {
+                            post(e);
+                        }
+                        if (Thread.currentThread().isInterrupted())
+                            return;
+                        crawlsTopIndex++;
+                        crawlDelay();
                     }
-                    if (Thread.currentThread().isInterrupted())
-                        return;
-                    crawlsTopIndex++;
-                    crawlDelay();
+                };
+            } else {
+                final Map<String, String> top = engine.getMap("top");
+                Map<String, String> update = engine.getMap(top.get("update"));
+                long count;
+                if (engine_crawl.get("date") == null && update.get("date") != null && (count = db.dataNullCount(engine.getName())) > 0) { // we need to download date to get proper sorting
+                    crawlThread = new Thread("Crawl Fetch Dates Thread") {
+                        @Override
+                        public void run() {
+                            try {
+                                Cursor c = db.getDataNull(engine.getName());
+                                if (c != null) {
+                                    SearchItem item = db.getSearchItem(top, c);
+                                    Log.d(TAG, "date load: " + item.title);
+                                    detailsLoad(crawlHttp, item);
+                                    c.close();
+                                }
+                            } catch (RuntimeException e) {
+                                post(e);
+                            }
+                            if (Thread.currentThread().isInterrupted())
+                                return;
+                            crawlDelay();
+                        }
+                    };
+                    s = new State(); // s = null
+                    s.page = (int) count;
+                } else { // all jobs done, save state
+                    Log.d(TAG, "crawls done");
+                    main.getEngines().save();
+                    if (getCount() == 0)
+                        openDefault(); // open default tab if current view is empty
+                    return;
                 }
-            }, "Crawl Tops Thread");
+            }
         }
 
         progressBar.setVisibility(View.VISIBLE);
         progressRefresh.setVisibility(View.GONE);
-        progressUpdate();
+        progressUpdate(s);
 
         crawlThread.start();
     }
@@ -769,11 +808,11 @@ public class Crawl extends Search {
                     db.dropDup(dup);
                 }
                 c.close();
-                if (state.endPage > 0) { // updating?
+                if (state.endPage > 0) // updating?
                     endDups++; // inc dup index
-                }
                 db.updateCrawl(id, item);
-            } else {
+            } else { // new item to add
+                endDups = 0; // reset dups, we need seq of dups to stop refreshing
                 id = db.addCrawl(engine.getName(), item);
                 String s = item.title.toLowerCase(EN);
                 db.addWord(engine.getName(), s, id);
@@ -792,8 +831,8 @@ public class Crawl extends Search {
                     progressUpdate();
                 }
             });
-            try { // make thread low priority
-                Thread.sleep(10);
+            try { // make thread 'sleep' priority
+                Thread.sleep(20);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
@@ -922,6 +961,10 @@ public class Crawl extends Search {
 
     void progressUpdate() {
         State s = getLast();
+        progressUpdate(s);
+    }
+
+    void progressUpdate(State s) {
         progressStatus.setText("" + s.page + "\n" + db.count(engine.getName()));
     }
 
