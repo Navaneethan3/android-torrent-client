@@ -667,6 +667,7 @@ public class Crawl extends Search {
                         @Override
                         public void run() {
                             try {
+                                final Thread thread = this;
                                 LimitThreadPool l = new LimitThreadPool(3);
                                 Cursor c = db.getDataNull(engine.getName());
                                 if (c != null) {
@@ -681,6 +682,7 @@ public class Crawl extends Search {
                                                     handler.post(pp);
                                                 } catch (Exception e) {
                                                     post(e);
+                                                    thread.interrupt();
                                                 }
                                             }
                                         });
