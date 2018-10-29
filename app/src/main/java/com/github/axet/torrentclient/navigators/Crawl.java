@@ -675,9 +675,13 @@ public class Crawl extends Search {
                                         l.blockExecute(new Runnable() {
                                             @Override
                                             public void run() {
-                                                Log.d(TAG, "date load: " + item.title);
-                                                detailsLoad(crawlHttp, item);
-                                                handler.post(pp);
+                                                try {
+                                                    Log.d(TAG, "date load: " + item.title);
+                                                    detailsLoad(crawlHttp, item);
+                                                    handler.post(pp);
+                                                } catch (Exception e) {
+                                                    post(e);
+                                                }
                                             }
                                         });
                                     }
