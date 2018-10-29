@@ -755,6 +755,13 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         ExitActivity.exitApplication(this);
     }
 
+    public static String toMessage(Throwable e) {
+        Throwable t = e;
+        while (t.getCause() != null)
+            t = t.getCause();
+        return t.getClass().getCanonicalName() + ": " + t.getMessage();
+    }
+
     public void Post(final Throwable e) {
         Log.e(TAG, "Exception", e);
         Throwable t = e;
@@ -776,10 +783,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public AlertDialog Error(Throwable e) {
         Log.e(TAG, "Exception", e);
-        Throwable t = e;
-        while (t.getCause() != null)
-            t = t.getCause();
-        return Error(t.getClass().getCanonicalName() + ": " + t.getMessage());
+        return Error(toMessage(e));
     }
 
     public AlertDialog Error(String err) {
