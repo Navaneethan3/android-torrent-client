@@ -2003,7 +2003,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         if (search != null) {
             Cursor c = db.getWordMatches(engine.getName(), search, null, order, this.list.size(), CRAWL_SHOW + 1);
             if (c != null) {
-                while (true) {
+                while (c.moveToNext()) {
                     count++;
                     if (count > CRAWL_SHOW) {
                         next = order;
@@ -2013,8 +2013,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                     SearchItem item = db.getSearchItem(s, c);
                     if (item != null)
                         this.list.add(item);
-                    if (!c.moveToNext())
-                        break;
                 }
                 c.close();
             }
@@ -2022,7 +2020,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             String q = s.get("query");
             Cursor c = db.query(q, engine.getName(), order, this.list.size(), CRAWL_SHOW + 1);
             if (c != null) {
-                while (true) {
+                while (c.moveToNext()) {
                     count++;
                     if (count > CRAWL_SHOW) {
                         next = order;
@@ -2032,8 +2030,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                     SearchItem item = db.getSearchItem(s, c);
                     if (item != null)
                         this.list.add(item);
-                    if (!c.moveToNext())
-                        break;
                 }
                 c.close();
             }
