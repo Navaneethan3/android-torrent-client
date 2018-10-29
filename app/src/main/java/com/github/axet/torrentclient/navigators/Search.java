@@ -411,6 +411,57 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         void update(String html);
     }
 
+
+    public void Post(final Throwable e) {
+        Log.e(TAG, "Error", e);
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                Error(MainActivity.toMessage(e));
+            }
+        });
+    }
+
+    public void Post(final String msg) {
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                Error(msg);
+            }
+        });
+    }
+
+    public void Error(final Throwable e) {
+        Log.e(TAG, "Error", e);
+        if (!main.isFinishing() && main.active(this)) {
+            error = main.Error(MainActivity.toMessage(e)); // log exception
+            error.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                @Override
+                public void onDismiss(DialogInterface dialog) {
+                    error = null;
+                }
+            });
+        } else {
+            message.add(MainActivity.toMessage(e));
+            main.updateUnread();
+        }
+    }
+
+    public void Error(String msg) {
+        if (!main.isFinishing() && main.active(this)) {
+            error = main.Error(msg);
+            error.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                @Override
+                public void onDismiss(DialogInterface dialog) {
+                    error = null;
+                }
+            });
+        } else {
+            message.add(msg);
+            main.updateUnread();
+        }
+    }
+
     public Search(MainActivity m) {
         super(m);
         this.main = m;
@@ -1013,7 +1064,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                     Looper.loop();
                 } catch (final RuntimeException e) {
                     if (thread != null) // ignore errors on abort()
-                        post(e);
+                        Post(e);
                 } finally {
                     handler.post(new Runnable() {
                         @Override
@@ -1219,7 +1270,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         try {
             detailsLoad(httpImages, item);
         } catch (RuntimeException e) {
-            post(e);
+            Post(e);
             return null;
         }
 
@@ -1468,7 +1519,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                     String line = "";
                     if (t > 0 && t < lines.length)
                         line = "\n" + lines[t];
-                    Search.this.post(msg + "\nLine:" + lineNumber + line);
+                    Search.this.Post(msg + "\nLine:" + lineNumber + line);
                 }
                 return super.onConsoleMessage(msg, lineNumber, sourceID);
             }
@@ -1847,58 +1898,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         notifyDataSetChanged();
     }
 
-    public void post(final Throwable e) {
-        handler.post(new Runnable() {
-            @Override
-            public void run() {
-                Error(e);
-            }
-        });
-    }
-
-    public void post(final String msg) {
-        handler.post(new Runnable() {
-            @Override
-            public void run() {
-                Error(msg);
-            }
-        });
-    }
-
-    public void Error(final Throwable e) {
-        if (!main.isFinishing() && main.active(this)) {
-            error = main.Error(e); // log exception
-            error.setOnDismissListener(new DialogInterface.OnDismissListener() {
-                @Override
-                public void onDismiss(DialogInterface dialog) {
-                    error = null;
-                }
-            });
-        } else {
-            Log.d(TAG, "Exception", e);
-            Throwable t = e;
-            while (t.getCause() != null)
-                t = t.getCause();
-            message.add(t.getMessage());
-            main.updateUnread();
-        }
-    }
-
-    public void Error(String msg) {
-        if (!main.isFinishing() && main.active(this)) {
-            error = main.Error(msg);
-            error.setOnDismissListener(new DialogInterface.OnDismissListener() {
-                @Override
-                public void onDismiss(DialogInterface dialog) {
-                    error = null;
-                }
-            });
-        } else {
-            message.add(msg);
-            main.updateUnread();
-        }
-    }
-
     @Override
     public int getUnreadCount() {
         return message.size();
@@ -2004,7 +2003,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         if (search != null) {
             Cursor c = db.getWordMatches(engine.getName(), search, null, order, this.list.size(), CRAWL_SHOW + 1);
             if (c != null) {
-                while (c.moveToNext()) {
+                while (true) {
                     count++;
                     if (count > CRAWL_SHOW) {
                         next = order;
@@ -2014,6 +2013,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                     SearchItem item = db.getSearchItem(s, c);
                     if (item != null)
                         this.list.add(item);
+                    if (!c.moveToNext())
+                        break;
                 }
                 c.close();
             }
@@ -2021,7 +2022,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             String q = s.get("query");
             Cursor c = db.query(q, engine.getName(), order, this.list.size(), CRAWL_SHOW + 1);
             if (c != null) {
-                while (c.moveToNext()) {
+                while (true) {
                     count++;
                     if (count > CRAWL_SHOW) {
                         next = order;
@@ -2031,6 +2032,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                     SearchItem item = db.getSearchItem(s, c);
                     if (item != null)
                         this.list.add(item);
+                    if (!c.moveToNext())
+                        break;
                 }
                 c.close();
             }

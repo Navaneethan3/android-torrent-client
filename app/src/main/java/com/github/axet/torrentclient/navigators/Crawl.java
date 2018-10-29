@@ -619,7 +619,7 @@ public class Crawl extends Search {
                     try {
                         crawlLoad(ss);
                     } catch (RuntimeException e) {
-                        post(e);
+                        Post(e);
                     }
                     if (Thread.currentThread().isInterrupted())
                         return;
@@ -635,7 +635,7 @@ public class Crawl extends Search {
                         try {
                             crawlTopsLoad(t);
                         } catch (RuntimeException e) {
-                            post(e);
+                            Post(e);
                         }
                         if (Thread.currentThread().isInterrupted())
                             return;
@@ -670,7 +670,7 @@ public class Crawl extends Search {
                                 final LimitThreadPool l = new LimitThreadPool(3);
                                 Cursor c = db.getDataNull(engine.getName());
                                 if (c != null) {
-                                    for (int i = 0; c.moveToNext() && i < 25; i++) {
+                                    for (int i = 0; i < 25; i++) {
                                         final SearchItem item = db.getSearchItem(top, c);
                                         l.blockExecute(new Runnable() {
                                             @Override
@@ -680,11 +680,13 @@ public class Crawl extends Search {
                                                     detailsLoad(crawlHttp, item);
                                                     handler.post(pp);
                                                 } catch (Exception e) {
-                                                    post(e);
+                                                    Post(e);
                                                     l.interrupt();
                                                 }
                                             }
                                         });
+                                        if (!c.moveToNext())
+                                            break;
                                     }
                                     c.close();
                                 }
@@ -692,7 +694,7 @@ public class Crawl extends Search {
                             } catch (InterruptedException e) {
                                 return;
                             } catch (RuntimeException e) {
-                                post(e);
+                                Post(e);
                             }
                             if (Thread.currentThread().isInterrupted())
                                 return;
@@ -835,7 +837,7 @@ public class Crawl extends Search {
             if (c != null) { // exists?
                 Log.d(TAG, "item " + item.title);
                 id = getLong(c, CrawlEntry._ID);
-                while (c.moveToNext()) { // remove dups
+                while (c.moveToNext()) { // go to next and remove the reset, remove dups
                     long dup = getLong(c, CrawlEntry._ID);
                     db.dropDup(dup);
                 }
