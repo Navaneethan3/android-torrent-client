@@ -1919,14 +1919,12 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
     void detailsLoad(HttpProxyClient httpImages, final SearchItem item) {
         final String url = item.details;
-        if (url == null || url.isEmpty()) {
+        if (url == null || url.isEmpty())
             return;
-        }
 
         final String update = item.search.get("update");
-        if (update == null || update.isEmpty()) {
+        if (update == null || update.isEmpty())
             return;
-        }
 
         final Map<String, String> details = engine.getMap(update);
         if (!item.needUpdate(details))
@@ -1991,9 +1989,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         item.update(s, url, html);
         item.base = url;
         if (engine_favs != null) {
-            if (item.fav) {
+            if (item.fav)
                 favsSave(item);
-            }
         }
     }
 

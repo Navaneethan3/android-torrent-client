@@ -59,6 +59,7 @@ public class Crawl extends Search {
     public static int CRAWL_DELAY = AlarmManager.SEC1; // try to download after error / next page - 1 second
     public static int CRAWL_END = 3; // how many tries (last page reload) to confirm end
     public static int CRAWL_DUPS = 20; // how many dups == end
+    public static int SLEEP_PRIORITY = 20;
 
     FrameLayout progressFrame;
     TextView progressStatus;
@@ -75,6 +76,7 @@ public class Crawl extends Search {
     };
     Thread crawlThread;
     HttpProxyClient crawlHttp;
+    long crawlStart;
 
     public static boolean isString(String s) {
         if (s.length() < 2)
@@ -162,7 +164,7 @@ public class Crawl extends Search {
         public static final String DATABASE_NAME = "crawl.db";
 
         public static String SEARCH = CrawlEntry.COLUMN_ENGINE + " = ?";
-        public static String DATES = CrawlEntry.COLUMN_ENGINE + " = ? and " + CrawlEntry.COLUMN_DATE + " is null";
+        public static String DATES = CrawlEntry.COLUMN_ENGINE + " = ? and " + CrawlEntry.COLUMN_DATE + " is null and last < ?";
         public static String FAVS = CrawlEntry.COLUMN_ENGINE + " = ? and " + CrawlEntry.COLUMN_FAV + " = 1";
         public static String WORDMATCHES = IndexEntry.TABLE_NAME + "." + IndexEntry.COL_ENGINE + " = ? AND " + IndexEntry.COL_WORD + " MATCH ?";
         public static String INDEXQUERY = IndexEntry.TABLE_NAME + " INNER JOIN " + CrawlEntry.TABLE_NAME + " ON " + IndexEntry.TABLE_NAME + "." + IndexEntry.COL_CRAWL + "=" + CrawlEntry.TABLE_NAME + "." + CrawlEntry._ID;
@@ -315,12 +317,12 @@ public class Crawl extends Search {
             return query(q, new String[]{engine}, null, order, offset + ", " + limit);
         }
 
-        public long dataNullCount(String engine) {
-            return DatabaseUtils.queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, DATES, new String[]{engine});
+        public long dataNullCount(String engine, long last) {
+            return DatabaseUtils.queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, DATES, new String[]{engine, Long.toString(last)});
         }
 
-        public Cursor getDataNull(String engine) {
-            return query(DATES, new String[]{engine}, null, null, null);
+        public Cursor getDataNull(String engine, long last) {
+            return query(DATES, new String[]{engine, Long.toString(last)}, null, null, null);
         }
 
         public long favsCount(String engine) {
@@ -491,13 +493,14 @@ public class Crawl extends Search {
         progressRefresh.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                crawlStart = System.currentTimeMillis();
                 if (crawlThread == null) {
                     for (String key : crawls.keySet()) {
                         State next = crawls.get(key);
                         next.last = 0;
                     }
                     crawlsTopIndex = 0;
-                    crawlNextThread();
+                    crawlStart();
                 }
             }
         });
@@ -534,7 +537,7 @@ public class Crawl extends Search {
 
         progressUpdate();
 
-        crawlNextThread();
+        crawlStart();
     }
 
     @Override
@@ -584,14 +587,18 @@ public class Crawl extends Search {
         return s;
     }
 
+    void crawlStart() {
+        crawlStart = System.currentTimeMillis();
+        crawlNextThread();
+    }
+
     void crawlNextThread() {
         Log.d(TAG, "crawls start");
 
         State s = getNextState();
 
-        if (crawlThread != null) {
+        if (crawlThread != null)
             crawlStop();
-        }
 
         if (!Storage.connectionsAllowed(context) || error != null || message.size() >= 3) {
             crawlDelay();
@@ -633,15 +640,16 @@ public class Crawl extends Search {
                 };
             } else {
                 final Map<String, String> top = engine.getMap("top");
-                Map<String, String> update = engine.getMap(top.get("update"));
-                if (engine_crawl.get("date") == null && update.get("date") != null && db.dataNullCount(engine.getName()) > 0) { // we need to download date to get proper sorting
+                String update = top.get("update"); // "details"
+                Map<String, String> ss = engine.getMap(update);
+                if (engine_crawl.get("date") == null && ss.get("date") != null && db.dataNullCount(engine.getName(), crawlStart) > 0) { // we need to download date to get proper sorting
                     main.getEngines().save();
                     s = new State();
                     final State ps = s;
                     final Runnable p = new Runnable() {
                         @Override
                         public void run() {
-                            ps.page = (int) db.dataNullCount(engine.getName());
+                            ps.page = (int) db.dataNullCount(engine.getName(), crawlStart);
                         }
                     };
                     final Runnable pp = new Runnable() {
@@ -651,12 +659,12 @@ public class Crawl extends Search {
                             progressUpdate(ps);
                         }
                     };
-                    crawlThread = new Thread("Crawl Fetch Dates Thread") {
+                    crawlThread = new Thread("Crawl Dates Thread") {
                         @Override
                         public void run() {
                             try {
                                 final LimitThreadPool l = new LimitThreadPool(3);
-                                Cursor c = db.getDataNull(engine.getName());
+                                Cursor c = db.getDataNull(engine.getName(), crawlStart);
                                 if (c != null) {
                                     for (int i = 0; i < 25 && c.moveToNext(); i++) {
                                         final SearchItem item = db.getSearchItem(top, c);
@@ -666,6 +674,7 @@ public class Crawl extends Search {
                                                 try {
                                                     Log.d(TAG, "date load: " + item.title);
                                                     detailsLoad(crawlHttp, item);
+                                                    db.updateCrawl(item.id, item); // update db.last
                                                     handler.post(pp);
                                                 } catch (Exception e) {
                                                     Post(e);
@@ -673,6 +682,7 @@ public class Crawl extends Search {
                                                 }
                                             }
                                         });
+                                        Thread.sleep(SLEEP_PRIORITY);
                                     }
                                     c.close();
                                 }
@@ -850,11 +860,11 @@ public class Crawl extends Search {
             handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    progressUpdate();
+                    progressUpdate(state);
                 }
             });
             try { // make thread 'sleep' priority
-                Thread.sleep(20);
+                Thread.sleep(SLEEP_PRIORITY);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
@@ -933,7 +943,7 @@ public class Crawl extends Search {
                 }
             });
             try { // make thread low priority
-                Thread.sleep(10);
+                Thread.sleep(SLEEP_PRIORITY);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
