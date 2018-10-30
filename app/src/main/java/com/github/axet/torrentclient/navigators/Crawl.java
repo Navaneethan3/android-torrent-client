@@ -819,6 +819,8 @@ public class Crawl extends Search {
         for (int i = 0; i < list.size(); i++) {
             long id;
             SearchItem item = new SearchItem(state.s, url, list.get(i).outerHtml());
+            if (item.isEmpty())
+                continue;
             Cursor c = db.exist(engine.getName(), item);
             if (c != null) { // exists?
                 Log.d(TAG, "item " + item.title);
@@ -909,6 +911,8 @@ public class Crawl extends Search {
         Elements list = doc.select(select);
         for (int i = 0; i < list.size(); i++) {
             SearchItem item = new SearchItem(s, url, list.get(i).outerHtml());
+            if (item.isEmpty())
+                continue;
             Cursor c = db.exist(engine.getName(), item);
             if (c != null) {
                 long id = getLong(c, CrawlEntry._ID);

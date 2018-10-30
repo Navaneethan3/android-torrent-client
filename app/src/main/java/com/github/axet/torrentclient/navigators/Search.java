@@ -289,6 +289,10 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             update(s, url, html);
         }
 
+        public boolean isEmpty() {
+            return Search.isEmpty(title) && Search.isEmpty(magnet) && Search.isEmpty(torrent) && Search.isEmpty(details);
+        }
+
         public void update(Map<String, String> s, String url, String html) {
             SearchItem item = this;
             item.title = matcher(html, s.get("title"), item.title);
@@ -1863,8 +1867,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         for (int i = 0; i < list.size(); i++) {
             SearchItem item = new SearchItem(s, url, list.get(i).outerHtml());
 
-            // do not add empty items
-            if (isEmpty(item.title) && isEmpty(item.magnet) && isEmpty(item.torrent) && isEmpty(item.details))
+            if (item.isEmpty()) // do not add empty items
                 continue;
 
             if (engine_favs != null) {
