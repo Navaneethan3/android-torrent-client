@@ -77,6 +77,7 @@ public class Crawl extends Search {
     Thread crawlThread;
     HttpProxyClient crawlHttp;
     long crawlStart;
+    long crawlDateStart;
 
     public static boolean isString(String s) {
         if (s.length() < 2)
@@ -317,11 +318,11 @@ public class Crawl extends Search {
             return query(q, new String[]{engine}, null, order, offset + ", " + limit);
         }
 
-        public long dataNullCount(String engine, long last) {
+        public long dateNullCount(String engine, long last) {
             return DatabaseUtils.queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, DATES, new String[]{engine, Long.toString(last)});
         }
 
-        public Cursor getDataNull(String engine, long last) {
+        public Cursor getDateNull(String engine, long last) {
             return query(DATES, new String[]{engine, Long.toString(last)}, null, null, null);
         }
 
@@ -639,17 +640,19 @@ public class Crawl extends Search {
                     }
                 };
             } else {
+                if (crawlDateStart < crawlStart)
+                    crawlDateStart = System.currentTimeMillis();
                 final Map<String, String> top = engine.getMap("top");
                 String update = top.get("update"); // "details"
                 Map<String, String> ss = engine.getMap(update);
-                if (engine_crawl.get("date") == null && ss.get("date") != null && db.dataNullCount(engine.getName(), crawlStart) > 0) { // we need to download date to get proper sorting
+                if (engine_crawl.get("date") == null && ss.get("date") != null && db.dateNullCount(engine.getName(), crawlDateStart) > 0) { // we need to download date to get proper sorting
                     main.getEngines().save();
                     s = new State();
                     final State ps = s;
                     final Runnable p = new Runnable() {
                         @Override
                         public void run() {
-                            ps.page = (int) db.dataNullCount(engine.getName(), crawlStart);
+                            ps.page = (int) db.dateNullCount(engine.getName(), crawlDateStart);
                         }
                     };
                     final Runnable pp = new Runnable() {
@@ -665,7 +668,7 @@ public class Crawl extends Search {
                             try {
                                 final Thread thread = this;
                                 final LimitThreadPool l = new LimitThreadPool(3);
-                                Cursor c = db.getDataNull(engine.getName(), crawlStart);
+                                Cursor c = db.getDateNull(engine.getName(), crawlDateStart);
                                 if (c != null) {
                                     for (int i = 0; i < 25 && c.moveToNext(); i++) {
                                         final SearchItem item = db.getSearchItem(top, c);
