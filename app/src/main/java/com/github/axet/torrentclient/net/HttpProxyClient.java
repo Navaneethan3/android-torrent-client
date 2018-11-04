@@ -8,6 +8,7 @@ import android.widget.ListAdapter;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.app.SearchEngine;
+import com.github.axet.torrentclient.app.SearchProxy;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.navigators.Search;
 
@@ -195,12 +196,15 @@ public class HttpProxyClient extends HttpClient {
             SearchEngine engine = ((Search) adapter).getEngine();
             if (engine != null) {
                 String name = shared.getString(TorrentApplication.PREFERENCE_PROXY_PREFIX + engine.getName(), "");
-                com.github.axet.torrentclient.app.SearchProxy p = engine.getProxy();
+                SearchProxy p = engine.getProxy();
                 if (p != null && name.equals(p.name)) {
                     switch (p.scheme) {
                         case WebViewCustom.SCHEME_HTTP:
                         case WebViewCustom.SCHEME_HTTPS:
-                            proxy = new HttpProxy(this, p.host, p.port, p.scheme);
+                            if (p.login != null)
+                                proxy = new HttpProxy(this, p.host, p.port, p.scheme, p.login, p.password);
+                            else
+                                proxy = new HttpProxy(this, p.host, p.port, p.scheme);
                             break;
                         case SocksProxy.SOCKS:
                             proxy = new SocksProxy(this, p.host, p.port);

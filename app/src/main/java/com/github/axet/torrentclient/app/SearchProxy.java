@@ -5,6 +5,8 @@ public class SearchProxy {
     public String scheme;
     public String host;
     public String port;
+    public String login;
+    public String password;
 
     public SearchProxy() {
     }
@@ -14,5 +16,11 @@ public class SearchProxy {
         scheme = s;
         host = h;
         port = p;
+    }
+
+    public SearchProxy(String n, String s, String h, String p, String l, String pp) {
+        this(n, s, h, p);
+        login = l;
+        password = pp;
     }
 }

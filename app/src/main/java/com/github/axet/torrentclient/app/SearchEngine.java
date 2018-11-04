@@ -102,6 +102,6 @@ public class SearchEngine {
         Map<String, String> m = getMap("proxy");
         if (m == null)
             return null;
-        return new SearchProxy(m.get("name"), m.get("scheme"), m.get("host"), m.get("port"));
+        return new SearchProxy(m.get("name"), m.get("scheme"), m.get("host"), m.get("port"), m.get("login"), m.get("password"));
     }
 }
