@@ -11,6 +11,7 @@ import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.navigators.Search;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
 public class BrowserDialogFragment extends com.github.axet.androidlibrary.widgets.BrowserDialogFragment implements MainActivity.TorrentFragmentInterface {
@@ -116,7 +117,7 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
 
     @Override
     public HttpClient createHttpClient() {
-        HttpProxyClient http = new HttpProxyClient();
+        HttpProxyClient http = new HttpProxyClient(((MainActivity) getActivity()).getAdapter());
         http.update(getContext());
         return http;
     }

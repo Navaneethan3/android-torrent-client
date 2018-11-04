@@ -1,12 +1,18 @@
 {
-  "version": 20,
+  "version": 21,
   "name": "rutracker.org",
   "home": {
-    "get": "http://rutracker.org",
+    "get": "https://rutracker.org",
     "default": "news"
   },
+  "proxy": {
+    "name": "proxy.antizapret.ru",
+    "scheme": "http",
+    "host": "proxy.antizapret.prostovpn.org",
+    "port": "3128"
+  },
   "news": {
-    "get": "http://rutracker.org/forum/viewforum.php?f=1960",
+    "get": "https://rutracker.org/forum/viewforum.php?f=1960",
     "list": ".hl-tr",
     "title": "a.topictitle",
     "details": "a.topictitle:regex(.*href=\"([^\"]*)\".*)",
@@ -22,12 +28,12 @@
     "next": ".nav b+a:regex(.*href=\"([^\"]*)\".*)"
   },
   "tops": {
-    "Net": "http://rutracker.org/forum/viewforum.php?f=489",
-    "(c)": "http://rutracker.org/forum/viewforum.php?f=1538"
+    "Net": "https://rutracker.org/forum/viewforum.php?f=489",
+    "(c)": "https://rutracker.org/forum/viewforum.php?f=1538"
   },
   "login": {
-    "details": "http://rutracker.org/forum/login.php",
-    "post": "http://rutracker.org/forum/login.php",
+    "details": "https://rutracker.org/forum/login.php",
+    "post": "https://rutracker.org/forum/login.php",
     "post_login": "login_username",
     "post_password": "login_password",
     "post_params": "login=вход",
@@ -38,7 +44,7 @@
     "magnet": "a[href*=magnet]:regex(.*href=\"([^\"]*)\".*)"
   },
   "search": {
-    "post": "http://rutracker.org/forum/tracker.php",
+    "post": "https://rutracker.org/forum/tracker.php",
     "post_search": "nm",
     "post_params": "o=10",
     "js": "if(document.querySelectorAll('a#logged-in-username').length==0) {\n  alert('Not Logged In');\n}",

@@ -229,12 +229,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public ListAdapter getAdapter() {
         ListAdapter a = list.getAdapter();
-        if (a != null && a instanceof HeaderGridView.HeaderViewGridAdapter) {
+        if (a instanceof HeaderGridView.HeaderViewGridAdapter)
             a = ((HeaderGridView.HeaderViewGridAdapter) a).getWrappedAdapter();
-        }
-        if (a != null && a instanceof HeaderViewListAdapter) {
+        if (a instanceof HeaderViewListAdapter)
             a = ((HeaderViewListAdapter) a).getWrappedAdapter();
-        }
         return a;
     }
 
