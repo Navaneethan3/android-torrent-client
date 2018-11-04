@@ -1,12 +1,18 @@
 {
-  "version": 3,
+  "version": 4,
   "name": "rutracker.org - books",
   "home": {
-    "get": "http://rutracker.org",
+    "get": "https://rutracker.org",
     "default": "tops/Recent"
   },
+  "proxy": {
+    "name": "proxy.antizapret.ru",
+    "scheme": "http",
+    "host": "proxy.antizapret.prostovpn.org",
+    "port": "3128"
+  },
   "news": {
-    "get": "http://rutracker.org/forum/viewforum.php?f=1960",
+    "get": "https://rutracker.org/forum/viewforum.php?f=1960",
     "list": ".hl-tr",
     "title": "a.topictitle",
     "details": "a.topictitle:regex(.*href=\"([^\"]*)\".*)",
