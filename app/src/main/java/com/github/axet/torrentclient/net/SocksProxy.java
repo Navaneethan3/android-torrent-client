@@ -15,8 +15,7 @@ import cz.msebera.android.httpclient.protocol.HttpContext;
 
 public class SocksProxy implements Proxy {
 
-    public static String HOST_DEFAULT = "px1.blockme.site";
-    public static String PORT_DEFAULT = "23125";
+    public static final String SOCKS = "socks";
 
     String host;
     String port;
