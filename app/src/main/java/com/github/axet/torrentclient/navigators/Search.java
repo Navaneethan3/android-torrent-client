@@ -475,7 +475,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
-        http = new HttpProxyClient() {
+        http = new HttpProxyClient(this) {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {
                 builder.setUserAgent(Search.USER_AGENT); // search requests shold go from desktop browser
@@ -491,6 +491,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         this.engine = engine;
         this.engine_favs = getEngine("favs", Crawl.CrawlDbHelper.FAVS);
         this.engine_crawl = getEngine("crawl", Crawl.CrawlDbHelper.SEARCH);
+        http.update(context);
     }
 
     public Map<String, String> getEngine(String key, String q) {
@@ -1260,7 +1261,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
     @Override
     public Bitmap downloadImageTask(CacheImagesAdapter.DownloadImageTask task) {
-        HttpProxyClient httpImages = new HttpProxyClient() {
+        HttpProxyClient httpImages = new HttpProxyClient(this) {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {
                 builder.setUserAgent(Search.USER_AGENT); // search requests shold go from desktop browser

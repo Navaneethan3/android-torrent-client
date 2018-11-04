@@ -457,7 +457,7 @@ public class Crawl extends Search {
 
     public Crawl(MainActivity m) {
         super(m);
-        crawlHttp = new HttpProxyClient() {
+        crawlHttp = new HttpProxyClient(this) {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {
                 builder.setUserAgent(Search.USER_AGENT); // search requests shold go from desktop browser

@@ -9,10 +9,12 @@ import android.content.pm.PackageManager;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.UnknownHostException;
 
 import cz.msebera.android.httpclient.HttpHost;
 import cz.msebera.android.httpclient.HttpRequest;
 import cz.msebera.android.httpclient.conn.socket.ConnectionSocketFactory;
+import cz.msebera.android.httpclient.conn.socket.LayeredConnectionSocketFactory;
 import cz.msebera.android.httpclient.conn.socket.PlainConnectionSocketFactory;
 import cz.msebera.android.httpclient.conn.ssl.SSLConnectionSocketFactory;
 import cz.msebera.android.httpclient.protocol.HttpContext;
@@ -135,6 +137,29 @@ public class TorProxy implements Proxy {
         }
     }
 
+    public class SSLOrichid implements LayeredConnectionSocketFactory {
+        LayeredConnectionSocketFactory base;
+
+        public SSLOrichid(ConnectionSocketFactory b) {
+            base = (LayeredConnectionSocketFactory) b;
+        }
+
+        @Override
+        public Socket createSocket(HttpContext context) throws IOException {
+            return new Socket(proxy);
+        }
+
+        @Override
+        public Socket connectSocket(int connectTimeout, Socket sock, HttpHost host, InetSocketAddress remoteAddress, InetSocketAddress localAddress, HttpContext context) throws IOException {
+            return base.connectSocket(connectTimeout, sock, host, remoteAddress, localAddress, context);
+        }
+
+        @Override
+        public Socket createLayeredSocket(Socket socket, String target, int port, HttpContext context) throws IOException, UnknownHostException {
+            return base.createLayeredSocket(socket, target, port, context);
+        }
+    }
+
     public TorProxy(Context context, final HttpProxyClient c) {
         receiver = new TorReceiver(context) {
             @Override
@@ -145,7 +170,7 @@ public class TorProxy implements Proxy {
         };
         update();
         c.http.base = new Orichid(PlainConnectionSocketFactory.getSocketFactory());
-        c.https.base = new Orichid(SSLConnectionSocketFactory.getSocketFactory());
+        c.https.base = new SSLOrichid(SSLConnectionSocketFactory.getSocketFactory());
         status(context);
     }
 
@@ -164,7 +189,7 @@ public class TorProxy implements Proxy {
     @Override
     public void filter(HttpRequest request, HttpContext context) {
         if (!receiver.status.equals(STATUS_ON)) {
-            start(this.receiver.context);
+            start(receiver.context);
         }
     }
 }

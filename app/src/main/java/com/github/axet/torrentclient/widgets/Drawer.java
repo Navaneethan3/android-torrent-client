@@ -25,6 +25,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
+import android.widget.ListAdapter;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
@@ -39,6 +40,7 @@ import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.EnginesManager;
 import com.github.axet.torrentclient.app.SearchEngine;
+import com.github.axet.torrentclient.app.SearchProxy;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.navigators.Search;
@@ -295,9 +297,8 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                     viewHolder.release.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
-                            if (updateOne != null) {
+                            if (updateOne != null)
                                 updateOne.interrupt();
-                            }
                             updateOneIndex = fi;
                             updateOne = new Thread(new Runnable() {
                                 @Override
@@ -611,13 +612,69 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         if (TorProxy.isOrbotInstalled(context)) {
             ProxyDrawerItem tor = createProxy(TorProxy.NAME, R.string.tor_proxy);
             list.add(tor);
-        } else {
+        } else { // clear TOR proxy
             final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
             String tag = shared.getString(TorrentApplication.PREFERENCE_PROXY, "");
             if (tag.equals(TorProxy.NAME)) {
                 SharedPreferences.Editor edit = shared.edit();
                 edit.putString(TorrentApplication.PREFERENCE_PROXY, "");
                 edit.commit();
+            }
+        }
+
+        ListAdapter a = main.getAdapter();
+        if (a instanceof Search) {
+            final SearchEngine engine = ((Search) a).getEngine();
+            final SearchProxy p = engine.getProxy();
+            if (p != null) {
+                final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+                ProxyDrawerItem custom = new ProxyDrawerItem() {
+                    @Override
+                    public void bindView(final ViewHolder viewHolder) {
+                        super.bindView(viewHolder);
+                        viewHolder.tag = p.name;
+                        viewList.put(this, viewHolder);
+                        final Runnable update = new Runnable() {
+                            @Override
+                            public void run() {
+                                String proxy = shared.getString(TorrentApplication.PREFERENCE_PROXY, "");
+                                String proxyp = shared.getString(TorrentApplication.PREFERENCE_PROXY_PREFIX + engine.getName(), "");
+                                if (proxyp.equals(p.name)) {
+                                    viewHolder.w.setChecked(true);
+                                    for (ViewHolder h : viewList.values()) {
+                                        if (h == viewHolder)
+                                            continue;
+                                        h.w.setChecked(false);
+                                    }
+                                } else {
+                                    for (ProxyDrawerItem i : viewList.keySet()) {
+                                        ProxyDrawerItem.ViewHolder h = viewList.get(i);
+                                        h.w.setChecked(h.tag.equals(proxy));
+                                    }
+                                }
+                            }
+                        };
+                        viewHolder.w.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                SharedPreferences.Editor edit = shared.edit();
+                                if (viewHolder.w.isChecked()) {
+                                    edit.putString(TorrentApplication.PREFERENCE_PROXY_PREFIX + engine.getName(), p.name);
+                                } else {
+                                    edit.putString(TorrentApplication.PREFERENCE_PROXY_PREFIX + engine.getName(), "");
+                                }
+                                edit.commit();
+                                update.run();
+                            }
+                        });
+                        update.run();
+                    }
+                };
+                custom.withName(p.name);
+                custom.withIcon(R.drawable.ic_vpn_key_black_24dp);
+                custom.withIconTintingEnabled(true);
+                custom.withSelectable(false);
+                list.add(custom);
             }
         }
     }
@@ -629,6 +686,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
             @Override
             public void bindView(final ViewHolder viewHolder) {
                 super.bindView(viewHolder);
+                viewHolder.tag = tag;
                 viewList.put(this, viewHolder);
                 viewHolder.w.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -636,6 +694,13 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                         SharedPreferences.Editor edit = shared.edit();
                         if (viewHolder.w.isChecked()) {
                             edit.putString(TorrentApplication.PREFERENCE_PROXY, tag);
+                            ListAdapter a = main.getAdapter();
+                            if (a instanceof Search) { // remove custom proxy
+                                final SearchEngine engine = ((Search) a).getEngine();
+                                String proxyp = shared.getString(TorrentApplication.PREFERENCE_PROXY_PREFIX + engine.getName(), "");
+                                if (!proxyp.isEmpty())
+                                    edit.putString(TorrentApplication.PREFERENCE_PROXY_PREFIX + engine.getName(), "");
+                            }
                         } else {
                             edit.putString(TorrentApplication.PREFERENCE_PROXY, "");
                         }
@@ -782,6 +847,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         if (drawerItem.getTag() != null) {
             Search search = (Search) drawerItem.getTag();
             main.show(search);
+            updateManager(); // update proxy list
             engies.save();
             closeDrawer();
             return true;

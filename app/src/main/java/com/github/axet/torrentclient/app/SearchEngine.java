@@ -97,4 +97,11 @@ public class SearchEngine {
     public int getVersion() {
         return ((Number) map.get("version")).intValue();
     }
+
+    public SearchProxy getProxy() {
+        Map<String, String> m = getMap("proxy");
+        if (m == null)
+            return null;
+        return new SearchProxy(m.get("name"), m.get("scheme"), m.get("host"), m.get("port"));
+    }
 }

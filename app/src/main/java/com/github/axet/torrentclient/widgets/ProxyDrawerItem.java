@@ -49,6 +49,7 @@ public class ProxyDrawerItem extends BasePrimaryDrawerItem<ProxyDrawerItem, Prox
 
     public static class ViewHolder extends BaseViewHolder {
         public Switch w;
+        public String tag;
 
         public ViewHolder(View view) {
             super(view);
