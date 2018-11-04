@@ -69,7 +69,7 @@ public class SocksProxy implements Proxy {
     }
 
     java.net.Proxy createProxy() {
-        return new java.net.Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress(host, Integer.valueOf(port)));
+        return new java.net.Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress(host, Integer.valueOf(port))); // network on main thread (host resolve)
     }
 
     @Override

@@ -111,7 +111,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     ScreenReceiver screenreceiver;
 
-    EnginesManager engies;
+    EnginesManager engines;
 
     public long playerTorrent;
     TorrentPlayer.Receiver playerReceiver;
@@ -251,7 +251,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
         drawer = new Drawer(this, toolbar);
 
-        engies = new EnginesManager(this);
+        engines = new EnginesManager(this);
 
         fab = (FloatingActionsMenu) findViewById(R.id.fab);
 
@@ -452,7 +452,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
                 torrents = new Torrents(MainActivity.this, list);
                 show(torrents);
-                engies.load();
+                engines.load();
 
                 if (Build.VERSION.SDK_INT >= 21) {
                     migrateLocalStorage();
@@ -700,10 +700,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             dialog = null;
         }
 
-        if (engies != null) {
-            engies.save();
-            engies.close();
-            engies = null;
+        if (engines != null) {
+            engines.save();
+            engines.close();
+            engines = null;
         }
 
         refreshUI = null;
@@ -1099,7 +1099,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             if (dialog && m.size() == 1) {
                 String s = m.get(0);
 
-                if (engies.addManget(s))
+                if (engines.addManget(s))
                     return;
 
                 Uri p = storage.getStoragePath();
@@ -1113,7 +1113,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 return;
             } else {
                 for (String s : m) {
-                    if (!engies.addManget(s)) {
+                    if (!engines.addManget(s)) {
                         Storage.Torrent tt = storage.addMagnet(s);
                         if (url != null)
                             Libtorrent.torrentInfoComment(tt.t, url);
@@ -1319,7 +1319,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public void updateUnread() {
-        if (engies == null)
+        if (engines == null)
             return; // we got error after exit
         drawer.updateUnread();
         drawer.updateManager();
@@ -1336,7 +1336,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public EnginesManager getEngines() {
-        return engies;
+        return engines;
     }
 
     public void show(NavigatorInterface nav) {

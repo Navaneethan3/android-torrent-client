@@ -300,7 +300,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                             if (updateOne != null)
                                 updateOne.interrupt();
                             updateOneIndex = fi;
-                            updateOne = new Thread(new Runnable() {
+                            updateOne = new Thread("Update Engine") {
                                 @Override
                                 public void run() {
                                     engines.update(fi);
@@ -308,14 +308,15 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                                         @Override
                                         public void run() {
                                             updateOne = null;
-                                            updateManager();
                                             Search search = engines.get(fi);
+                                            main.show(search); // reopen search engine
                                             SearchEngine engine = search.getEngine();
                                             Toast.makeText(context, engine.getName() + context.getString(R.string.engine_updated) + engine.getVersion(), Toast.LENGTH_SHORT).show();
+                                            updateManager(); // update proxies list
                                         }
                                     });
                                 }
-                            }, "Update One");
+                            };
                             updateOne.start();
                         }
                     });
@@ -493,7 +494,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         }
         final EnginesManager engines = main.getEngines();
         final Thread old = update;
-        update = new Thread(new Runnable() {
+        update = new Thread("Engines Update") {
             @Override
             public void run() {
                 if (old != null) {
@@ -549,7 +550,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                     }
                 });
             }
-        }, "Engines Update");
+        };
         update.start();
     }
 
@@ -730,6 +731,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
             if (engies.get(i) == search) {
                 setCheckedItem(getEngineId(search));
                 main.show(search);
+                main.getDrawer().updateManager(); // update proxies
                 return;
             }
         }

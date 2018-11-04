@@ -9,6 +9,10 @@ public class HttpProxy implements Proxy {
         client.setProxy(host, Integer.valueOf(port), scheme);
     }
 
+    public HttpProxy(HttpProxyClient client, String host, String port, String scheme, String login, String password) {
+        client.setProxy(host, Integer.valueOf(port), scheme, login, password);
+    }
+
     @Override
     public void close() {
     }
