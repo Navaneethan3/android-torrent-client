@@ -199,9 +199,10 @@ public class HttpProxyClient extends HttpClient {
                 if (p != null && name.equals(p.name)) {
                     switch (p.scheme) {
                         case WebViewCustom.SCHEME_HTTP:
+                        case WebViewCustom.SCHEME_HTTPS:
                             proxy = new HttpProxy(this, p.host, p.port, p.scheme);
                             break;
-                        case "socks":
+                        case SocksProxy.SOCKS:
                             proxy = new SocksProxy(this, p.host, p.port);
                             break;
                     }
