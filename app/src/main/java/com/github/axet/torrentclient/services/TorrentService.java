@@ -60,7 +60,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         edit.putBoolean(TorrentApplication.PREFERENCE_RUN, true);
         edit.commit();
         Intent i = new Intent(context, TorrentService.class).setAction(UPDATE_NOTIFY).putExtra(TITLE, title);
-        context.startService(i);
+        OptimizationPreferenceCompat.startService(context, i);
     }
 
     public static Intent createIntent(String title, String player, boolean playing) {
@@ -119,7 +119,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
             if (a == null)
                 return;
             if (a.equals(UPDATE_NOTIFY)) {
-                showNotificationAlarm(true, intent);
+                showNotification(true, intent);
                 return;
             }
             Log.d(TAG, "TorrentReceiver " + intent); // skip freq update log messages
@@ -165,7 +165,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
             return;
         }
 
-        showNotificationAlarm(true, createIntent(getString(R.string.tap_restart), "", false));
+        showNotification(true, createIntent(getString(R.string.tap_restart), "", false));
 
         SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
         shared.registerOnSharedPreferenceChangeListener(this);
@@ -192,7 +192,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                     ;
                 }
                 if (a.equals(UPDATE_NOTIFY)) {
-                    showNotificationAlarm(true, intent);
+                    showNotification(true, intent);
                 }
                 if (a.equals(SHOW_ACTIVITY)) {
                     ProximityShader.closeSystemDialogs(this);
@@ -228,7 +228,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
         sendBroadcast(new Intent(TorrentApplication.SAVE_STATE));
 
-        showNotificationAlarm(false, new Intent());
+        showNotification(false, new Intent());
 
         if (receiver != null) {
             unregisterReceiver(receiver);
@@ -288,7 +288,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         return builder.build();
     }
 
-    public void showNotificationAlarm(boolean show, Intent intent) {
+    public void showNotification(boolean show, Intent intent) {
         String title = intent.getStringExtra(TITLE);
         String play = intent.getStringExtra(PLAYER);
         boolean playing = intent.getBooleanExtra(PLAYING, false);

@@ -11,10 +11,10 @@ public class GoogleProxy implements Proxy {
     public static final String NAME = "google";
 
     public GoogleProxy(HttpProxyClient client) {
-        //setProxy("compress.googlezip.net", 80, "http");
+        //client.setProxy("compress.googlezip.net", 80, "http");
         client.setProxy("compress.googlezip.net", 443, WebViewCustom.SCHEME_HTTPS);
-        //setProxy("proxy.googlezip.net", 80, "http");
-        //setProxy("proxy.googlezip.net", 443, "https");
+        //client.setProxy("proxy.googlezip.net", 80, "http");
+        //client.setProxy("proxy.googlezip.net", 443, "https");
     }
 
     @Override

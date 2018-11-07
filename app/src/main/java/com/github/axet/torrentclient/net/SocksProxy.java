@@ -61,11 +61,15 @@ public class SocksProxy implements Proxy {
         }
     }
 
-    public SocksProxy(final HttpProxyClient c, String host, String port) {
-        this.host = host;
-        this.port = port;
+    public SocksProxy(final HttpProxyClient c) {
         c.http.base = new SocketFactory(PlainConnectionSocketFactory.getSocketFactory());
         c.https.base = new SSLSocketFactory(SSLConnectionSocketFactory.getSocketFactory());
+    }
+
+    public SocksProxy(final HttpProxyClient c, String host, String port) {
+        this(c);
+        this.host = host;
+        this.port = port;
     }
 
     java.net.Proxy createProxy() {
