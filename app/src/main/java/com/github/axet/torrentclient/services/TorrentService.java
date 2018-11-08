@@ -143,6 +143,11 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
         optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, getClass(), TorrentApplication.PREFERENCE_OPTIMIZATION) {
             @Override
+            public void check() {
+                ping();
+            }
+
+            @Override
             public void register() {
                 super.register();
                 OptimizationPreferenceCompat.setKillCheck(TorrentService.this, next, TorrentApplication.PREFERENCE_NEXT);
@@ -154,6 +159,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 OptimizationPreferenceCompat.setKillCheck(TorrentService.this, 0, TorrentApplication.PREFERENCE_NEXT);
             }
         };
+        optimization.create();
 
         receiver = new TorrentReceiver();
         IntentFilter filter = new IntentFilter();
