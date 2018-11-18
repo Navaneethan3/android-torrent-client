@@ -32,8 +32,6 @@ import android.widget.ListAdapter;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.getbase.floatingactionbutton.FloatingActionButton;
-import com.getbase.floatingactionbutton.FloatingActionsMenu;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.services.WifiReceiver;
@@ -62,6 +60,9 @@ import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
 import com.github.axet.torrentclient.navigators.Torrents;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.github.axet.torrentclient.widgets.Drawer;
+
+import net.i2p.android.ext.floatingactionbutton.FloatingActionButton;
+import net.i2p.android.ext.floatingactionbutton.FloatingActionsMenu;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
