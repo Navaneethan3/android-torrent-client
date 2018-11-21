@@ -836,6 +836,9 @@ public class TorrentPlayer {
     }
 
     public PlayerFile find(Uri uri) {
+        Uri.Builder b = uri.buildUpon();
+        b.clearQuery();
+        uri = b.build();
         for (PlayerFile f : files) {
             if (f.uri.equals(uri)) {
                 return f;
@@ -909,13 +912,15 @@ public class TorrentPlayer {
     }
 
     void prepare(final Uri u) {
+        Uri.Builder b = u.buildUpon();
+        b.appendQueryParameter("l", "");
         BandwidthMeter bandwidthMeter = new DefaultBandwidthMeter();
         TrackSelection.Factory videoTrackSelectionFactory = new AdaptiveTrackSelection.Factory(bandwidthMeter);
         final TrackSelector trackSelector = new DefaultTrackSelector(videoTrackSelectionFactory);
         player = ExoPlayerFactory.newSimpleInstance(context, trackSelector);
         DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(context, Util.getUserAgent(context, context.getString(R.string.app_name)));
         ExtractorMediaSource.Factory factory = new ExtractorMediaSource.Factory(dataSourceFactory);
-        final MediaSource source = factory.createMediaSource(u);
+        final MediaSource source = factory.createMediaSource(b.build());
         EventListener e = new EventListener() {
             @Override
             public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {

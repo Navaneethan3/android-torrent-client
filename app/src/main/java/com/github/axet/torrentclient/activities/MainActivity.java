@@ -17,6 +17,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
+import android.support.v4.provider.DocumentFile;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
@@ -33,7 +34,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
-import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
@@ -153,11 +153,27 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public static Intent openFolderIntent(Context context, Storage.Torrent t) {
-        return TorrentContentProvider.getProvider().openFolderIntent(t.path);
+        Uri u = t.path;
+        String s = u.getScheme();
+        if (s.equals(ContentResolver.SCHEME_FILE)) {
+            File f = Storage.getFile(u);
+            File n = new File(f, t.name());
+            if (n.exists() && n.isDirectory())
+                u = Uri.fromFile(n);
+        } else if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
+            Storage storage = new Storage(context);
+            Uri doc = storage.child(u, t.name());
+            DocumentFile file = DocumentFile.fromSingleUri(context, doc);
+            if (file.exists() && file.isDirectory())
+                u = file.getUri();
+        } else {
+            throw new Storage.UnknownUri();
+        }
+        return TorrentContentProvider.openFolderIntent(context, u);
     }
 
     public static boolean isCallable(Context context, Intent intent) {
-        return StorageProvider.isFolderCallable(context, intent, TorrentContentProvider.getProvider().getAuthority());
+        return TorrentContentProvider.isCallable(context, intent, TorrentContentProvider.getProvider().getAuthority());
     }
 
     public interface TorrentFragmentInterface {
@@ -628,7 +644,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         folder.setVisible(false);
         Storage s = storage;
         if (s != null) {
-            Intent intent = TorrentContentProvider.getProvider().openFolderIntent(s.getStoragePath()); // TorrentContentProvider.getStorageUri());
+            Intent intent = TorrentContentProvider.openFolderIntent(this, s.getStoragePath()); // TorrentContentProvider.getStorageUri());
             if (MainActivity.isCallable(this, intent)) {
                 folder.setVisible(true);
                 folder.setIntent(intent);
@@ -836,7 +852,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     }
 
     public Intent openFolderIntent(long t) {
-        return TorrentContentProvider.getProvider().openFolderIntent(storage.find(t));
+        return openFolderIntent(this, storage.find(t));
     }
 
     @Override

@@ -1,11 +1,13 @@
 package com.github.axet.torrentclient.services;
 
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
@@ -70,10 +72,6 @@ public class TorrentContentProvider extends StorageProvider {
         File f = new File(hash, file);
         String name = f.toString();
         return new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(getAuthority()).path(name).build();
-    }
-
-    public Intent openFolderIntent(Storage.Torrent t) {
-        return openFolderIntent(t.path);
     }
 
     TorrentPlayer find(String hash) {
@@ -195,7 +193,8 @@ public class TorrentContentProvider extends StorageProvider {
         if (file == null)
             return null;
         ParcelFileDescriptor fd = openFile(file, mode);
-        return new AssetFileDescriptor(fd, 0, file.getLength());
+        String l = uri.getQueryParameter("l");
+        return new AssetFileDescriptor(fd, 0, l == null ? AssetFileDescriptor.UNKNOWN_LENGTH : file.getLength()); // -1 means full file, check ContentResolver#openFileDescriptor "Not a whole file"
     }
 
     @Nullable
@@ -216,7 +215,7 @@ public class TorrentContentProvider extends StorageProvider {
 
         try {
             if (file.arch != null) {
-                if (mode.equals("r")) { // r - can be pipe
+                if (mode.equals("r")) { // r - can be pipe. check ContentProvider#openFile
                     ParcelFileDescriptor[] ff = ParcelFileDescriptor.createPipe();
                     final ParcelFileDescriptor r = ff[0];
                     final ParcelFileDescriptor w = ff[1];
@@ -239,7 +238,7 @@ public class TorrentContentProvider extends StorageProvider {
                     };
                     thread.start();
                     return r;
-                } else { // rw - need File
+                } else { // rw - has to be File. check ContentProvider#openFile
                     File tmp = getContext().getExternalCacheDir();
                     if (tmp == null)
                         tmp = getContext().getCacheDir();

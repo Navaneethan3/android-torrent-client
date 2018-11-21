@@ -3,7 +3,6 @@ package com.github.axet.torrentclient.fragments;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.support.v4.app.Fragment;
@@ -22,12 +21,14 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.services.FileProvider;
+import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
+import com.github.axet.torrentclient.services.TorrentContentProvider;
 
 import org.apache.commons.io.FilenameUtils;
 
@@ -56,24 +57,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     TextView playerDur;
     SeekBar seek;
     Handler handler = new Handler();
-
-    public static void openIntent(Context context, Uri uri, String type, String name) {
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(uri, type);
-        FileProvider.grantPermissions(context, intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        context.startActivity(intent);
-    }
-
-    public static void shareIntent(Context context, Uri uri, String type, String name) {
-        Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setType(type);
-        intent.putExtra(Intent.EXTRA_STREAM, uri);
-        intent.putExtra(Intent.EXTRA_EMAIL, "");
-        intent.putExtra(Intent.EXTRA_SUBJECT, name);
-        intent.putExtra(Intent.EXTRA_TEXT, context.getString(R.string.shared_via, context.getString(R.string.app_name)));
-        FileProvider.grantPermissions(context, intent, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        context.startActivity(intent);
-    }
 
     public static class FileHolder extends RecyclerView.ViewHolder {
         public TextView percent;
@@ -163,11 +146,13 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                             String type = TorrentPlayer.getType(f);
                             int id = item.getItemId();
                             if (id == R.id.action_open) {
-                                openIntent(getContext(), f.uri, type, f.getName());
+                                Intent open = TorrentContentProvider.getProvider().openIntent(f.uri);
+                                startActivity(open);
                                 return true;
                             }
                             if (id == R.id.action_share) {
-                                shareIntent(getContext(), f.uri, type, f.getName());
+                                Intent share = TorrentContentProvider.getProvider().shareIntent(f.uri, type, f.getName());
+                                startActivity(share);
                                 return true;
                             }
                             if (id == R.id.action_hide) {
@@ -318,7 +303,8 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     String type = files.getFileType(index);
                     if (!TorrentPlayer.isSupported(type)) {
                         TorrentPlayer.PlayerFile file = files.getItem(index);
-                        openIntent(getContext(), file.uri, type, file.getName());
+                        Intent open = TorrentContentProvider.getProvider().openIntent(file.uri);
+                        startActivity(open);
                         return;
                     }
                 }
