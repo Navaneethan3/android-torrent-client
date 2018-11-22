@@ -161,9 +161,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             if (n.exists() && n.isDirectory())
                 u = Uri.fromFile(n);
         } else if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
-            Storage storage = new Storage(context);
-            Uri doc = storage.child(u, t.name());
-            DocumentFile file = DocumentFile.fromSingleUri(context, doc);
+            Uri doc = Storage.getDocumentChild(context, u, t.name());
+            DocumentFile file = Storage.getDocumentFile(context, doc);
             if (file.exists() && file.isDirectory())
                 u = file.getUri();
         } else {
