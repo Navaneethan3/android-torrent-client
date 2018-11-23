@@ -81,7 +81,7 @@ public class ZipNativeStorageSAF extends NativeStorage {
 
     @Override
     public String getName() {
-        return Storage.getDocumentName(u);
+        return storage.getName(u);
     }
 
     @Override
@@ -102,7 +102,7 @@ public class ZipNativeStorageSAF extends NativeStorage {
 
     @Override
     public boolean renameTo(NativeStorage f) {
-        String name = Storage.getDocumentName(((ZipNativeStorageSAF) f).u);
+        String name = storage.getName(((ZipNativeStorageSAF) f).u);
         Uri m = storage.rename(u, name);
         return m != null;
     }
@@ -117,7 +117,7 @@ public class ZipNativeStorageSAF extends NativeStorage {
 
     @Override
     public boolean mkdirs() {
-        Uri t = storage.createFolder(parent, Storage.getDocumentPath(u));
+        Uri t = storage.createFolder(parent, storage.buildDocumentPath(parent, u));
         return t != null;
     }
 
@@ -138,7 +138,7 @@ public class ZipNativeStorageSAF extends NativeStorage {
         while (c.moveToNext()) {
             String id = c.getString(c.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID));
             Uri f = DocumentsContract.buildChildDocumentsUriUsingTree(parent, id);
-            nn[i] = new ZipNativeStorageSAF(storage, parentFolder, f);
+            nn[i++] = new ZipNativeStorageSAF(storage, parentFolder, f);
         }
         c.close();
         return nn;

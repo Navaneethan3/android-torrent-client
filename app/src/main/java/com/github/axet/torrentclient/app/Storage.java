@@ -988,7 +988,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     touch = true;
                     if (f.exists()) {
                         Uri t = migrate(f, dir);
-                        String r = getDocumentName(t);
+                        String r = getName(t);
                         if (!r.equals(name)) { // target name changed update torrent meta or pause it
                             Libtorrent.torrentRename(torrent.t, r);
                             torrent.check = true;
