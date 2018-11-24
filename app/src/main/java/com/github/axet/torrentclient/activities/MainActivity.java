@@ -161,19 +161,29 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             if (n.exists() && n.isDirectory())
                 u = Uri.fromFile(n);
         } else if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
-            Storage storage = new Storage(context);
-            Uri doc = storage.child(u, t.name());
-            DocumentFile file = DocumentFile.fromSingleUri(context, doc);
+            Uri doc = Storage.getDocumentChild(context, u, t.name());
+            DocumentFile file = Storage.getDocumentFile(context, doc);
             if (file.exists() && file.isDirectory())
                 u = file.getUri();
         } else {
             throw new Storage.UnknownUri();
         }
-        return TorrentContentProvider.openFolderIntent(context, u);
+        return openFolderIntent(context, u);
+    }
+
+    public static Intent openFolderIntent(Context context, Uri uri) {
+        String s = uri.getScheme();
+        if (s.equals(ContentResolver.SCHEME_FILE)) {
+            return TorrentContentProvider.openFolderIntent(context, uri); // file:// only method
+        } else if (s.equals(ContentResolver.SCHEME_CONTENT)) {
+            return TorrentContentProvider.openFolderIntent23(context, uri);
+        } else {
+            throw new Storage.UnknownUri();
+        }
     }
 
     public static boolean isCallable(Context context, Intent intent) {
-        return TorrentContentProvider.isCallable(context, intent, TorrentContentProvider.getProvider().getAuthority());
+        return TorrentContentProvider.isFolderCallable(context, intent, TorrentContentProvider.getProvider().getAuthority());
     }
 
     public interface TorrentFragmentInterface {
@@ -644,7 +654,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         folder.setVisible(false);
         Storage s = storage;
         if (s != null) {
-            Intent intent = TorrentContentProvider.openFolderIntent(this, s.getStoragePath()); // TorrentContentProvider.getStorageUri());
+            Intent intent = openFolderIntent(this, s.getStoragePath()); // TorrentContentProvider.getStorageUri());
             if (MainActivity.isCallable(this, intent)) {
                 folder.setVisible(true);
                 folder.setIntent(intent);

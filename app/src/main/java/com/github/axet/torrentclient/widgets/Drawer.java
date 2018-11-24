@@ -183,6 +183,13 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
             @Override
             public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
             }
+
+            @Override
+            public int getMovementFlags(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder) {
+                if (!(viewHolder instanceof SearchDrawerItem.ViewHolder))
+                    return makeMovementFlags(0, 0);
+                return super.getMovementFlags(recyclerView, viewHolder);
+            }
         });
         touchHelper.attachToRecyclerView(drawer.getRecyclerView());
 
@@ -906,8 +913,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
     void save(Uri p) {
         final EnginesManager engies = main.getEngines();
-
-        Search search = null;
+        Search search;
         try {
             search = engies.add(p);
         } catch (RuntimeException e) {

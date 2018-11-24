@@ -19,6 +19,7 @@ import android.os.Handler;
 import android.os.ParcelFileDescriptor;
 import android.preference.PreferenceManager;
 import android.provider.DocumentsContract;
+import android.support.v4.provider.DocumentFile;
 import android.support.v7.app.AlertDialog;
 import android.util.Base64;
 import android.util.Log;
@@ -425,15 +426,16 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             return getProgress(t);
         }
 
-        public boolean altered(Storage storage) {
+        public boolean altered() {
             long l = Libtorrent.torrentFilesCount(t);
             for (int k = 0; k < l; k++) {
                 libtorrent.File f = Libtorrent.torrentFiles(t, k);
                 if (f.getBytesCompleted() != 0) {
                     String s = path.getScheme();
                     if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                        Uri file = storage.child(path, f.getPath());
-                        if (!storage.exists(file) || storage.getLength(file) == 0) {
+                        Uri file = Storage.getDocumentChild(context, path, f.getPath());
+                        DocumentFile m = Storage.getDocumentFile(context, file);
+                        if (!m.exists() || m.length() == 0) {
                             return true;
                         }
                     } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
@@ -447,10 +449,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             return false;
         }
 
-        public boolean readonly(Storage storage) {
+        public boolean readonly() {
             String s = path.getScheme();
             if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                return storage.ejected(path, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                return Storage.isEjected(context, path, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 if (Libtorrent.metaTorrent(t) && completed()) {
                     return false;  // ignore, readonly we fully downloaded
@@ -634,10 +636,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     if (ejected(tt.path)) {
                         tt.ejected = true;
                     } else {
-                        if (tt.altered(this)) {
+                        if (tt.altered()) {
                             tt.check = true;
                         }
-                        if (tt.readonly(this)) {
+                        if (tt.readonly()) {
                             tt.readonly = true;
                         }
                     }
@@ -986,7 +988,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     touch = true;
                     if (f.exists()) {
                         Uri t = migrate(f, dir);
-                        String r = getDocumentName(t);
+                        String r = getName(t);
                         if (!r.equals(name)) { // target name changed update torrent meta or pause it
                             Libtorrent.torrentRename(torrent.t, r);
                             torrent.check = true;
@@ -1109,12 +1111,14 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             if (f.getCheck()) {
                 size += f.getLength();
                 String s = t.path.getScheme();
-                if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+                if (s.equals(ContentResolver.SCHEME_CONTENT)) {
                     Uri file = child(t.path, f.getPath());
                     size -= getLength(file);
-                } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+                } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                     File file = new File(Storage.getFile(t.path), f.getPath());
                     size -= file.length();
+                } else {
+                    throw new UnknownUri();
                 }
             }
         }

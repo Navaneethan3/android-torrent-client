@@ -604,14 +604,14 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         t.ejected = false;
 
         if (t.readonly) {
-            if (t.readonly(storage)) {
+            if (t.readonly()) {
                 main.Error(main.getString(R.string.filedialog_readonly) + " " + storage.getDisplayName(t.path));
                 return;
             }
             t.readonly = false;
         }
 
-        if (t.check || t.altered(storage)) {
+        if (t.check || t.altered()) {
             Toast.makeText(main, R.string.torrent_altered, Toast.LENGTH_LONG).show();
             t.check();
             return;

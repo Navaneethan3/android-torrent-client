@@ -23,7 +23,7 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
 
     public static class Info {
         public String name;
-        public long l;
+        public long size;
     }
 
     public MetainfoBuilder(Uri parent, Storage storage, Uri u) {
@@ -35,54 +35,39 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
 
     @Override
     public long filesCount() throws Exception {
-        String s = u.getScheme();
-        if (s.equals(ContentResolver.SCHEME_CONTENT)) {
-            return 0; // TODO add SAF support
-        } else if (s.equals(ContentResolver.SCHEME_FILE)) {
-            File f = Storage.getFile(u);
-            if (f.isFile()) {
-                Info info = new Info();
-                info.name = f.getName();
-                info.l = f.length();
-                list.add(info);
-            } else if (f.isDirectory()) {
-                list(f.getPath(), f);
-            }
-            return list.size();
-        } else {
-            throw new Storage.UnknownUri();
-        }
+        walk(u, u);
+        return list.size();
     }
 
-    void list(String r, File f) {
-        File[] ff = f.listFiles();
-        if (ff == null)
-            return;
-        for (File file : ff) {
-            if (file.isFile()) {
+    void walk(Uri root, Uri u) {
+        ArrayList<Storage.Node> nn = storage.walk(root, u);
+        for (Storage.Node n : nn) {
+            if (n.uri.equals(u))
+                continue;
+            if (n.dir) {
+                walk(root, n.uri);
+            } else {
                 Info info = new Info();
-                info.name = file.getPath().substring(r.length() + 1);
-                info.l = file.length();
+                info.name = n.name;
+                info.size = n.size;
                 list.add(info);
-            } else if (file.isDirectory()) {
-                list(r, file);
             }
         }
     }
 
     @Override
-    public long filesLength(long l) {
-        return list.get((int) l).l;
+    public long filesLength(long i) {
+        return list.get((int) i).size;
     }
 
     @Override
-    public String filesName(long l) {
-        return list.get((int) l).name;
+    public String filesName(long i) {
+        return list.get((int) i).name;
     }
 
     @Override
     public String name() {
-        return Storage.getDocumentName(u);
+        return storage.getName(u);
     }
 
     @Override
