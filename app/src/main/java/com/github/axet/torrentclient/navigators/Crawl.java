@@ -624,7 +624,8 @@ public class Crawl extends Search {
             };
         } else { // no next url, end?
             if (crawlsTopIndex < crawlsTop.size()) {
-                final State t = crawlsTop.get(crawlsTopIndex);
+                s = crawlsTop.get(crawlsTopIndex);
+                final State t = s;
                 crawlThread = new Thread("Crawl Tops Thread") {
                     @Override
                     public void run() {
