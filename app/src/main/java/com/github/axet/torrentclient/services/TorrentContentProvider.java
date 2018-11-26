@@ -160,15 +160,20 @@ public class TorrentContentProvider extends StorageProvider {
                     public void copy(OutputStream os) throws IOException {
                         file.arch.copy(os);
                     }
+
+                    @Override
+                    public long getSize() {
+                        return file.arch.getLength();
+                    }
                 }, mode);
             } else {
-                Uri u = file.getFile();
-                String s = u.getScheme();
+                Uri uri = file.getFile();
+                String s = uri.getScheme();
                 if (s.equals(ContentResolver.SCHEME_CONTENT)) {
-                    return resolver.openFileDescriptor(u, mode);
+                    return resolver.openFileDescriptor(uri, mode);
                 } else if (s.equals(ContentResolver.SCHEME_FILE)) {
-                    File k = Storage.getFile(u);
-                    return ParcelFileDescriptor.open(k, FileProvider.modeToMode(mode));
+                    File f = Storage.getFile(uri);
+                    return ParcelFileDescriptor.open(f, FileProvider.modeToMode(mode));
                 } else {
                     throw new Storage.UnknownUri();
                 }
@@ -197,6 +202,6 @@ public class TorrentContentProvider extends StorageProvider {
         final TorrentPlayer.PlayerFile file = getPlayerFile(uri);
         if (file == null)
             return null;
-        return openAssetFile(openFile(file, mode), file.getLength());
+        return new AssetFileDescriptor(openFile(file, mode), 0, AssetFileDescriptor.UNKNOWN_LENGTH);
     }
 }
