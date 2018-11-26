@@ -10,7 +10,6 @@ import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
-import android.util.Log;
 import android.webkit.MimeTypeMap;
 
 import com.github.axet.androidlibrary.services.FileProvider;
@@ -20,9 +19,7 @@ import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 
 import java.io.File;
-import java.io.FileFilter;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.HashMap;
@@ -42,9 +39,6 @@ import java.util.HashSet;
 //
 public class TorrentContentProvider extends StorageProvider {
     public static String TAG = TorrentContentProvider.class.getSimpleName();
-
-    public static final String FILE_PREFIX = "player";
-    public static final String FILE_SUFFIX = ".tmp";
 
     public static final int HASH_SIZE = 40;
 
@@ -93,29 +87,6 @@ public class TorrentContentProvider extends StorageProvider {
             return;
         handler.removeCallbacks(refresh);
         handler.postDelayed(refresh, TIMEOUT);
-    }
-
-    void deleteTmp() {
-        File tmp = getContext().getExternalCacheDir();
-        deleteTmp(tmp);
-        tmp = getContext().getCacheDir();
-        deleteTmp(tmp);
-    }
-
-    void deleteTmp(File tmp) {
-        if (tmp == null)
-            return;
-        File[] ff = tmp.listFiles(new FileFilter() {
-            @Override
-            public boolean accept(File file) {
-                return file.getName().startsWith(FILE_PREFIX);
-            }
-        });
-        if (ff == null)
-            return;
-        for (File f : ff) {
-            f.delete();
-        }
     }
 
     TorrentPlayer.PlayerFile getPlayerFile(Uri uri) {
@@ -181,17 +152,30 @@ public class TorrentContentProvider extends StorageProvider {
         return TorrentPlayer.getType(file);
     }
 
-    @Nullable
-    @Override
-    public AssetFileDescriptor openAssetFile(@NonNull Uri uri, @NonNull String mode) throws FileNotFoundException {
-        if (isStorageUri(uri))
-            return super.openAssetFile(uri, mode);
-        final TorrentPlayer.PlayerFile file = getPlayerFile(uri);
-        if (file == null)
-            return null;
-        ParcelFileDescriptor fd = openFile(file, mode);
-        String l = uri.getQueryParameter("l");
-        return new AssetFileDescriptor(fd, 0, l == null ? AssetFileDescriptor.UNKNOWN_LENGTH : file.getLength()); // -1 means full file, check ContentResolver#openFileDescriptor "Not a whole file"
+    ParcelFileDescriptor openFile(final TorrentPlayer.PlayerFile file, String mode) {
+        try {
+            if (file.arch != null) {
+                return openInputStream(new InputStreamWriter() {
+                    @Override
+                    public void copy(OutputStream os) throws IOException {
+                        file.arch.copy(os);
+                    }
+                }, mode);
+            } else {
+                Uri u = file.getFile();
+                String s = u.getScheme();
+                if (s.equals(ContentResolver.SCHEME_CONTENT)) {
+                    return resolver.openFileDescriptor(u, mode);
+                } else if (s.equals(ContentResolver.SCHEME_FILE)) {
+                    File k = Storage.getFile(u);
+                    return ParcelFileDescriptor.open(k, FileProvider.modeToMode(mode));
+                } else {
+                    throw new Storage.UnknownUri();
+                }
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Nullable
@@ -205,67 +189,14 @@ public class TorrentContentProvider extends StorageProvider {
         return openFile(file, mode);
     }
 
-    ParcelFileDescriptor openFile(final TorrentPlayer.PlayerFile file, String mode) {
-        final int fileMode = FileProvider.modeToMode(mode);
-
-        deleteTmp(); // will not delete opened files
-
-        try {
-            if (file.arch != null) {
-                if (mode.equals("r")) { // r - can be pipe. check ContentProvider#openFile
-                    ParcelFileDescriptor[] ff = ParcelFileDescriptor.createPipe();
-                    final ParcelFileDescriptor r = ff[0];
-                    final ParcelFileDescriptor w = ff[1];
-                    Thread thread = new Thread("TorrentContentProvider") {
-                        @Override
-                        public void run() {
-                            OutputStream os = new ParcelFileDescriptor.AutoCloseOutputStream(w);
-                            try {
-                                file.arch.copy(os);
-                            } catch (RuntimeException e) {
-                                Log.d(TAG, "Error reading archive", e);
-                            } finally {
-                                try {
-                                    os.close();
-                                } catch (IOException e) {
-                                    Log.d(TAG, "copy close error", e);
-                                }
-                            }
-                        }
-                    };
-                    thread.start();
-                    return r;
-                } else { // rw - has to be File. check ContentProvider#openFile
-                    File tmp = getContext().getExternalCacheDir();
-                    if (tmp == null)
-                        tmp = getContext().getCacheDir();
-                    tmp = File.createTempFile(FILE_PREFIX, FILE_SUFFIX, tmp);
-                    FileOutputStream os = new FileOutputStream(tmp);
-                    try {
-                        file.arch.copy(os);
-                    } finally {
-                        try {
-                            os.close();
-                        } catch (IOException e) {
-                            Log.d(TAG, "copy close error", e);
-                        }
-                    }
-                    return ParcelFileDescriptor.open(tmp, fileMode);
-                }
-            } else {
-                Uri u = file.getFile();
-                String s = u.getScheme();
-                if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                    return resolver.openFileDescriptor(u, mode);
-                } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
-                    File ff = Storage.getFile(u);
-                    return ParcelFileDescriptor.open(ff, fileMode);
-                } else {
-                    throw new Storage.UnknownUri();
-                }
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    @Nullable
+    @Override
+    public AssetFileDescriptor openAssetFile(@NonNull Uri uri, @NonNull String mode) throws FileNotFoundException {
+        if (isStorageUri(uri))
+            return super.openAssetFile(uri, mode);
+        final TorrentPlayer.PlayerFile file = getPlayerFile(uri);
+        if (file == null)
+            return null;
+        return openAssetFile(openFile(file, mode), file.getLength());
     }
 }
