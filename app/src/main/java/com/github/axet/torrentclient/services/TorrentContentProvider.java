@@ -67,9 +67,8 @@ public class TorrentContentProvider extends StorageProvider {
 
     TorrentPlayer find(String hash) {
         for (TorrentPlayer p : players.keySet()) {
-            if (p.torrentHash.equals(hash)) {
+            if (p.torrentHash.equals(hash))
                 return p;
-            }
         }
         return null;
     }
@@ -92,16 +91,14 @@ public class TorrentContentProvider extends StorageProvider {
     TorrentPlayer.PlayerFile getPlayerFile(Uri uri) {
         TorrentPlayer.PlayerFile file = null;
         TorrentApplication app = TorrentApplication.from(getContext());
-        if (app.player != null) {
+        if (app.player != null)
             file = app.player.find(uri);
-        }
         if (file == null) {
             String hash = uri.getPathSegments().get(0);
             Storage storage = app.getStorage();
             TorrentPlayer player = find(hash);
-            if (player == null) {
+            if (player == null)
                 player = new TorrentPlayer(getContext(), storage, storage.find(hash).t);
-            }
             players.put(player, System.currentTimeMillis()); // refresh last access time
             file = player.find(uri);
             freePlayers();
@@ -164,6 +161,10 @@ public class TorrentContentProvider extends StorageProvider {
                     @Override
                     public long getSize() {
                         return file.arch.getLength();
+                    }
+
+                    @Override
+                    public void close() throws IOException {
                     }
                 }, mode);
             } else {

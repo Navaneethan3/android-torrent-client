@@ -29,6 +29,7 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.app.SuperUser;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
 import com.github.axet.androidlibrary.widgets.CacheImagesListAdapter;
@@ -415,13 +416,12 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         void update(String html);
     }
 
-
     public void Post(final Throwable e) {
         Log.e(TAG, "Error", e);
         handler.post(new Runnable() {
             @Override
             public void run() {
-                Error(MainActivity.toMessage(e));
+                Error(SuperUser.toMessage(e));
             }
         });
     }
@@ -438,7 +438,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     public void Error(final Throwable e) {
         Log.e(TAG, "Error", e);
         if (!main.isFinishing() && main.active(this)) {
-            error = main.Error(MainActivity.toMessage(e)); // log exception
+            error = main.Error(SuperUser.toMessage(e)); // log exception
             error.setOnDismissListener(new DialogInterface.OnDismissListener() {
                 @Override
                 public void onDismiss(DialogInterface dialog) {
@@ -446,7 +446,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 }
             });
         } else {
-            message.add(MainActivity.toMessage(e));
+            message.add(SuperUser.toMessage(e));
             main.updateUnread();
         }
     }

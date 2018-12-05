@@ -80,10 +80,6 @@ public class TorrentApplication extends MainApplication {
         return path;
     }
 
-    public static List<String> splitPath(String s) {
-        return new ArrayList<>(Arrays.asList(s.split("[//\\\\]")));
-    }
-
     public static String formatFree(Context context, long free, long d, long u) {
         return context.getString(R.string.free, formatSize(context, free),
                 formatSize(context, d) + context.getString(R.string.per_second),

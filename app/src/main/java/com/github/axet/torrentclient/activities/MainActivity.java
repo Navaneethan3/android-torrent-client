@@ -28,12 +28,14 @@ import android.view.Window;
 import android.widget.AbsListView;
 import android.widget.Adapter;
 import android.widget.HeaderViewListAdapter;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ListAdapter;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
+import com.github.axet.androidlibrary.app.SuperUser;
 import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
@@ -117,7 +119,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     public long playerTorrent;
     TorrentPlayer.Receiver playerReceiver;
     View fab_panel;
-    android.support.design.widget.FloatingActionButton fab_play;
+    ImageButton fab_play;
     View fab_stop;
     View fab_title_max;
     TextView fab_title;
@@ -530,7 +532,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         fab_title_max = findViewById(R.id.fab_title_max);
         fab_title = (TextView) findViewById(R.id.fab_title);
         fab_status = (TextView) findViewById(R.id.fab_status);
-        fab_play = (android.support.design.widget.FloatingActionButton) findViewById(R.id.fab_play);
+        fab_play = (ImageButton) findViewById(R.id.fab_play);
         fab_stop = findViewById(R.id.fab_stop);
         fab_panel.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -780,13 +782,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         ExitActivity.exitApplication(this);
     }
 
-    public static String toMessage(Throwable e) {
-        Throwable t = e;
-        while (t.getCause() != null)
-            t = t.getCause();
-        return t.getClass().getCanonicalName() + ": " + t.getMessage();
-    }
-
     public void Post(final Throwable e) {
         Log.e(TAG, "Exception", e);
         Throwable t = e;
@@ -808,7 +803,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public AlertDialog Error(Throwable e) {
         Log.e(TAG, "Exception", e);
-        return Error(toMessage(e));
+        return Error(SuperUser.toMessage(e));
     }
 
     public AlertDialog Error(String err) {

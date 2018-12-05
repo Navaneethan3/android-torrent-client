@@ -1,86 +1,32 @@
 package com.github.axet.torrentclient.activities;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.os.Handler;
-import android.support.v7.app.ActionBar;
-import android.support.v7.app.AppCompatActivity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.AppCompatFullscreenThemeActivity;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 import com.google.android.exoplayer2.ui.PlayerView;
 
-/**
- * An example full-screen activity that shows and hides the system UI (i.e.
- * status bar and navigation/system bar) with user interaction.
- */
-public class PlayerActivity extends AppCompatActivity {
+public class PlayerActivity extends AppCompatFullscreenThemeActivity {
     public static String CLOSE = PlayerActivity.class.getCanonicalName() + ".CLOSE";
     public static String RESUME = PlayerActivity.class.getCanonicalName() + ".RESUME";
 
-    /**
-     * Whether or not the system UI should be auto-hidden after
-     * {@link #AUTO_HIDE_DELAY_MILLIS} milliseconds.
-     */
-    private static final boolean AUTO_HIDE = true;
-
-    /**
-     * If {@link #AUTO_HIDE} is set, the number of milliseconds to wait after
-     * user interaction before hiding the system UI.
-     */
-    private static final int AUTO_HIDE_DELAY_MILLIS = 3000;
-
-    /**
-     * Some older devices needs a small delay between UI widget updates
-     * and a change of the status and navigation bar.
-     */
-    private static final int UI_ANIMATION_DELAY = 300;
-    private final Handler handler = new Handler();
-    private PlayerView exoplayer;
-    private final Runnable mHidePart2Runnable = new Runnable() {
-        @SuppressLint("InlinedApi")
+    public PlayerView exoplayer;
+    Runnable mHideRunnable = new Runnable() {
         @Override
         public void run() {
-            // Delayed removal of status and navigation bar
+            setFullscreen(true);
+        }
+    };
 
-            // Note that some of these constants are new as of API 16 (Jelly Bean)
-            // and API 19 (KitKat). It is safe to use them, as they are inlined
-            // at compile-time and do nothing on earlier devices.
-            frame.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LOW_PROFILE
-                    | View.SYSTEM_UI_FLAG_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
-        }
-    };
-    private final Runnable mShowPart2Runnable = new Runnable() {
-        @Override
-        public void run() {
-            // Delayed display of UI elements
-            ActionBar actionBar = getSupportActionBar();
-            if (actionBar != null) {
-                actionBar.show();
-            }
-            controls.setVisibility(View.VISIBLE);
-        }
-    };
-    private boolean mVisible;
-    private final Runnable mHideRunnable = new Runnable() {
-        @Override
-        public void run() {
-            hide();
-        }
-    };
     TorrentPlayer.Receiver playerReceiver;
     long playerTorrent;
     View close;
@@ -88,20 +34,6 @@ public class PlayerActivity extends AppCompatActivity {
     View frame;
     TorrentPlayer player;
     int playingIndex;
-
-    /**
-     * Touch listener to use for in-layout UI controls to delay hiding the
-     * system UI. This is to prevent the jarring behavior of controls going away
-     * while interacting with activity UI.
-     */
-    private final View.OnTouchListener mDelayHideTouchListener = new View.OnTouchListener() {
-        @Override
-        public boolean onTouch(View view, MotionEvent motionEvent) {
-            if (AUTO_HIDE)
-                delayedHide(AUTO_HIDE_DELAY_MILLIS);
-            return false;
-        }
-    };
 
     public static void startActivity(Context context) {
         Intent intent = new Intent(context, PlayerActivity.class);
@@ -114,6 +46,11 @@ public class PlayerActivity extends AppCompatActivity {
         intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.setAction(CLOSE);
         context.startActivity(intent);
+    }
+
+    @Override
+    public int getAppTheme() {
+        return R.style.FullscreenTheme;
     }
 
     @Override
@@ -239,7 +176,6 @@ public class PlayerActivity extends AppCompatActivity {
             }
         };
 
-        mVisible = true;
         player.play(exoplayer);
 
         fab_play.setOnClickListener(new View.OnClickListener() {
@@ -273,44 +209,19 @@ public class PlayerActivity extends AppCompatActivity {
         delayedHide(100);
     }
 
-    private void toggle() {
-        if (mVisible) {
-            hide();
-        } else {
-            show();
-        }
-    }
-
-    private void hide() {
-        // Hide UI first
-        ActionBar actionBar = getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.hide();
-        }
+    @Override
+    public void hideSystemUI() {
+        super.hideSystemUI();
         controls.setVisibility(View.GONE);
-        mVisible = false;
-        // Schedule a runnable to remove the status and navigation bar after a delay
-        handler.removeCallbacks(mShowPart2Runnable);
-        handler.postDelayed(mHidePart2Runnable, UI_ANIMATION_DELAY);
     }
 
-    @SuppressLint("InlinedApi")
-    private void show() {
-        // Show the system bar
-        frame.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-        mVisible = true;
-
-        // Schedule a runnable to display UI elements after a delay
-        handler.removeCallbacks(mHidePart2Runnable);
-        handler.postDelayed(mShowPart2Runnable, UI_ANIMATION_DELAY);
+    @Override
+    public void showSystemUI() {
+        super.showSystemUI();
+        controls.setVisibility(View.VISIBLE);
     }
 
-    /**
-     * Schedules a call to hide() in [delay] milliseconds, canceling any
-     * previously scheduled calls.
-     */
-    private void delayedHide(int delayMillis) {
+    public void delayedHide(int delayMillis) {
         handler.removeCallbacks(mHideRunnable);
         handler.postDelayed(mHideRunnable, delayMillis);
     }

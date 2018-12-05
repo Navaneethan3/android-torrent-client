@@ -20,12 +20,11 @@ import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import com.github.axet.androidlibrary.services.FileProvider;
-import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
@@ -33,6 +32,8 @@ import com.github.axet.torrentclient.services.TorrentContentProvider;
 import org.apache.commons.io.FilenameUtils;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import libtorrent.Libtorrent;
@@ -240,7 +241,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     }
 
     public List<String> splitPathFilter(String s) {
-        List<String> ss = TorrentApplication.splitPath(s);
+        List<String> ss = new ArrayList<>(Arrays.asList(Storage.splitPath(s)));
         if (ss.get(0).equals(torrentName))
             ss.remove(0);
         return ss;
