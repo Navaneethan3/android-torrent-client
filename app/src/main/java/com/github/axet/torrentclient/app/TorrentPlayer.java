@@ -185,11 +185,11 @@ public class TorrentPlayer {
                         }
 
                         @Override
-                        public void copy(OutputStream os) {
+                        public void copy(OutputStream os) throws IOException {
                             try {
                                 archive.extractFile(header, os);
                             } catch (RarException e) {
-                                throw new RuntimeException(e);
+                                throw new IOException(e);
                             }
                         }
 
@@ -652,7 +652,7 @@ public class TorrentPlayer {
 
         InputStream open() throws IOException;
 
-        void copy(OutputStream os);
+        void copy(OutputStream os) throws IOException;
 
         long getLength();
     }

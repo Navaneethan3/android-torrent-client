@@ -784,10 +784,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
     public void Post(final Throwable e) {
         Log.e(TAG, "Exception", e);
-        Throwable t = e;
-        while (t.getCause() != null)
-            t = t.getCause();
-        Post(t.getClass().getCanonicalName() + ": " + t.getMessage());
+        Post(SuperUser.toMessage(e));
     }
 
     public void Post(final String msg) {
