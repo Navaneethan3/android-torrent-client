@@ -29,6 +29,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.animations.RemoveItemAnimation;
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.PopupShareActionProvider;
 import com.github.axet.androidlibrary.widgets.SearchView;
@@ -605,7 +606,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
         if (t.readonly) {
             if (t.readonly()) {
-                main.Error(main.getString(R.string.filedialog_readonly) + " " + Storage.getDisplayName(context, t.path));
+                ErrorDialog.Error(main, main.getString(R.string.filedialog_readonly) + " " + Storage.getDisplayName(context, t.path));
                 return;
             }
             t.readonly = false;

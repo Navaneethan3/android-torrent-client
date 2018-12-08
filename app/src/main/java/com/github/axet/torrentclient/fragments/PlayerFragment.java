@@ -20,6 +20,7 @@ import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
@@ -373,7 +374,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             @Override
             public void onClick(View v) {
                 if (!Libtorrent.downloadMetadata(t)) {
-                    ((MainActivity) getActivity()).Error(Libtorrent.error());
+                    ErrorDialog.Error(getActivity(), Libtorrent.error());
                     return;
                 }
             }

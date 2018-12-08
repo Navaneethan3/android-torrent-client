@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.navigators.Crawl;
@@ -113,7 +114,7 @@ public class EnginesManager {
                             }
                         });
                     } catch (RuntimeException e) {
-                        main.Post(e);
+                        ErrorDialog.Post(main, e);
                     }
                 }
             }, "DownloadJson");

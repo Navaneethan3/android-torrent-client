@@ -39,6 +39,7 @@ import com.github.axet.androidlibrary.app.SuperUser;
 import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
@@ -206,11 +207,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         boolean onOptionsItemSelected(MenuItem item);
 
         void remove(HeaderGridView list);
-    }
-
-    @Override
-    protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(newBase);
     }
 
     public void checkTorrent(long t) {
@@ -782,40 +778,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         ExitActivity.exitApplication(this);
     }
 
-    public void Post(final Throwable e) {
-        Log.e(TAG, "Exception", e);
-        Post(SuperUser.toMessage(e));
-    }
-
-    public void Post(final String msg) {
-        handler.post(new Runnable() {
-            @Override
-            public void run() {
-                if (isFinishing())
-                    return;
-                Error(msg);
-            }
-        });
-    }
-
-    public AlertDialog Error(Throwable e) {
-        Log.e(TAG, "Exception", e);
-        return Error(SuperUser.toMessage(e));
-    }
-
-    public AlertDialog Error(String err) {
-        Log.e(TAG, Libtorrent.error());
-        return new AlertDialog.Builder(MainActivity.this)
-                .setTitle(R.string.error)
-                .setMessage(err)
-                .setNeutralButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                    }
-                })
-                .setIcon(android.R.drawable.ic_dialog_alert)
-                .show();
-    }
-
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle action bar base clicks here. The action bar will
@@ -961,14 +923,13 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 return;
             storage.migrateLocalStorage();
         } catch (RuntimeException e) {
-            Error(e);
+            ErrorDialog.Error(this, e);
         }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-
         switch (requestCode) {
             case RESULT_ADD_TORRENT:
                 choicer.onActivityResult(resultCode, data);
@@ -1142,7 +1103,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 }
             }
         } catch (RuntimeException e) {
-            Error(e);
+            ErrorDialog.Error(this, e);
         }
         torrents.notifyDataSetChanged();
         updateUnread();
@@ -1168,7 +1129,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 Toast.makeText(MainActivity.this, getString(R.string.added) + " " + tt.name(), Toast.LENGTH_SHORT).show();
             }
         } catch (RuntimeException e) {
-            Error(e);
+            ErrorDialog.Error(this, e);
         }
         torrents.notifyDataSetChanged();
         updateUnread();
@@ -1213,7 +1174,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         final MetainfoBuilder b = new MetainfoBuilder(pp, storage, u);
         final AtomicLong pieces = new AtomicLong(Libtorrent.createMetainfoBuilder(b));
         if (pieces.get() == -1) {
-            Error(Libtorrent.error());
+            ErrorDialog.Error(this, Libtorrent.error());
             return;
         }
         final AtomicLong i = new AtomicLong(0);
@@ -1222,7 +1183,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         final Thread t = new Thread(new Runnable() {
             @Override
             public void run() {
-                final MainActivity activity = MainActivity.this;
+                final MainActivity main = MainActivity.this;
 
                 for (i.set(0); i.get() < pieces.get(); i.incrementAndGet()) {
                     Thread.yield();
@@ -1232,7 +1193,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                if (activity.isFinishing())
+                                if (main.isFinishing())
                                     return;
                                 progress.dismiss();
                             }
@@ -1241,12 +1202,12 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                     }
 
                     if (!Libtorrent.hashMetaInfo(i.get())) {
-                        activity.Post(Libtorrent.error());
+                        ErrorDialog.Post(main, Libtorrent.error());
                         Libtorrent.closeMetaInfo();
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                if (activity.isFinishing())
+                                if (main.isFinishing())
                                     return;
                                 progress.dismiss();
                             }
@@ -1258,10 +1219,10 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
-                        if (activity.isFinishing())
+                        if (main.isFinishing())
                             return;
                         MainActivity.this.dialog = null;
-                        activity.createTorrentFromMetaInfo(Uri.parse(b.root()));
+                        main.createTorrentFromMetaInfo(Uri.parse(b.root()));
                         Libtorrent.closeMetaInfo();
                         progress.dismiss();
                     }
@@ -1302,7 +1263,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
         Storage.Torrent tt = storage.prepareTorrentFromBuilder(pp);
         if (tt == null) {
-            Error(Libtorrent.error());
+            ErrorDialog.Error(this, Libtorrent.error());
             return;
         }
         tt.done = true;

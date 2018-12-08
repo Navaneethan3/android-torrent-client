@@ -21,6 +21,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
@@ -138,7 +139,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             @Override
             public void onClick(View v) {
                 if (!Libtorrent.downloadMetadata(t)) {
-                    main.Error(Libtorrent.error());
+                    ErrorDialog.Error(main, Libtorrent.error());
                     return;
                 }
             }

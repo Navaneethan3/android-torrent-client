@@ -8,10 +8,10 @@ import android.util.Log;
 import android.webkit.WebView;
 
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.Storage;
-import com.github.axet.torrentclient.navigators.Search;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
 public class BrowserDialogFragment extends com.github.axet.androidlibrary.widgets.BrowserDialogFragment implements MainActivity.TorrentFragmentInterface {
@@ -124,6 +124,6 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
 
     @Override
     public void onErrorMessage(String msg) {
-        ((MainActivity) getActivity()).Post(msg);
+        ErrorDialog.Post(getActivity(), msg);
     }
 }

@@ -21,6 +21,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
@@ -173,7 +174,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             public void onClick(View v) {
                 long t = getArguments().getLong("torrent");
                 if (!Libtorrent.downloadMetadata(t)) {
-                    ((MainActivity) getActivity()).Error(Libtorrent.error());
+                    ErrorDialog.Error(getActivity(), Libtorrent.error());
                     return;
                 }
             }
