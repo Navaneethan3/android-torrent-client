@@ -27,8 +27,8 @@ import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.fragments.FilesFragment;
 import com.github.axet.torrentclient.widgets.Pieces;
 
@@ -173,7 +173,7 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
             public void onClick(View v) {
                 long t = getArguments().getLong("torrent");
                 if (!Libtorrent.downloadMetadata(t)) {
-                    ((MainActivity)getActivity()).Error(Libtorrent.error());
+                    ((MainActivity) getActivity()).Error(Libtorrent.error());
                     return;
                 }
             }
@@ -322,11 +322,10 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
                     e = Libtorrent.torrentPendingBytesCompleted(t) == Libtorrent.torrentPendingBytesLength(t);
                 }
             }
-            if (positive != null) {
+            if (positive != null)
                 positive.setEnabled(e);
-            }
         }
-        path.setText(storage.getDisplayName(u));
+        path.setText(Storage.getDisplayName(getContext(), u));
 
         final MainActivity main = (MainActivity) getActivity();
 

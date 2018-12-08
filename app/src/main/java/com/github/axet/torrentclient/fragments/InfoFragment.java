@@ -148,7 +148,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         final Uri p = storage.find(t).path;
 
         TextView path = (TextView) v.findViewById(R.id.torrent_path);
-        path.setText(storage.getDisplayName(p) + " "); // PathMax loses forward slash
+        path.setText(Storage.getDisplayName(getContext(), p) + " "); // PathMax loses forward slash
 
         pathButton = v.findViewById(R.id.torrent_path_open);
         final Intent intent = main.openFolderIntent(t); // 'p' can be different from what we open

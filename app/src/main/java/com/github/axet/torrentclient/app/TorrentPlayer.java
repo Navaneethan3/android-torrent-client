@@ -116,7 +116,7 @@ public class TorrentPlayer {
 
         @Override
         public boolean supported(TorFile f) {
-            Uri u = storage.child(torrent.path, f.file.getPath());
+            Uri u = Storage.child(context, torrent.path, f.file.getPath());
             String s = u.getScheme();
             if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".rar");
@@ -136,7 +136,7 @@ public class TorrentPlayer {
         public ArrayList<ArchiveFile> list(TorFile f) {
             try {
                 ArrayList<ArchiveFile> ff = new ArrayList<>();
-                Uri u = storage.child(torrent.path, f.file.getPath());
+                Uri u = Storage.child(context, torrent.path, f.file.getPath());
                 String s = u.getScheme();
                 final Archive archive;
                 if (s.equals(ContentResolver.SCHEME_CONTENT)) {
@@ -224,7 +224,7 @@ public class TorrentPlayer {
 
         @Override
         public boolean supported(TorFile f) {
-            Uri u = storage.child(torrent.path, f.file.getPath());
+            Uri u = Storage.child(context, torrent.path, f.file.getPath());
             String s = u.getScheme();
             if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".zip");
@@ -244,7 +244,7 @@ public class TorrentPlayer {
         public ArrayList<ArchiveFile> list(TorFile f) {
             try {
                 ArrayList<ArchiveFile> ff = new ArrayList<>();
-                Uri u = storage.child(torrent.path, f.file.getPath());
+                Uri u = Storage.child(context, torrent.path, f.file.getPath());
                 String s = u.getScheme();
                 final ZipFile zip;
                 if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
@@ -694,9 +694,9 @@ public class TorrentPlayer {
 
         public Uri getFile() {
             if (arch != null) { // archive file
-                return storage.child(torrent.path, arch.getPath());
+                return Storage.child(context, torrent.path, arch.getPath());
             } else { // local file
-                return storage.child(torrent.path, tor.file.getPath());
+                return Storage.child(context, torrent.path, tor.file.getPath());
             }
         }
 

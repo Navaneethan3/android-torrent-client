@@ -261,8 +261,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                                         Torrents.this.dialog = null;
                                     }
                                     t.stop();
-                                    Uri f = storage.child(t.path, t.name());
-                                    storage.delete(f);
+                                    Uri f = Storage.child(context, t.path, t.name());
+                                    Storage.delete(context, f);
                                     storage.remove(t);
                                     if (filter != null)
                                         filter.remove(t);
@@ -587,7 +587,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     void start(Storage.Torrent t) {
         String s = t.path.getScheme();
-        if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+        if (s.equals(ContentResolver.SCHEME_FILE)) {
             File p = Storage.getFile(t.path);
             if (!p.exists() && !p.mkdirs()) {
                 Toast.makeText(main, R.string.torrent_notfound, Toast.LENGTH_LONG).show();
@@ -596,7 +596,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             }
         }
 
-        if (storage.ejected(t.path)) {
+        if (Storage.ejected(context, t.path)) {
             Toast.makeText(main, R.string.torrent_notfound, Toast.LENGTH_LONG).show();
             t.ejected = true;
             return;
@@ -605,7 +605,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
         if (t.readonly) {
             if (t.readonly()) {
-                main.Error(main.getString(R.string.filedialog_readonly) + " " + storage.getDisplayName(t.path));
+                main.Error(main.getString(R.string.filedialog_readonly) + " " + Storage.getDisplayName(context, t.path));
                 return;
             }
             t.readonly = false;
@@ -617,7 +617,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             return;
         }
 
-        long free = storage.getFree(t.path);
+        long free = Storage.getFree(context, t.path);
         long left = storage.getPendingOnDiskRemaining(t);
 
         if (free < left) {
