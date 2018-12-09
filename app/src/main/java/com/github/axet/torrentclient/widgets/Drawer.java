@@ -533,7 +533,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, SuperUser.toMessage(e), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, ErrorDialog.toMessage(e), Toast.LENGTH_SHORT).show();
                             }
                         });
                     }

@@ -422,7 +422,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         handler.post(new Runnable() {
             @Override
             public void run() {
-                Error(SuperUser.toMessage(e));
+                Error(ErrorDialog.toMessage(e));
             }
         });
     }
@@ -439,7 +439,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     public void Error(final Throwable e) {
         Log.e(TAG, "Error", e);
         if (!main.isFinishing() && main.active(this)) {
-            error = ErrorDialog.Error(main, SuperUser.toMessage(e)); // log exception
+            error = ErrorDialog.Error(main, ErrorDialog.toMessage(e)); // log exception
             error.setOnDismissListener(new DialogInterface.OnDismissListener() {
                 @Override
                 public void onDismiss(DialogInterface dialog) {
@@ -447,7 +447,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 }
             });
         } else {
-            message.add(SuperUser.toMessage(e));
+            message.add(ErrorDialog.toMessage(e));
             main.updateUnread();
         }
     }
