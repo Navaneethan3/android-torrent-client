@@ -46,8 +46,6 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
 
     public static final int RESULT_STORAGE = 1;
 
-    Handler handler = new Handler();
-
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(newBase);
@@ -127,7 +125,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
             }
 
             Storage storage = TorrentApplication.from(this).getStorage();
-            Storage.migrateLocalStorageDialog(this, handler, storage);
+            storage.migrateLocalStorageDialog(this);
         }
     }
 
