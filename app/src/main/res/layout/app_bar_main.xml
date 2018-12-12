@@ -90,37 +90,50 @@
             android:tint="@android:color/white"
             app:borderWidth="0dp" />
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:padding="5dp">
+            android:layout_weight="1">
 
-            <com.github.axet.androidlibrary.widgets.TextMax
-                android:id="@+id/fab_title_max"
-                android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                android:layout_gravity="center"
-                android:layout_weight="1">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="5dp">
+
+                <com.github.axet.androidlibrary.widgets.TextMax
+                    android:id="@+id/fab_title_max"
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_gravity="center"
+                    android:layout_weight="1">
+
+                    <TextView
+                        android:id="@+id/fab_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Test"
+                        android:textColor="@android:color/white" />
+                </com.github.axet.androidlibrary.widgets.TextMax>
 
                 <TextView
-                    android:id="@+id/fab_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Test"
+                    android:id="@+id/fab_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="00:05/00:12"
                     android:textColor="@android:color/white" />
-            </com.github.axet.androidlibrary.widgets.TextMax>
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/fab_status"
+            <ImageView
+                android:id="@+id/artwork"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="00:05/00:12"
-                android:textColor="@android:color/white" />
-        </LinearLayout>
+                android:layout_height="match_parent"
+                android:alpha="0.1"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_image_black_24dp" />
+        </FrameLayout>
 
         <android.support.design.widget.FloatingActionButton
             android:id="@+id/fab_stop"

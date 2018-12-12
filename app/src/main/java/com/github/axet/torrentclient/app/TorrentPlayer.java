@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -33,6 +35,8 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.audio.AudioAttributes;
+import com.google.android.exoplayer2.metadata.Metadata;
+import com.google.android.exoplayer2.metadata.id3.ApicFrame;
 import com.google.android.exoplayer2.source.ExtractorMediaSource;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -513,6 +517,11 @@ public class TorrentPlayer {
                 player.start();
             }
         }
+
+        @Override
+        public TrackSelectionArray getCurrentTrackSelections() {
+            return null; // TODO does MediaPlyer supports for artwork?
+        }
     }
 
     public static class EventListener implements Player.EventListener {
@@ -943,7 +952,7 @@ public class TorrentPlayer {
             public void onPlayerError(ExoPlaybackException error) {
                 Log.d(TAG, "Playing error", error);
                 Exception e = error.getSourceException();
-                if (e != null && e instanceof UnrecognizedInputFormatException) {
+                if (e instanceof UnrecognizedInputFormatException) {
                     boolean p = player.getPlayWhenReady();
                     player.release();
                     player = new ExoMediaPlayer(context, trackSelector, u);
@@ -969,6 +978,30 @@ public class TorrentPlayer {
         };
         player.addListener(e);
         player.prepare(source);
+    }
+
+    public Bitmap getArtwork() {
+        TrackSelectionArray tt = player.getCurrentTrackSelections();
+        if (tt == null)
+            return null;
+        for (int i = 0; i < tt.length; i++) {
+            TrackSelection selection = tt.get(i);
+            if (selection != null) {
+                for (int j = 0; j < selection.length(); j++) {
+                    Metadata metadata = selection.getFormat(j).metadata;
+                    if (metadata != null) {
+                        for (int k = 0; k < metadata.length(); k++) {
+                            Metadata.Entry metadataEntry = metadata.get(k);
+                            if (metadataEntry instanceof ApicFrame) {
+                                byte[] data = ((ApicFrame) metadataEntry).pictureData;
+                                return BitmapFactory.decodeByteArray(data, 0, data.length);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     public void play(PlayerView view) {
@@ -1138,7 +1171,7 @@ public class TorrentPlayer {
         context.sendBroadcast(intent);
     }
 
-    Intent notifyProgressIntent() {
+    public Intent notifyProgressIntent() {
         Intent intent = notify(PLAYER_PROGRESS);
         if (player != null)
             intent.putExtra("play", isPlaying() || next != null);

@@ -10,6 +10,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.net.Uri;
@@ -35,7 +36,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
-import com.github.axet.androidlibrary.app.SuperUser;
 import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
@@ -120,6 +120,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
     public long playerTorrent;
     TorrentPlayer.Receiver playerReceiver;
     View fab_panel;
+    ImageView fab_artwork;
     ImageButton fab_play;
     View fab_stop;
     View fab_title_max;
@@ -525,6 +526,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
 
 
         fab_panel = findViewById(R.id.fab_panel);
+        fab_artwork = (ImageView) findViewById(R.id.artwork);
         fab_title_max = findViewById(R.id.fab_title_max);
         fab_title = (TextView) findViewById(R.id.fab_title);
         fab_status = (TextView) findViewById(R.id.fab_status);
@@ -582,6 +584,14 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                         fab_play.setImageResource(R.drawable.ic_pause_24dp);
                     else
                         fab_play.setImageResource(R.drawable.ic_play_arrow_black_24dp);
+                    Bitmap bm = app.player != null ? app.player.getArtwork() : null;
+                    if (bm != null) {
+                        fab_artwork.setVisibility(View.VISIBLE);
+                        fab_artwork.setImageBitmap(bm);
+                    } else {
+                        fab_artwork.setVisibility(View.GONE);
+                        fab_artwork.setImageBitmap(null);
+                    }
                 }
                 if (a.equals(TorrentPlayer.PLAYER_NEXT)) {
                     fab_panel.setVisibility(View.VISIBLE);

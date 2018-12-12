@@ -2,6 +2,7 @@ package com.github.axet.torrentclient.fragments;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -41,6 +42,7 @@ import libtorrent.Libtorrent;
 
 public class PlayerFragment extends Fragment implements MainActivity.TorrentFragmentInterface {
     View v;
+    ImageView artwork;
     LinearLayoutManager layout;
     RecyclerView list;
     View download;
@@ -249,13 +251,15 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(final LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         v = inflater.inflate(R.layout.torrent_player, container, false);
 
         final long t = getArguments().getLong("torrent");
 
         empty = v.findViewById(R.id.torrent_files_empty);
+        artwork = (ImageView) v.findViewById(R.id.artwork);
+        artwork.setVisibility(View.GONE);
 
         final TorrentApplication app = TorrentApplication.from(getContext());
 
@@ -424,6 +428,14 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     playUpdate(p);
                     seek.setMax((int) dur);
                     seek.setProgress((int) pos);
+                    Bitmap bm = player != null ? player.getArtwork() : null;
+                    if (bm != null) {
+                        artwork.setVisibility(View.VISIBLE);
+                        artwork.setImageBitmap(bm);
+                    } else {
+                        artwork.setVisibility(View.GONE);
+                        artwork.setImageBitmap(null);
+                    }
                 }
             }
         };

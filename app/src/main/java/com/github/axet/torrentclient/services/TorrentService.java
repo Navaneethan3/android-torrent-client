@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -39,6 +40,8 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
 
     public static final int NOTIFICATION_TORRENT_ICON = 1;
     public static final int NOTIFICATION_DOWNLOAD_ICON = 10; // 10 + number of torrents
+
+    public static final int COVER_SIZE = 128;
 
     public static String TITLE = "TITLE";
     public static String PLAYER = "player";
@@ -194,9 +197,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         if (intent != null) {
             String a = intent.getAction();
             if (a != null) {
-                if (a.equals(PAUSE_BUTTON)) {
-                    ;
-                }
                 if (a.equals(UPDATE_NOTIFY)) {
                     showNotification(true, intent);
                 }
@@ -216,16 +216,10 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         return null;
     }
 
-    public class Binder extends android.os.Binder {
-        public TorrentService getService() {
-            return TorrentService.this;
-        }
-    }
-
     @Override
     public void onDestroy() {
         super.onDestroy();
-        Log.d(TAG, "onDestory");
+        Log.d(TAG, "onDestroy");
 
         if (optimization != null) {
             optimization.close();
@@ -248,7 +242,11 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
     }
 
     @SuppressLint("RestrictedApi")
-    Notification buildNotification(String title, String player, boolean playing) {
+    Notification buildNotification(Intent intent) {
+        String title = intent.getStringExtra(TITLE);
+        String player = intent.getStringExtra(PLAYER);
+        boolean playing = intent.getBooleanExtra(PLAYING, false);
+
         PendingIntent main = PendingIntent.getService(this, 0,
                 new Intent(this, TorrentService.class).setAction(SHOW_ACTIVITY),
                 PendingIntent.FLAG_UPDATE_CURRENT);
@@ -291,20 +289,34 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 .setOnlyAlertOnce(true)
                 .setSmallIcon(R.drawable.ic_torrent_notification);
 
+        TorrentApplication app = TorrentApplication.from(this);
+        if (app.player != null) {
+            Bitmap bm = app.player.getArtwork();
+            if (bm != null) {
+                float ratio = COVER_SIZE / (float) bm.getWidth();
+                Bitmap sbm = Bitmap.createScaledBitmap(bm, (int) (bm.getWidth() * ratio), (int) (bm.getHeight() * ratio), true);
+                if (sbm != bm)
+                    bm.recycle();
+                bm = sbm;
+                builder.compact.setImageViewBitmap(R.id.artwork, bm);
+                if (builder.big != null)
+                    builder.big.setImageViewBitmap(R.id.artwork, bm);
+            } else {
+                builder.setViewVisibility(R.id.artwork, View.GONE);
+            }
+        }
+
         return builder.build();
     }
 
     public void showNotification(boolean show, Intent intent) {
-        String title = intent.getStringExtra(TITLE);
-        String play = intent.getStringExtra(PLAYER);
-        boolean playing = intent.getBooleanExtra(PLAYING, false);
         NotificationManagerCompat nm = NotificationManagerCompat.from(this);
         if (!show) {
             stopForeground(false);
             nm.cancel(NOTIFICATION_TORRENT_ICON);
             notification = null;
         } else {
-            Notification n = buildNotification(title, play, playing);
+            Notification n = buildNotification(intent);
             if (notification == null)
                 startForeground(NOTIFICATION_TORRENT_ICON, n);
             else
