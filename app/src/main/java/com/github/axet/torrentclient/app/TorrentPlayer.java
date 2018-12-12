@@ -942,7 +942,7 @@ public class TorrentPlayer {
             @Override
             public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
                 if (playbackState == Player.STATE_READY) {
-                    ; // getDuration();
+                    notifyProgress(); // update artwork
                 }
                 if (playbackState == Player.STATE_ENDED)
                     next(playingIndex + 1);
@@ -981,6 +981,8 @@ public class TorrentPlayer {
     }
 
     public Bitmap getArtwork() {
+        if (player == null)
+            return null;
         TrackSelectionArray tt = player.getCurrentTrackSelections();
         if (tt == null)
             return null;
