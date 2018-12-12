@@ -22,6 +22,15 @@
 
     </LinearLayout>
 
+    <ImageView
+        android:id="@+id/artwork"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.1"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_image_black_24dp" />
+
     <android.support.v7.widget.RecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
@@ -96,5 +105,4 @@
             android:layout_gravity="center"
             android:text="16:00" />
     </LinearLayout>
-
 </RelativeLayout>

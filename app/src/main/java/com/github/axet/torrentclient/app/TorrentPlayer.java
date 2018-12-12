@@ -7,14 +7,20 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
+import com.github.axet.androidlibrary.app.RarSAF;
+import com.github.axet.androidlibrary.app.ZipSAF;
+import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.widgets.ProximityPlayer;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.PlayerActivity;
@@ -29,6 +35,8 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.audio.AudioAttributes;
+import com.google.android.exoplayer2.metadata.Metadata;
+import com.google.android.exoplayer2.metadata.id3.ApicFrame;
 import com.google.android.exoplayer2.source.ExtractorMediaSource;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -45,7 +53,6 @@ import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
 import com.google.android.exoplayer2.util.Util;
 
-import net.lingala.zip4j.core.NativeStorage;
 import net.lingala.zip4j.core.ZipFile;
 
 import org.apache.commons.io.IOUtils;
@@ -54,9 +61,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -64,6 +70,7 @@ import java.util.List;
 import de.innosystec.unrar.Archive;
 import de.innosystec.unrar.exception.RarException;
 import de.innosystec.unrar.rarfile.FileHeader;
+import de.innosystec.unrar.rarfile.HostSystem;
 import libtorrent.Libtorrent;
 
 public class TorrentPlayer {
@@ -113,7 +120,7 @@ public class TorrentPlayer {
 
         @Override
         public boolean supported(TorFile f) {
-            Uri u = storage.child(torrent.path, f.file.getPath());
+            Uri u = Storage.child(context, torrent.path, f.file.getPath());
             String s = u.getScheme();
             if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".rar");
@@ -133,13 +140,13 @@ public class TorrentPlayer {
         public ArrayList<ArchiveFile> list(TorFile f) {
             try {
                 ArrayList<ArchiveFile> ff = new ArrayList<>();
-                Uri u = storage.child(torrent.path, f.file.getPath());
+                Uri u = Storage.child(context, torrent.path, f.file.getPath());
                 String s = u.getScheme();
                 final Archive archive;
-                if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                    RarNativeStorageSAF local = new RarNativeStorageSAF(storage, torrent.path, u);
-                    archive = new Archive(new RarNativeStorageSAF(local));
-                } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+                if (s.equals(ContentResolver.SCHEME_CONTENT)) {
+                    RarSAF local = new RarSAF(context, torrent.path, u);
+                    archive = new Archive(new RarSAF(local));
+                } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                     File local = Storage.getFile(u);
                     archive = new Archive(new de.innosystec.unrar.NativeStorage(local));
                 } else {
@@ -153,42 +160,40 @@ public class TorrentPlayer {
                     ArchiveFile a = new ArchiveFile() {
                         @Override
                         public String getPath() {
-                            String s = header.getFileNameW();
-                            if (s == null || s.isEmpty())
-                                s = header.getFileNameString();
-                            return s;
+                            return getRarFileName(header);
                         }
 
                         @Override
-                        public InputStream open() {
-                            try {
-                                final PipedInputStream is = new PipedInputStream();
-                                final PipedOutputStream os = new PipedOutputStream(is);
-                                Thread thread = new Thread(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        try {
-                                            archive.extractFile(header, os);
-                                            os.flush();
-                                            os.close();
-                                        } catch (Exception e) {
-                                            throw new RuntimeException(e);
-                                        }
+                        public InputStream open() throws IOException {
+                            return new ParcelFileDescriptor.AutoCloseInputStream(new StorageProvider.ParcelInputStream() {
+                                @Override
+                                public void copy(OutputStream os) throws IOException {
+                                    try {
+                                        archive.extractFile(header, os);
+                                        os.close();
+                                    } catch (RarException e) {
+                                        throw new IOException(e);
                                     }
-                                }, "Write Archive File");
-                                thread.start();
-                                return is;
-                            } catch (Exception e) {
-                                throw new RuntimeException(e);
-                            }
+                                }
+
+                                @Override
+                                public long getStatSize() {
+                                    return header.getFullUnpackSize();
+                                }
+
+                                @Override
+                                public void close() throws IOException {
+                                    super.close();
+                                }
+                            });
                         }
 
                         @Override
-                        public void copy(OutputStream os) {
+                        public void copy(OutputStream os) throws IOException {
                             try {
                                 archive.extractFile(header, os);
                             } catch (RarException e) {
-                                throw new RuntimeException(e);
+                                throw new IOException(e);
                             }
                         }
 
@@ -223,7 +228,7 @@ public class TorrentPlayer {
 
         @Override
         public boolean supported(TorFile f) {
-            Uri u = storage.child(torrent.path, f.file.getPath());
+            Uri u = Storage.child(context, torrent.path, f.file.getPath());
             String s = u.getScheme();
             if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".zip");
@@ -243,14 +248,14 @@ public class TorrentPlayer {
         public ArrayList<ArchiveFile> list(TorFile f) {
             try {
                 ArrayList<ArchiveFile> ff = new ArrayList<>();
-                Uri u = storage.child(torrent.path, f.file.getPath());
+                Uri u = Storage.child(context, torrent.path, f.file.getPath());
                 String s = u.getScheme();
                 final ZipFile zip;
                 if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                    zip = new ZipFile(new ZipNativeStorageSAF(storage, torrent.path, u));
+                    zip = new ZipFile(new ZipSAF(context, torrent.path, u));
                 } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
                     File local = Storage.getFile(u);
-                    zip = new ZipFile(new NativeStorage(local));
+                    zip = new ZipFile(new net.lingala.zip4j.core.NativeStorage(local));
                 } else {
                     throw new Storage.UnknownUri();
                 }
@@ -305,6 +310,15 @@ public class TorrentPlayer {
     };
 
     Decoder[] DECODERS = new Decoder[]{RAR, ZIP};
+
+    public static String getRarFileName(FileHeader header) {
+        String s = header.getFileNameW();
+        if (s == null || s.isEmpty())
+            s = header.getFileNameString();
+        if (header.getHostOS().equals(HostSystem.win32))
+            s = s.replaceAll("\\\\", "/");
+        return s;
+    }
 
     public static String getType(PlayerFile f) {
         return Storage.getTypeByName(f.getName());
@@ -503,6 +517,11 @@ public class TorrentPlayer {
                 player.start();
             }
         }
+
+        @Override
+        public TrackSelectionArray getCurrentTrackSelections() {
+            return null; // TODO does MediaPlyer supports for artwork?
+        }
     }
 
     public static class EventListener implements Player.EventListener {
@@ -572,8 +591,8 @@ public class TorrentPlayer {
     }
 
     public static int compareFiles(String f1, String f2) { // can point to files only, no folders
-        List<String> s1 = TorrentApplication.splitPath(f1);
-        List<String> s2 = TorrentApplication.splitPath(f2);
+        List<String> s1 = new ArrayList<>(Arrays.asList(Storage.splitPath(f1)));
+        List<String> s2 = new ArrayList<>(Arrays.asList(Storage.splitPath(f2)));
 
         int c = Integer.valueOf(s1.size()).compareTo(s2.size());
         if (c != 0) { // not same folder, compare only parent folders
@@ -640,9 +659,9 @@ public class TorrentPlayer {
     public interface ArchiveFile {
         String getPath();
 
-        InputStream open();
+        InputStream open() throws IOException;
 
-        void copy(OutputStream os);
+        void copy(OutputStream os) throws IOException;
 
         long getLength();
     }
@@ -684,9 +703,9 @@ public class TorrentPlayer {
 
         public Uri getFile() {
             if (arch != null) { // archive file
-                return storage.child(torrent.path, arch.getPath());
+                return Storage.child(context, torrent.path, arch.getPath());
             } else { // local file
-                return storage.child(torrent.path, tor.file.getPath());
+                return Storage.child(context, torrent.path, tor.file.getPath());
             }
         }
 
@@ -933,7 +952,7 @@ public class TorrentPlayer {
             public void onPlayerError(ExoPlaybackException error) {
                 Log.d(TAG, "Playing error", error);
                 Exception e = error.getSourceException();
-                if (e != null && e instanceof UnrecognizedInputFormatException) {
+                if (e instanceof UnrecognizedInputFormatException) {
                     boolean p = player.getPlayWhenReady();
                     player.release();
                     player = new ExoMediaPlayer(context, trackSelector, u);
@@ -959,6 +978,30 @@ public class TorrentPlayer {
         };
         player.addListener(e);
         player.prepare(source);
+    }
+
+    public Bitmap getArtwork() {
+        TrackSelectionArray tt = player.getCurrentTrackSelections();
+        if (tt == null)
+            return null;
+        for (int i = 0; i < tt.length; i++) {
+            TrackSelection selection = tt.get(i);
+            if (selection != null) {
+                for (int j = 0; j < selection.length(); j++) {
+                    Metadata metadata = selection.getFormat(j).metadata;
+                    if (metadata != null) {
+                        for (int k = 0; k < metadata.length(); k++) {
+                            Metadata.Entry metadataEntry = metadata.get(k);
+                            if (metadataEntry instanceof ApicFrame) {
+                                byte[] data = ((ApicFrame) metadataEntry).pictureData;
+                                return BitmapFactory.decodeByteArray(data, 0, data.length);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     public void play(PlayerView view) {
@@ -1115,8 +1158,8 @@ public class TorrentPlayer {
             intent.putExtra("pos", player.getCurrentPosition());
             intent.putExtra("dur", getDuration());
             if (playingFile != null) {
-                List<String> ss = TorrentApplication.splitPath(playingFile.getName());
-                intent.putExtra("title", TorrentApplication.DOTSLASH + ss.get(ss.size() - 1));
+                String[] ss = Storage.splitPath(playingFile.getName());
+                intent.putExtra("title", TorrentApplication.DOTSLASH + ss[ss.length - 1]);
             }
         }
         return intent;
@@ -1128,7 +1171,7 @@ public class TorrentPlayer {
         context.sendBroadcast(intent);
     }
 
-    Intent notifyProgressIntent() {
+    public Intent notifyProgressIntent() {
         Intent intent = notify(PLAYER_PROGRESS);
         if (player != null)
             intent.putExtra("play", isPlaying() || next != null);

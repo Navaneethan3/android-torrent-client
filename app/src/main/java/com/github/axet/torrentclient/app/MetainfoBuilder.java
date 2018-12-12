@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import libtorrent.Buffer;
 
 public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
-
     Uri parent;
     Uri u;
     Storage storage;
@@ -40,7 +39,7 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
     }
 
     void walk(Uri root, Uri u) {
-        ArrayList<Storage.Node> nn = storage.walk(root, u);
+        ArrayList<Storage.Node> nn = Storage.walk(storage.getContext(), root, u);
         for (Storage.Node n : nn) {
             if (n.uri.equals(u))
                 continue;
@@ -67,14 +66,14 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
 
     @Override
     public String name() {
-        return storage.getName(u);
+        return Storage.getName(storage.getContext(), u);
     }
 
     @Override
     public long readFileAt(String path, Buffer buf, long off) throws Exception {
         String s = u.getScheme();
-        if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-            Uri u = storage.child(this.u, path);
+        if (s.equals(ContentResolver.SCHEME_CONTENT)) {
+            Uri u = Storage.child(storage.getContext(), this.u, path);
             ParcelFileDescriptor fd = resolver.openFileDescriptor(u, "rw"); // rw to make it file request (r or w can be a pipes)
             FileInputStream fis = new FileInputStream(fd.getFileDescriptor());
             FileChannel c = fis.getChannel();
@@ -86,7 +85,7 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
             bb.flip();
             buf.write(bb.array(), 0, l);
             return l;
-        } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+        } else if (s.equals(ContentResolver.SCHEME_FILE)) {
             File f = new File(Storage.getFile(parent), path);
             RandomAccessFile r = new RandomAccessFile(f, "r");
             r.seek(off);

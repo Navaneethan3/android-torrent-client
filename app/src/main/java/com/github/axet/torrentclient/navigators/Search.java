@@ -29,9 +29,11 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.app.SuperUser;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
 import com.github.axet.androidlibrary.widgets.CacheImagesListAdapter;
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
@@ -415,13 +417,12 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         void update(String html);
     }
 
-
     public void Post(final Throwable e) {
         Log.e(TAG, "Error", e);
         handler.post(new Runnable() {
             @Override
             public void run() {
-                Error(MainActivity.toMessage(e));
+                Error(ErrorDialog.toMessage(e));
             }
         });
     }
@@ -438,7 +439,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     public void Error(final Throwable e) {
         Log.e(TAG, "Error", e);
         if (!main.isFinishing() && main.active(this)) {
-            error = main.Error(MainActivity.toMessage(e)); // log exception
+            error = ErrorDialog.Error(main, ErrorDialog.toMessage(e)); // log exception
             error.setOnDismissListener(new DialogInterface.OnDismissListener() {
                 @Override
                 public void onDismiss(DialogInterface dialog) {
@@ -446,14 +447,14 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 }
             });
         } else {
-            message.add(MainActivity.toMessage(e));
+            message.add(ErrorDialog.toMessage(e));
             main.updateUnread();
         }
     }
 
     public void Error(String msg) {
         if (!main.isFinishing() && main.active(this)) {
-            error = main.Error(msg);
+            error = ErrorDialog.Error(main, msg);
             error.setOnDismissListener(new DialogInterface.OnDismissListener() {
                 @Override
                 public void onDismiss(DialogInterface dialog) {

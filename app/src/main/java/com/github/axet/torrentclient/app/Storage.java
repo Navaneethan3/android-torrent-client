@@ -89,6 +89,9 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     Handler handler;
 
+    WifiReceiver wifiReciver;
+    WifiManager.MulticastLock mcastLock;
+
     // refresh title
     Runnable refresh;
 
@@ -172,8 +175,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                             Log.d(TAG, "torrent not found: " + magnetHash(s));
                         } else {
                             if (Libtorrent.metaTorrent(tt.t)) {
-                                Uri f = child(tt.path, tt.name());
-                                delete(f);
+                                Uri f = child(context, tt.path, tt.name());
+                                delete(context, f);
                             }
                             remove(tt);
                             Log.d(TAG, "torrent removed: " + magnetHash(s));
@@ -185,9 +188,6 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             context.sendBroadcast(intent1);
         }
     };
-
-    WifiReceiver wifiReciver;
-    WifiManager.MulticastLock mcastLock;
 
     public static String magnetName(String m) {
         UrlQuerySanitizer q = new UrlQuerySanitizer();
@@ -266,30 +266,12 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         return null;
     }
 
-    public static void migrateLocalStorageDialog(Context context, final Handler handler, final Storage storage) {
-        int dp10 = ThemeUtils.dp2px(context, 10);
-        ProgressBar progress = new ProgressBar(context);
-        progress.setIndeterminate(true);
-        progress.setPadding(dp10, dp10, dp10, dp10);
-        AlertDialog.Builder b = new AlertDialog.Builder(context);
-        b.setTitle(R.string.migrating_data);
-        b.setView(progress);
-        b.setCancelable(false);
-        final AlertDialog dialog = b.create();
-        final Thread thread = new Thread("Migrate") {
-            @Override
-            public void run() {
-                storage.migrateLocalStorage();
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        dialog.cancel();
-                    }
-                });
-            }
-        };
-        dialog.show();
-        thread.start();
+    public static boolean isSame(Uri u1, Uri u2) {
+        String s1 = u1.getScheme();
+        String s2 = u2.getScheme();
+        if (!s1.equals(s2))
+            return false;
+        return u1.equals(u2);
     }
 
     public static class Torrent {
@@ -432,13 +414,13 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 libtorrent.File f = Libtorrent.torrentFiles(t, k);
                 if (f.getBytesCompleted() != 0) {
                     String s = path.getScheme();
-                    if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+                    if (s.equals(ContentResolver.SCHEME_CONTENT)) {
                         Uri file = Storage.getDocumentChild(context, path, f.getPath());
                         DocumentFile m = Storage.getDocumentFile(context, file);
                         if (!m.exists() || m.length() == 0) {
                             return true;
                         }
-                    } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+                    } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                         File file = new File(Storage.getFile(path), f.getPath());
                         if (!file.exists() || file.length() == 0) {
                             return true;
@@ -451,7 +433,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         public boolean readonly() {
             String s = path.getScheme();
-            if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+            if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
                 return Storage.isEjected(context, path, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 if (Libtorrent.metaTorrent(t) && completed()) {
@@ -633,7 +615,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
                     tt.done = o.optBoolean("done", false);
 
-                    if (ejected(tt.path)) {
+                    if (ejected(context, tt.path)) {
                         tt.ejected = true;
                     } else {
                         if (tt.altered()) {
@@ -869,6 +851,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         return permitted(context, PERMISSIONS_RW);
     }
 
+    @Override
     public File fallbackStorage() {
         File internal = getLocalInternal();
 
@@ -923,14 +906,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             return Uri.fromFile(super.getStoragePath(f));
     }
 
-    public static boolean isSame(Uri u1, Uri u2) {
-        String s1 = u1.getScheme();
-        String s2 = u2.getScheme();
-        if (!s1.equals(s2))
-            return false;
-        return u1.equals(u2);
-    }
-
+    @Override
     public void migrateLocalStorage() {
         File l = getLocalStorage();
         Uri t = getStoragePath();
@@ -945,15 +921,16 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         migrateFiles();
     }
 
+    @Override
     public boolean isLocalStorage(Uri u) {
         String s = u.getScheme();
-        if (!s.startsWith(ContentResolver.SCHEME_FILE))
+        if (!s.equals(ContentResolver.SCHEME_FILE))
             return false;
         File f = Storage.getFile(u);
         String p = f.getPath();
         File l1 = getLocalInternal();
         File l2 = getLocalExternal();
-        if (l2 != null && p.startsWith(l2.getPath()))
+        if (l2 != null && relative(l2.getPath(), p) != null)
             return true;
         if (Build.VERSION.SDK_INT >= 19) {
             File[] ff = getContext().getExternalFilesDirs("");
@@ -961,12 +938,12 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 for (File l : ff) {
                     if (l == null)
                         continue;
-                    if (p.startsWith(l.getPath()))
+                    if (relative(l.getPath(), p) != null)
                         return true;
                 }
             }
         }
-        if (p.startsWith(l1.getPath()))
+        if (relative(l1.getPath(), p) != null)
             return true;
         return false;
     }
@@ -979,7 +956,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         for (int i = 0; i < torrents.size(); i++) {
             Torrent torrent = torrents.get(i);
             String ts = torrent.path.getScheme();
-            if (ts.startsWith(ContentResolver.SCHEME_FILE)) { // only migrate files torrents
+            if (ts.equals(ContentResolver.SCHEME_FILE)) { // only migrate files torrents
                 String tf = torrent.path.getPath(); // torrent file
                 if (isLocalStorage(torrent.path)) { // only migrate torrent from local storage
                     Libtorrent.stopTorrent(torrent.t);
@@ -987,8 +964,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     File f = new File(tf, name);
                     touch = true;
                     if (f.exists()) {
-                        Uri t = migrate(f, dir);
-                        String r = getName(t);
+                        Uri t = migrate(context, f, dir);
+                        String r = getName(context, t);
                         if (!r.equals(name)) { // target name changed update torrent meta or pause it
                             Libtorrent.torrentRename(torrent.t, r);
                             torrent.check = true;
@@ -1022,7 +999,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             return;
 
         for (File f : ff) {
-            migrate(f, dir); // move file and sub dirs
+            migrate(context, f, dir); // move file and sub dirs
         }
     }
 
@@ -1057,7 +1034,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public String formatHeader() {
         Uri f = getStoragePath();
-        long free = getFree(f);
+        long free = getFree(context, f);
         return TorrentApplication.formatFree(context, free, downloaded.getCurrentSpeed(), uploaded.getCurrentSpeed());
     }
 
@@ -1112,8 +1089,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 size += f.getLength();
                 String s = t.path.getScheme();
                 if (s.equals(ContentResolver.SCHEME_CONTENT)) {
-                    Uri file = child(t.path, f.getPath());
-                    size -= getLength(file);
+                    Uri file = child(context, t.path, f.getPath());
+                    size -= getLength(context, file);
                 } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                     File file = new File(Storage.getFile(t.path), f.getPath());
                     size -= file.length();
@@ -1184,9 +1161,9 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public void createZeroLengthFile(String hash, String path) throws Exception {
         Torrent t = hashs.get(hash);
         String s = t.path.getScheme();
-        if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-            createFile(t.path, path);
-        } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+        if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
+            createFile(context, t.path, path);
+        } else if (s.equals(ContentResolver.SCHEME_FILE)) {
             File ff = new File(Storage.getFile(t.path), path);
             ff.createNewFile();
         } else {
@@ -1201,9 +1178,9 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             t = hashs.get(hash);
         }
         String s = t.path.getScheme();
-        if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+        if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
             try {
-                Uri u = child(t.path, path);
+                Uri u = child(context, t.path, path);
                 ByteBuffer bb = ByteBuffer.allocate((int) buf.length());
                 long l;
                 try {
@@ -1230,13 +1207,13 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 return l;
             } catch (IOException | IllegalArgumentException e) {
                 Uri root = DocumentsContract.buildDocumentUriUsingTree(t.path, DocumentsContract.getTreeDocumentId(t.path));
-                if (!exists(root)) {
+                if (!exists(context, root)) {
                     t.ejected = true;
                     t.stop();
                 }
                 throw e;
             }
-        } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+        } else if (s.equals(ContentResolver.SCHEME_FILE)) {
             File p = Storage.getFile(t.path);
             try {
                 File f = new File(p, path);
@@ -1275,8 +1252,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         }
         try {
             String s = t.path.getScheme();
-            if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                Uri u = createFile(t.path, path);
+            if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
+                Uri u = createFile(context, t.path, path);
                 ParcelFileDescriptor fd = resolver.openFileDescriptor(u, "rw");
                 FileOutputStream fos = new FileOutputStream(fd.getFileDescriptor());
                 FileChannel c = fos.getChannel();
@@ -1287,7 +1264,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 fos.close(); // c will be closed, fd is not
                 fd.close();
                 return l;
-            } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+            } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 File f = new File(Storage.getFile(t.path), path);
                 File p = f.getParentFile();
                 if (!p.exists() && !p.mkdirs())
@@ -1318,10 +1295,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         }
         try {
             String s = t.path.getScheme();
-            if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                Uri u = createFile(t.path, path);
-                delete(u);
-            } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+            if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
+                Uri u = createFile(context, t.path, path);
+                delete(context, u);
+            } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 File f = new File(Storage.getFile(t.path), path);
                 delete(f);
             } else {
@@ -1343,10 +1320,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         }
         try {
             String s = t.path.getScheme();
-            if (Build.VERSION.SDK_INT >= 21 && s.startsWith(ContentResolver.SCHEME_CONTENT)) {
-                Uri u = child(t.path, s1);
-                rename(u, s2);
-            } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+            if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
+                Uri u = child(context, t.path, s1);
+                rename(context, u, s2);
+            } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 File f1 = new File(Storage.getFile(t.path), s1);
                 File f2 = new File(Storage.getFile(t.path), s2);
                 f1.renameTo(f2);

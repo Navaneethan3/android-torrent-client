@@ -7,13 +7,13 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Environment;
 import android.os.Handler;
-import android.support.v4.app.NotificationManagerCompat;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.MainApplication;
+import com.github.axet.androidlibrary.app.NotificationManagerCompat;
 import com.github.axet.androidlibrary.widgets.NotificationChannelCompat;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.torrentclient.R;
@@ -78,10 +78,6 @@ public class TorrentApplication extends MainApplication {
             return def;
         }
         return path;
-    }
-
-    public static List<String> splitPath(String s) {
-        return new ArrayList<>(Arrays.asList(s.split("[//\\\\]")));
     }
 
     public static String formatFree(Context context, long free, long d, long u) {

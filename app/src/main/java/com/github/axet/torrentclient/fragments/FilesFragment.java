@@ -13,6 +13,7 @@ import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.TreeListView;
 import com.github.axet.androidlibrary.widgets.TreeRecyclerView;
@@ -368,7 +369,7 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
             @Override
             public void onClick(View v) {
                 if (!Libtorrent.downloadMetadata(t)) {
-                    ((MainActivity) getActivity()).Error(Libtorrent.error());
+                    ErrorDialog.Error(getActivity(), Libtorrent.error());
                     return;
                 }
             }

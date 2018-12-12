@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.Storage;
@@ -43,7 +44,7 @@ public class OpenIntentDialogFragment extends DialogFragment {
     public void onStart() {
         super.onStart();
 
-        final MainActivity activity = (MainActivity) getActivity();
+        final MainActivity main = (MainActivity) getActivity();
 
         t = new Thread(new Runnable() {
             @Override
@@ -51,12 +52,12 @@ public class OpenIntentDialogFragment extends DialogFragment {
                 try {
                     openURL(getArguments().getString("url"));
                 } catch (final RuntimeException e) {
-                    activity.Post(e);
+                    ErrorDialog.Post(main, e);
                 }
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
-                        if (activity.isFinishing())
+                        if (main.isFinishing())
                             return;
                         dismissAllowingStateLoss(); //  Can not perform this action after onSaveInstanceState
                     }
