@@ -298,6 +298,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
                 if (sbm != bm)
                     bm.recycle();
                 bm = sbm;
+                builder.setViewVisibility(R.id.artwork, View.VISIBLE);
                 builder.compact.setImageViewBitmap(R.id.artwork, bm);
                 if (builder.big != null)
                     builder.big.setImageViewBitmap(R.id.artwork, bm);
