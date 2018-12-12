@@ -131,6 +131,7 @@
                 android:id="@+id/artwork"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:adjustViewBounds="true"
                 android:alpha="0.1"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_image_black_24dp" />
