@@ -63,7 +63,7 @@
             android:layout_height="wrap_content">
 
             <LinearLayout
-                android:id="@+id/notification_player_ll"
+                android:id="@+id/notification_player_panel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="true"
@@ -93,10 +93,10 @@
                 android:id="@+id/artwork"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignLeft="@id/notification_player_ll"
-                android:layout_alignTop="@id/notification_player_ll"
-                android:layout_alignRight="@id/notification_player_ll"
-                android:layout_alignBottom="@id/notification_player_ll"
+                android:layout_alignLeft="@id/notification_player_panel"
+                android:layout_alignTop="@id/notification_player_panel"
+                android:layout_alignRight="@id/notification_player_panel"
+                android:layout_alignBottom="@id/notification_player_panel"
                 android:alpha="0.1"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_image_black_24dp" />
