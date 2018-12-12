@@ -96,7 +96,7 @@
                 android:layout_alignRight="@id/notification_player_ll"
                 android:layout_alignBottom="@id/notification_player_ll"
                 android:alpha="0.1"
-                android:scaleType="fitCenter"
+                android:scaleType="centerCrop"
                 android:src="@drawable/ic_image_black_24dp" />
         </RelativeLayout>
     </LinearLayout>
