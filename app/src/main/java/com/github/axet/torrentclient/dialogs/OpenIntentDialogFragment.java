@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.DialogFragmentCompat;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -29,16 +30,10 @@ import java.net.URLConnection;
 import java.net.URLDecoder;
 import java.nio.charset.Charset;
 
-public class OpenIntentDialogFragment extends DialogFragment {
+public class OpenIntentDialogFragment extends DialogFragmentCompat {
 
     Handler handler = new Handler();
     Thread t;
-
-    @Override
-    public void onDismiss(DialogInterface dialog) {
-        super.onDismiss(dialog);
-        final Activity activity = getActivity();
-    }
 
     @Override
     public void onStart() {
@@ -158,13 +153,10 @@ public class OpenIntentDialogFragment extends DialogFragment {
                 throw new RuntimeException(e);
             }
         }
-
-        return;
     }
 
-    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View createView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         ProgressBar view = new ProgressBar(inflater.getContext());
         view.setIndeterminate(true);
 

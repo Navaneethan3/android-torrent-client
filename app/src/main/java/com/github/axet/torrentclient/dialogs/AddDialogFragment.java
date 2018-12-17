@@ -1,7 +1,6 @@
 package com.github.axet.torrentclient.dialogs;
 
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.ContentResolver;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -9,7 +8,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
-import android.support.v4.app.DialogFragment;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.DividerItemDecoration;
@@ -21,6 +19,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.widgets.DialogFragmentCompat;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
@@ -38,7 +37,7 @@ import java.util.ArrayList;
 
 import libtorrent.Libtorrent;
 
-public class AddDialogFragment extends DialogFragment implements MainActivity.TorrentFragmentInterface {
+public class AddDialogFragment extends DialogFragmentCompat implements MainActivity.TorrentFragmentInterface {
     public static final int RESULT_FILE = 1;
 
     View v;
@@ -106,34 +105,12 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
     }
 
     @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
+    public AlertDialog onCreateDialog(Bundle savedInstanceState) {
         result.t = getArguments().getLong("torrent");
         result.hash = getArguments().getString("hash");
         result.path = Uri.parse(getArguments().getString("path"));
 
-        AlertDialog.Builder b = new AlertDialog.Builder(getActivity())
-                .setPositiveButton(android.R.string.ok,
-                        new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int whichButton) {
-                                getArguments().putLong("torrent", -1);
-                                result.ok = true;
-                                dialog.dismiss();
-                            }
-                        }
-                )
-                .setNegativeButton(android.R.string.cancel,
-                        new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int whichButton) {
-                                dialog.dismiss();
-                            }
-                        }
-                )
-                .setTitle(R.string.add_torrent)
-                .setView(createView(LayoutInflater.from(getContext()), null, savedInstanceState));
-
-        builder(b);
-
-        final AlertDialog d = b.create();
+        final AlertDialog d = super.onCreateDialog(savedInstanceState);
         d.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override
             public void onShow(DialogInterface dialog) {
@@ -148,21 +125,29 @@ public class AddDialogFragment extends DialogFragment implements MainActivity.To
         return d;
     }
 
-    void builder(AlertDialog.Builder b) {
-    }
-
-    @Nullable
     @Override
-    public View getView() {
-        return null;
+    public void onCreateDialog(AlertDialog.Builder builder, Bundle savedInstanceState) {
+        super.onCreateDialog(builder, savedInstanceState);
+        builder.setPositiveButton(android.R.string.ok,
+                new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int whichButton) {
+                        getArguments().putLong("torrent", -1);
+                        result.ok = true;
+                        dialog.dismiss();
+                    }
+                }
+        );
+        builder.setNegativeButton(android.R.string.cancel,
+                new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int whichButton) {
+                        dialog.dismiss();
+                    }
+                }
+        );
+        builder.setTitle(R.string.add_torrent);
     }
 
-    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return v;
-    }
-
     public View createView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         header = inflater.inflate(R.layout.torrent_add, container, false);
 
