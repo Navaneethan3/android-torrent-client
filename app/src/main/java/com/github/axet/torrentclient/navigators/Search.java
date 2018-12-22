@@ -29,7 +29,6 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.github.axet.androidlibrary.app.SuperUser;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
 import com.github.axet.androidlibrary.widgets.CacheImagesListAdapter;
@@ -46,7 +45,6 @@ import com.github.axet.torrentclient.dialogs.BrowserDialogFragment;
 import com.github.axet.torrentclient.dialogs.LoginDialogFragment;
 import com.github.axet.torrentclient.net.HttpProxyClient;
 
-import org.apache.commons.io.IOUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.jsoup.Jsoup;
@@ -1228,14 +1226,13 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         for (int i = 0; i < 3; i++) {
             try {
                 HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
-                w.download();
                 if (w.getError() != null)
                     throw new RuntimeException(w.getError() + " : " + w.getUrl());
-                byte[] buf = w.getBuf();
-                FileOutputStream out = new FileOutputStream(f);
-                IOUtils.write(buf, out);
-                out.close();
-                return BitmapFactory.decodeStream(new FileInputStream(f));
+                Bitmap bm = CacheImagesAdapter.createThumbnail(w.getInputStream());
+                FileOutputStream os = new FileOutputStream(f);
+                bm.compress(Bitmap.CompressFormat.PNG, 100, os);
+                os.close();
+                return bm;
             } catch (IOException | RuntimeException e) {
                 Log.e(TAG, "DownloadImageTask", e);
                 try {
