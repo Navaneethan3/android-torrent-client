@@ -7,7 +7,6 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TabLayout;
-import android.support.v4.app.DialogFragment;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentPagerAdapter;
@@ -19,6 +18,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
 
+import com.github.axet.androidlibrary.widgets.DialogFragmentCompat;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.fragments.DetailsFragment;
@@ -30,9 +30,8 @@ import java.util.Map;
 
 import libtorrent.Libtorrent;
 
-public class TorrentDialogFragment extends DialogFragment implements MainActivity.TorrentFragmentInterface {
+public class TorrentDialogFragment extends DialogFragmentCompat implements MainActivity.TorrentFragmentInterface {
     ViewPager pager;
-    View v;
     Button play;
 
     public static class TorrentPagerAdapter extends FragmentPagerAdapter {
@@ -149,26 +148,10 @@ public class TorrentDialogFragment extends DialogFragment implements MainActivit
     }
 
     @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        final AlertDialog d = new AlertDialog.Builder(getActivity())
-                .setNeutralButton(buttonText(), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                    }
-                })
-                .setPositiveButton(getContext().getString(R.string.close),
-                        new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int whichButton) {
-                                dialog.dismiss();
-                            }
-                        }
-                )
-                .setView(createView(LayoutInflater.from(getContext()), null, savedInstanceState))
-                .create();
-
+    public AlertDialog onCreateDialog(Bundle savedInstanceState) {
+        final AlertDialog d = super.onCreateDialog(savedInstanceState);
         Window w = d.getWindow();
         MainActivity.showLocked(w);
-
         d.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override
             public void onShow(DialogInterface dialog) {
@@ -196,6 +179,23 @@ public class TorrentDialogFragment extends DialogFragment implements MainActivit
         return d;
     }
 
+    @Override
+    public void onCreateDialog(AlertDialog.Builder builder, Bundle savedInstanceState) {
+        super.onCreateDialog(builder, savedInstanceState);
+        builder.setNeutralButton(buttonText(), new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+            }
+        });
+        builder.setPositiveButton(getContext().getString(R.string.close),
+                new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int whichButton) {
+                        dialog.dismiss();
+                    }
+                }
+        );
+    }
+
     int buttonText() {
         long t = getArguments().getLong("torrent");
         int s = Libtorrent.torrentStatus(t);
@@ -210,18 +210,7 @@ public class TorrentDialogFragment extends DialogFragment implements MainActivit
         }
     }
 
-    @Nullable
     @Override
-    public View getView() {
-        return null;
-    }
-
-    @Nullable
-    @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return v;
-    }
-
     public View createView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         v = inflater.inflate(R.layout.torrent_dialog, container);
 
