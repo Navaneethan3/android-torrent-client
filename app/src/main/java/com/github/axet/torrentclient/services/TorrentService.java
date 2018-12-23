@@ -25,6 +25,7 @@ import android.view.View;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.app.NotificationManagerCompat;
+import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ProximityShader;
 import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
@@ -35,13 +36,11 @@ import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 
-public class TorrentService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class TorrentService extends Service {
     public static final String TAG = TorrentService.class.getSimpleName();
 
     public static final int NOTIFICATION_TORRENT_ICON = 1;
     public static final int NOTIFICATION_DOWNLOAD_ICON = 10; // 10 + number of torrents
-
-    public static final int COVER_SIZE = 128;
 
     public static String TITLE = "TITLE";
     public static String PLAYER = "player";
@@ -175,9 +174,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         }
 
         showNotification(true, createIntent(getString(R.string.tap_restart), "", false));
-
-        SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-        shared.registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
@@ -236,9 +232,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         }
 
         headset(false, false);
-
-        SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(this);
-        shared.unregisterOnSharedPreferenceChangeListener(this);
     }
 
     @SuppressLint("RestrictedApi")
@@ -293,7 +286,7 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
         if (app.player != null) {
             Bitmap bm = app.player.getArtwork();
             if (bm != null) {
-                float ratio = COVER_SIZE / (float) bm.getWidth();
+                float ratio = CacheImagesAdapter.COVER_SIZE / (float) bm.getWidth();
                 Bitmap sbm = Bitmap.createScaledBitmap(bm, (int) (bm.getWidth() * ratio), (int) (bm.getHeight() * ratio), true);
                 if (sbm != bm)
                     bm.recycle();
@@ -396,12 +389,6 @@ public class TorrentService extends Service implements SharedPreferences.OnShare
             pause.send();
         } catch (PendingIntent.CanceledException e) {
             Log.d(TAG, "canceled expcetion", e);
-        }
-    }
-
-    @Override
-    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals(TorrentApplication.PREFERENCE_THEME)) {
         }
     }
 }
