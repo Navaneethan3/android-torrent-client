@@ -1,15 +1,19 @@
 package com.github.axet.torrentclient.services;
 
 import android.content.ContentResolver;
+import android.content.Context;
+import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.CancellationSignal;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
+import android.support.v4.provider.DocumentFile;
 import android.webkit.MimeTypeMap;
 
 import com.github.axet.androidlibrary.services.FileProvider;
@@ -57,6 +61,40 @@ public class TorrentContentProvider extends StorageProvider {
     public static String getTypeByPath(String filePath) {
         String ext = MimeTypeMap.getFileExtensionFromUrl(Uri.encode(filePath));
         return Storage.getTypeByName(ext);
+    }
+
+    public static Intent openFolderIntent(Context context, Storage.Torrent t) {
+        Uri u = t.path;
+        String s = u.getScheme();
+        if (s.equals(ContentResolver.SCHEME_FILE)) {
+            File f = Storage.getFile(u);
+            File n = new File(f, t.name());
+            if (n.exists() && n.isDirectory())
+                u = Uri.fromFile(n);
+        } else if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
+            Uri doc = Storage.getDocumentChild(context, u, t.name());
+            DocumentFile file = Storage.getDocumentFile(context, doc);
+            if (file.exists() && file.isDirectory())
+                u = file.getUri();
+        } else {
+            throw new Storage.UnknownUri();
+        }
+        return openFolderIntent(context, u);
+    }
+
+    public static Intent openFolderIntent(Context context, Uri uri) {
+        String s = uri.getScheme();
+        if (s.equals(ContentResolver.SCHEME_FILE)) {
+            return TorrentContentProvider.openFolderIntent(context, uri); // file:// only method
+        } else if (s.equals(ContentResolver.SCHEME_CONTENT)) {
+            return TorrentContentProvider.openFolderIntent23(context, uri);
+        } else {
+            throw new Storage.UnknownUri();
+        }
+    }
+
+    public static boolean isFolderCallable(Context context, Intent intent) {
+        return TorrentContentProvider.isFolderCallable(context, intent, TorrentContentProvider.getProvider().getAuthority());
     }
 
     public Uri getUriForFile(String hash, String file) {

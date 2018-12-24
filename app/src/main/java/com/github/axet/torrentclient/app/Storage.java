@@ -28,9 +28,11 @@ import android.widget.ProgressBar;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.services.WifiReceiver;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
+import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.github.axet.torrentclient.services.TorrentService;
 import com.github.axet.wget.SpeedInfo;
 
@@ -1377,5 +1379,23 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             hashs.put(tt.hash, tt);
             return tt;
         }
+    }
+
+    public void checkTorrent(long t) {
+        if (Libtorrent.torrentStatus(t) == Libtorrent.StatusChecking) {
+            Libtorrent.stopTorrent(t);
+            Toast.makeText(context, R.string.stop_checking, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Storage.Torrent tt = find(t);
+        if (tt == null) // new created temporary torrents has no storage
+            Libtorrent.checkTorrent(t);
+        else
+            tt.check();
+        Toast.makeText(context, R.string.start_checking, Toast.LENGTH_SHORT).show();
+    }
+
+    public Intent openFolderIntent(long t) {
+        return TorrentContentProvider.openFolderIntent(context, find(t));
     }
 }

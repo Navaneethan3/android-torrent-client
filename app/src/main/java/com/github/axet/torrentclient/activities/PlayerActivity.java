@@ -20,13 +20,6 @@ public class PlayerActivity extends AppCompatFullscreenThemeActivity {
     public static String RESUME = PlayerActivity.class.getCanonicalName() + ".RESUME";
 
     public PlayerView exoplayer;
-    Runnable mHideRunnable = new Runnable() {
-        @Override
-        public void run() {
-            setFullscreen(true);
-        }
-    };
-
     TorrentPlayer.Receiver playerReceiver;
     long playerTorrent;
     View close;
@@ -34,6 +27,13 @@ public class PlayerActivity extends AppCompatFullscreenThemeActivity {
     View frame;
     TorrentPlayer player;
     int playingIndex;
+
+    Runnable mHideRunnable = new Runnable() {
+        @Override
+        public void run() {
+            setFullscreen(true);
+        }
+    };
 
     public static void startActivity(Context context) {
         Intent intent = new Intent(context, PlayerActivity.class);
