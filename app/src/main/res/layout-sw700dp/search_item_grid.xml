@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="150dp"
     android:layout_height="190dp"
     android:orientation="vertical"
@@ -15,7 +16,7 @@
         <ImageView
             android:id="@+id/search_item_image"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_gravity="center"
             android:src="@drawable/ic_crop_original_black_24dp" />
 
@@ -45,12 +46,13 @@
             android:textColor="?attr/titleColor" />
     </com.github.axet.androidlibrary.widgets.TextMax>
 
-    <org.apmem.tools.layouts.FlowLayout
+    <com.google.android.flexbox.FlexboxLayout
         android:id="@+id/search_item_flow"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:layout_gravity="center"
+        android:orientation="horizontal"
+        app:flexWrap="wrap">
 
         <ImageView
             android:id="@+id/search_item_fav"
@@ -114,6 +116,6 @@
             android:paddingLeft="5dp"
             android:text="Leech: 222"
             android:textSize="12sp" />
-    </org.apmem.tools.layouts.FlowLayout>
+    </com.google.android.flexbox.FlexboxLayout>
 
 </LinearLayout>

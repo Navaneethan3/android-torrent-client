@@ -1228,7 +1228,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
                 if (w.getError() != null)
                     throw new RuntimeException(w.getError() + " : " + w.getUrl());
-                Bitmap bm = CacheImagesAdapter.createThumbnail(w.getInputStream());
+                Bitmap bm = CacheImagesAdapter.createScaled(w.getInputStream());
                 FileOutputStream os = new FileOutputStream(f);
                 bm.compress(Bitmap.CompressFormat.PNG, 100, os);
                 os.close();

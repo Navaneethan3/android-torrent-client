@@ -85,7 +85,7 @@ public class TorrentContentProvider extends StorageProvider {
     public static Intent openFolderIntent(Context context, Uri uri) {
         String s = uri.getScheme();
         if (s.equals(ContentResolver.SCHEME_FILE)) {
-            return TorrentContentProvider.openFolderIntent(context, uri); // file:// only method
+            return StorageProvider.openFolderIntent(context, uri); // file:// only method
         } else if (s.equals(ContentResolver.SCHEME_CONTENT)) {
             return TorrentContentProvider.openFolderIntent23(context, uri);
         } else {
