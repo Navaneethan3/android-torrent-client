@@ -11,22 +11,15 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.AppCompatFullscreenThemeActivity;
 import com.github.axet.torrentclient.R;
+import com.github.axet.androidlibrary.app.MediaPlayerCompat;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
-import com.google.android.exoplayer2.ui.PlayerView;
 
 public class PlayerActivity extends AppCompatFullscreenThemeActivity {
     public static String CLOSE = PlayerActivity.class.getCanonicalName() + ".CLOSE";
     public static String RESUME = PlayerActivity.class.getCanonicalName() + ".RESUME";
 
-    public PlayerView exoplayer;
-    Runnable mHideRunnable = new Runnable() {
-        @Override
-        public void run() {
-            setFullscreen(true);
-        }
-    };
-
+    public MediaPlayerCompat.PlayerView exoplayer;
     TorrentPlayer.Receiver playerReceiver;
     long playerTorrent;
     View close;
@@ -34,6 +27,13 @@ public class PlayerActivity extends AppCompatFullscreenThemeActivity {
     View frame;
     TorrentPlayer player;
     int playingIndex;
+
+    Runnable mHideRunnable = new Runnable() {
+        @Override
+        public void run() {
+            setFullscreen(true);
+        }
+    };
 
     public static void startActivity(Context context) {
         Intent intent = new Intent(context, PlayerActivity.class);
@@ -80,7 +80,7 @@ public class PlayerActivity extends AppCompatFullscreenThemeActivity {
         playingIndex = player.getPlaying();
 
         frame = findViewById(R.id.player_frame);
-        exoplayer = (PlayerView) findViewById(R.id.fullscreen_content);
+        exoplayer = (MediaPlayerCompat.PlayerView) findViewById(R.id.fullscreen_content);
         close = findViewById(R.id.player_close);
         controls = findViewById(R.id.player_controls);
 

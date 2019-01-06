@@ -286,11 +286,7 @@ public class TorrentService extends Service {
         if (app.player != null) {
             Bitmap bm = app.player.getArtwork();
             if (bm != null) {
-                float ratio = CacheImagesAdapter.COVER_SIZE / (float) bm.getWidth();
-                Bitmap sbm = Bitmap.createScaledBitmap(bm, (int) (bm.getWidth() * ratio), (int) (bm.getHeight() * ratio), true);
-                if (sbm != bm)
-                    bm.recycle();
-                bm = sbm;
+                bm = CacheImagesAdapter.createThumbnail(bm);
                 builder.setViewVisibility(R.id.artwork, View.VISIBLE);
                 builder.setImageViewBitmap(R.id.artwork, bm);
             } else {

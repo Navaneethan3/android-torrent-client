@@ -156,40 +156,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         context.startActivity(i);
     }
 
-    public static Intent openFolderIntent(Context context, Storage.Torrent t) {
-        Uri u = t.path;
-        String s = u.getScheme();
-        if (s.equals(ContentResolver.SCHEME_FILE)) {
-            File f = Storage.getFile(u);
-            File n = new File(f, t.name());
-            if (n.exists() && n.isDirectory())
-                u = Uri.fromFile(n);
-        } else if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
-            Uri doc = Storage.getDocumentChild(context, u, t.name());
-            DocumentFile file = Storage.getDocumentFile(context, doc);
-            if (file.exists() && file.isDirectory())
-                u = file.getUri();
-        } else {
-            throw new Storage.UnknownUri();
-        }
-        return openFolderIntent(context, u);
-    }
-
-    public static Intent openFolderIntent(Context context, Uri uri) {
-        String s = uri.getScheme();
-        if (s.equals(ContentResolver.SCHEME_FILE)) {
-            return TorrentContentProvider.openFolderIntent(context, uri); // file:// only method
-        } else if (s.equals(ContentResolver.SCHEME_CONTENT)) {
-            return TorrentContentProvider.openFolderIntent23(context, uri);
-        } else {
-            throw new Storage.UnknownUri();
-        }
-    }
-
-    public static boolean isCallable(Context context, Intent intent) {
-        return TorrentContentProvider.isFolderCallable(context, intent, TorrentContentProvider.getProvider().getAuthority());
-    }
-
     public interface TorrentFragmentInterface {
         void update();
 
@@ -208,20 +174,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         boolean onOptionsItemSelected(MenuItem item);
 
         void remove(HeaderGridView list);
-    }
-
-    public void checkTorrent(long t) {
-        if (Libtorrent.torrentStatus(t) == Libtorrent.StatusChecking) {
-            Libtorrent.stopTorrent(t);
-            Toast.makeText(this, R.string.stop_checking, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Storage.Torrent tt = storage.find(t);
-        if (tt == null) // new created temporary torrents has no storage
-            Libtorrent.checkTorrent(t);
-        else
-            tt.check();
-        Toast.makeText(this, R.string.start_checking, Toast.LENGTH_SHORT).show();
     }
 
     public void renameDialog(final Long f) {
@@ -662,8 +614,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         folder.setVisible(false);
         Storage s = storage;
         if (s != null) {
-            Intent intent = openFolderIntent(this, s.getStoragePath()); // TorrentContentProvider.getStorageUri());
-            if (MainActivity.isCallable(this, intent)) {
+            Intent intent = TorrentContentProvider.openFolderIntent(this, s.getStoragePath()); // TorrentContentProvider.getStorageUri());
+            if (TorrentContentProvider.isFolderCallable(this, intent)) {
                 folder.setVisible(true);
                 folder.setIntent(intent);
             }
@@ -823,10 +775,6 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         }
 
         return super.onOptionsItemSelected(item);
-    }
-
-    public Intent openFolderIntent(long t) {
-        return openFolderIntent(this, storage.find(t));
     }
 
     @Override

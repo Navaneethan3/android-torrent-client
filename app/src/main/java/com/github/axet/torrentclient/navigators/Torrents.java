@@ -42,6 +42,7 @@ import com.github.axet.torrentclient.animations.RecordingAnimation;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
+import com.github.axet.torrentclient.services.TorrentContentProvider;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -398,8 +399,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
             final ImageView open = (ImageView) convertView.findViewById(R.id.recording_player_open);
             final View openSpace = convertView.findViewById(R.id.recording_player_open_space);
-            final Intent intent = MainActivity.openFolderIntent(context, t);
-            if (!MainActivity.isCallable(context, intent)) {
+            final Intent intent = TorrentContentProvider.openFolderIntent(context, t);
+            if (!TorrentContentProvider.isFolderCallable(context, intent)) {
                 open.setVisibility(View.GONE);
                 openSpace.setVisibility(View.GONE);
             } else {
@@ -496,7 +497,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                             return true;
                         }
                         if (item.getItemId() == R.id.action_check) {
-                            main.checkTorrent(t.t);
+                            storage.checkTorrent(t.t);
                             notifyDataSetChanged();
                             return true;
                         }

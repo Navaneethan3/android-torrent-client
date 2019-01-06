@@ -319,7 +319,7 @@ public class AddDialogFragment extends DialogFragmentCompat implements MainActiv
             @Override
             public void onClick(View v) {
                 long t = getArguments().getLong("torrent");
-                main.checkTorrent(t);
+                storage.checkTorrent(t);
                 update();
             }
         });

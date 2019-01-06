@@ -27,8 +27,9 @@ import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.app.TorrentApplication;
+import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.github.axet.torrentclient.widgets.Pieces;
 
 import libtorrent.InfoTorrent;
@@ -152,8 +153,8 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         path.setText(Storage.getDisplayName(getContext(), p) + " "); // PathMax loses forward slash
 
         pathButton = v.findViewById(R.id.torrent_path_open);
-        final Intent intent = main.openFolderIntent(t); // 'p' can be different from what we open
-        if (MainActivity.isCallable(getContext(), intent)) {
+        final Intent intent = storage.openFolderIntent(t); // 'p' can be different from what we open
+        if (TorrentContentProvider.isFolderCallable(getContext(), intent)) {
             pathButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -192,7 +193,8 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
     public void update() {
         final long t = getArguments().getLong("torrent");
 
-        final MainActivity main = (MainActivity) getActivity();
+        final TorrentApplication app = TorrentApplication.from(getContext());
+        final Storage storage = app.getStorage();
 
         if (myKM.inKeyguardRestrictedInputMode()) {
             pathButton.setEnabled(false);
@@ -243,7 +245,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         check.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                main.checkTorrent(t);
+                storage.checkTorrent(t);
                 checkUpdate.run();
             }
         });

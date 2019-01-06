@@ -41,10 +41,9 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
     void walk(Uri root, Uri u) {
         ArrayList<Storage.Node> nn = Storage.walk(storage.getContext(), root, u);
         for (Storage.Node n : nn) {
-            if (n.uri.equals(u))
-                continue;
             if (n.dir) {
-                walk(root, n.uri);
+                if (!n.uri.equals(u)) // skip initial folder
+                    walk(root, n.uri);
             } else {
                 Info info = new Info();
                 info.name = n.name;

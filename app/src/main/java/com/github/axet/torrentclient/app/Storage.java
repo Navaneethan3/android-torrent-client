@@ -20,17 +20,16 @@ import android.os.ParcelFileDescriptor;
 import android.preference.PreferenceManager;
 import android.provider.DocumentsContract;
 import android.support.v4.provider.DocumentFile;
-import android.support.v7.app.AlertDialog;
 import android.util.Base64;
 import android.util.Log;
-import android.widget.ProgressBar;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.services.WifiReceiver;
-import com.github.axet.androidlibrary.widgets.ThemeUtils;
+import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.github.axet.torrentclient.services.TorrentService;
 import com.github.axet.wget.SpeedInfo;
 
@@ -77,9 +76,11 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public static final String ACTION_STOP_TORRENT = BuildConfig.APPLICATION_ID + ".STOP_TORRENT";
     public static final String ACTION_START_TORRENT = BuildConfig.APPLICATION_ID + ".START_TORRENT";
     public static final String ACTION_DELETE_TORRENT = BuildConfig.APPLICATION_ID + ".DELETE_TORRENT";
+    public static final String ACTION_PLAY = BuildConfig.APPLICATION_ID + ".PLAY";
 
     public static final String[] REMOTE_COMMANDS = new String[]{ACTION_AUTOSTART, ACTION_SHUTDOWN,
-            ACTION_ADD_TORRENT, ACTION_STOP_TORRENT, ACTION_START_TORRENT, ACTION_DELETE_TORRENT};
+            ACTION_ADD_TORRENT, ACTION_STOP_TORRENT, ACTION_START_TORRENT, ACTION_DELETE_TORRENT,
+            ACTION_PLAY};
 
     SpeedInfo downloaded = new SpeedInfo();
     SpeedInfo uploaded = new SpeedInfo();
@@ -123,6 +124,9 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             }
             if (a.equals(ACTION_SHUTDOWN)) {
                 MainActivity.shutdown(context);
+            }
+            if (a.equals(ACTION_PLAY)) {
+                context.sendBroadcast(new Intent(TorrentPlayer.PLAYER_PAUSE));
             }
             String url = intent.getStringExtra("url");
             if (url == null)
@@ -184,8 +188,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     }
                 }
             }
-            Intent intent1 = new Intent(REMOTE_ACTION);
-            context.sendBroadcast(intent1);
+            context.sendBroadcast( new Intent(REMOTE_ACTION));
         }
     };
 
@@ -1377,5 +1380,23 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             hashs.put(tt.hash, tt);
             return tt;
         }
+    }
+
+    public void checkTorrent(long t) {
+        if (Libtorrent.torrentStatus(t) == Libtorrent.StatusChecking) {
+            Libtorrent.stopTorrent(t);
+            Toast.makeText(context, R.string.stop_checking, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Storage.Torrent tt = find(t);
+        if (tt == null) // new created temporary torrents has no storage
+            Libtorrent.checkTorrent(t);
+        else
+            tt.check();
+        Toast.makeText(context, R.string.start_checking, Toast.LENGTH_SHORT).show();
+    }
+
+    public Intent openFolderIntent(long t) {
+        return TorrentContentProvider.openFolderIntent(context, find(t));
     }
 }
