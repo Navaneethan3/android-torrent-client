@@ -712,24 +712,26 @@ public class TorrentPlayer {
                     boolean b = player.getPlayWhenReady();
                     player.release();
                     player = MediaPlayerCompat.createMediaPlayer(context, uri);
-                    player.addListener(new MediaPlayerCompat.Listener() {
-                        @Override
-                        public void onReady() {
-                        }
+                    if (player != null) {
+                        player.addListener(new MediaPlayerCompat.Listener() {
+                            @Override
+                            public void onReady() {
+                            }
 
-                        @Override
-                        public void onEnd() {
-                            next(playingIndex + 1);
-                        }
+                            @Override
+                            public void onEnd() {
+                                next(playingIndex + 1);
+                            }
 
-                        @Override
-                        public void onError(Exception e) {
-                            Log.e(TAG, "player", e);
-                            next(playingIndex + 1);
-                        }
-                    });
-                    player.setPlayWhenReady(b);
-                    return;
+                            @Override
+                            public void onError(Exception e) {
+                                Log.e(TAG, "player", e);
+                                next(playingIndex + 1);
+                            }
+                        });
+                        player.setPlayWhenReady(b);
+                        return;
+                    }
                 }
                 next(playingIndex + 1);
             }
