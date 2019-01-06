@@ -1,18 +1,19 @@
 buildscript {
     repositories {
-        jcenter()
         mavenLocal()
+        jcenter()
         google()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:3.2.1'
+        classpath 'com.github.axet:gradle-android-dx:0.0.4'
     }
 }
 
 allprojects {
     repositories {
-        jcenter()
         mavenLocal()
+        jcenter()
         google()
     }
 }

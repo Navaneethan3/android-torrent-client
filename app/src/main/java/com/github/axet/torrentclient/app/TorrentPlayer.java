@@ -1,6 +1,5 @@
 package com.github.axet.torrentclient.app;
 
-import android.annotation.TargetApi;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -8,9 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
@@ -18,40 +15,13 @@ import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
+import com.github.axet.androidlibrary.app.MediaPlayerCompat;
 import com.github.axet.androidlibrary.app.RarSAF;
 import com.github.axet.androidlibrary.app.ZipSAF;
 import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.widgets.ProximityPlayer;
-import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.PlayerActivity;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.DefaultLoadControl;
-import com.google.android.exoplayer2.DefaultRenderersFactory;
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.ExoPlayerFactory;
-import com.google.android.exoplayer2.PlaybackParameters;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.Timeline;
-import com.google.android.exoplayer2.audio.AudioAttributes;
-import com.google.android.exoplayer2.metadata.Metadata;
-import com.google.android.exoplayer2.metadata.id3.ApicFrame;
-import com.google.android.exoplayer2.source.ExtractorMediaSource;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.source.UnrecognizedInputFormatException;
-import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
-import com.google.android.exoplayer2.trackselection.TrackSelector;
-import com.google.android.exoplayer2.ui.PlayerView;
-import com.google.android.exoplayer2.upstream.BandwidthMeter;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
-import com.google.android.exoplayer2.util.Util;
 
 import net.lingala.zip4j.core.ZipFile;
 
@@ -70,7 +40,6 @@ import java.util.List;
 import de.innosystec.unrar.Archive;
 import de.innosystec.unrar.exception.RarException;
 import de.innosystec.unrar.rarfile.FileHeader;
-import de.innosystec.unrar.rarfile.HostSystem;
 import libtorrent.Libtorrent;
 
 public class TorrentPlayer {
@@ -84,16 +53,20 @@ public class TorrentPlayer {
     public static final String CONTENTTYPE_PDF = "application/pdf";
 
     Context context;
+    Handler handler = new Handler(Looper.getMainLooper());
     Storage.Torrent torrent;
     ArrayList<PlayerFile> files = new ArrayList<>();
     public String torrentHash;
     public String torrentName;
     Storage storage;
-    SimpleExoPlayer player;
+    MediaPlayerCompat player;
     int playingIndex = -1;
     Uri playingUri;
     PlayerFile playingFile;
     Runnable next;
+    int video = -1; // index
+    ProximityPlayer proximity;
+    Runnable receiver;
     Runnable progress = new Runnable() {
         @Override
         public void run() {
@@ -109,11 +82,6 @@ public class TorrentPlayer {
             saveDelay();
         }
     };
-    Handler handler = new Handler(Looper.getMainLooper());
-    int video = -1; // index
-    ProximityPlayer proximity;
-
-    Runnable receiver;
 
     public Decoder RAR = new Decoder() {
         ArrayList<Archive> aa = new ArrayList<>();
@@ -122,9 +90,9 @@ public class TorrentPlayer {
         public boolean supported(TorFile f) {
             Uri u = Storage.child(context, torrent.path, f.file.getPath());
             String s = u.getScheme();
-            if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+            if (s.equals(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".rar");
-            } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+            } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 File local = Storage.getFile(u);
                 if (!local.exists())
                     return false;
@@ -160,7 +128,7 @@ public class TorrentPlayer {
                     ArchiveFile a = new ArchiveFile() {
                         @Override
                         public String getPath() {
-                            return getRarFileName(header);
+                            return RarSAF.getRarFileName(header);
                         }
 
                         @Override
@@ -230,9 +198,9 @@ public class TorrentPlayer {
         public boolean supported(TorFile f) {
             Uri u = Storage.child(context, torrent.path, f.file.getPath());
             String s = u.getScheme();
-            if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+            if (s.equals(ContentResolver.SCHEME_CONTENT)) {
                 return u.getPath().endsWith(".zip");
-            } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+            } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 File local = Storage.getFile(u);
                 if (!local.exists())
                     return false;
@@ -251,9 +219,9 @@ public class TorrentPlayer {
                 Uri u = Storage.child(context, torrent.path, f.file.getPath());
                 String s = u.getScheme();
                 final ZipFile zip;
-                if (s.startsWith(ContentResolver.SCHEME_CONTENT)) {
+                if (s.equals(ContentResolver.SCHEME_CONTENT)) {
                     zip = new ZipFile(new ZipSAF(context, torrent.path, u));
-                } else if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+                } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                     File local = Storage.getFile(u);
                     zip = new ZipFile(new net.lingala.zip4j.core.NativeStorage(local));
                 } else {
@@ -266,7 +234,6 @@ public class TorrentPlayer {
                     if (zipEntry.isDirectory())
                         continue;
                     ArchiveFile a = new ArchiveFile() {
-
                         @Override
                         public String getPath() {
                             return zipEntry.getFileName();
@@ -310,15 +277,6 @@ public class TorrentPlayer {
     };
 
     Decoder[] DECODERS = new Decoder[]{RAR, ZIP};
-
-    public static String getRarFileName(FileHeader header) {
-        String s = header.getFileNameW();
-        if (s == null || s.isEmpty())
-            s = header.getFileNameString();
-        if (header.getHostOS().equals(HostSystem.win32))
-            s = s.replaceAll("\\\\", "/");
-        return s;
-    }
 
     public static String getType(PlayerFile f) {
         return Storage.getTypeByName(f.getName());
@@ -369,201 +327,6 @@ public class TorrentPlayer {
         if (dur > 0)
             header += "/" + TorrentApplication.formatDuration(context, dur);
         return header;
-    }
-
-    public static class ExoMediaPlayer extends SimpleExoPlayer { // ExoPlayer does not support some old (AMR...) formats
-        Context context;
-        android.media.MediaPlayer player;
-        Uri u;
-        Player.EventListener listener;
-        Handler handler = new Handler(Looper.getMainLooper());
-        android.media.AudioAttributes aa;
-        int streamType = -1; // AudioSystem.STREAM_DEFAULT
-
-        public ExoMediaPlayer(Context context, TrackSelector trackSelector, Uri u) {
-            super(new DefaultRenderersFactory(context), trackSelector, new DefaultLoadControl());
-            this.context = context;
-            this.u = u;
-        }
-
-        @Override
-        public void release() {
-            super.release();
-            if (player != null)
-                player.release();
-        }
-
-        public android.media.MediaPlayer prepare(Uri uri) {
-            android.media.MediaPlayer mp = new android.media.MediaPlayer();
-            if (Build.VERSION.SDK_INT >= 21) {
-                final android.media.AudioAttributes a = aa != null ? aa : new android.media.AudioAttributes.Builder().build();
-                mp.setAudioAttributes(a);
-            } else {
-                if (streamType != -1) {
-                    mp.setAudioStreamType(streamType);
-                }
-            }
-            try {
-                mp.setDataSource(context, uri);
-                mp.prepare();
-                return mp;
-            } catch (IOException e) {
-                Log.d(TAG, "unable to create MediaPlayer", e);
-                return null;
-            }
-        }
-
-        @Override
-        public void prepare(MediaSource mediaSource) {
-            player = prepare(u);
-            if (player == null) {
-                handler.post(new Runnable() { // prepare should not call onPlayerError instantly
-                    @Override
-                    public void run() {
-                        if (listener != null)
-                            listener.onPlayerError(ExoPlaybackException.createForSource(new IOException("failed to open")));
-                    }
-                });
-                return;
-            }
-            player.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
-                @Override
-                public boolean onError(android.media.MediaPlayer mp, int what, int extra) {
-                    if (listener != null)
-                        listener.onPlayerError(ExoPlaybackException.createForSource(new IOException(what + " " + extra)));
-                    return false; // OnCompletionListener called
-                }
-            });
-            player.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
-                @Override
-                public void onCompletion(android.media.MediaPlayer mp) {
-                    if (listener != null)
-                        listener.onPlayerStateChanged(true, Player.STATE_ENDED);
-                }
-            });
-        }
-
-        @Override
-        public long getCurrentPosition() {
-            if (player == null)
-                return 0;
-            return player.getCurrentPosition();
-        }
-
-        @Override
-        public void setPlayWhenReady(boolean playWhenReady) {
-            if (player == null)
-                return;
-            if (!playWhenReady) {
-                if (player.isPlaying())
-                    player.pause();
-            } else {
-                if (!player.isPlaying())
-                    player.start();
-            }
-        }
-
-        @Override
-        public boolean getPlayWhenReady() {
-            if (player == null)
-                return false;
-            return player.isPlaying();
-        }
-
-        @Override
-        public long getDuration() {
-            if (player == null)
-                return 0;
-            return player.getDuration();
-        }
-
-        @Override
-        public void seekTo(long positionMs) {
-            if (player == null)
-                return;
-            player.seekTo((int) positionMs);
-        }
-
-        @Override
-        public void addListener(Player.EventListener listener) {
-            this.listener = listener;
-        }
-
-        @TargetApi(21)
-        @Override
-        public void setAudioAttributes(AudioAttributes audioAttributes) { // ExoPlayer can call setAudioAttributes while playing, MediaPlayer can't
-            android.media.AudioAttributes.Builder b = new android.media.AudioAttributes.Builder();
-            b.setUsage(audioAttributes.usage);
-            b.setFlags(audioAttributes.flags);
-            b.setContentType(audioAttributes.contentType);
-            aa = b.build();
-            if (player != null) {
-                int pos = player.getCurrentPosition();
-                player.release();
-                prepare((MediaSource) null);
-                player.seekTo(pos);
-                player.start();
-            }
-        }
-
-        @Override
-        public void setAudioStreamType(int streamType) {
-            this.streamType = streamType;
-            if (player != null) {
-                int pos = player.getCurrentPosition();
-                player.release();
-                prepare((MediaSource) null);
-                player.seekTo(pos);
-                player.start();
-            }
-        }
-
-        @Override
-        public TrackSelectionArray getCurrentTrackSelections() {
-            return null; // TODO does MediaPlyer supports for artwork?
-        }
-    }
-
-    public static class EventListener implements Player.EventListener {
-        @Override
-        public void onTimelineChanged(Timeline timeline, Object manifest, int reason) {
-        }
-
-        @Override
-        public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
-        }
-
-        @Override
-        public void onLoadingChanged(boolean isLoading) {
-        }
-
-        @Override
-        public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
-        }
-
-        @Override
-        public void onRepeatModeChanged(int repeatMode) {
-        }
-
-        @Override
-        public void onShuffleModeEnabledChanged(boolean shuffleModeEnabled) {
-        }
-
-        @Override
-        public void onPlayerError(ExoPlaybackException error) {
-        }
-
-        @Override
-        public void onPositionDiscontinuity(int reason) {
-        }
-
-        @Override
-        public void onPlaybackParametersChanged(PlaybackParameters playbackParameters) {
-        }
-
-        @Override
-        public void onSeekProcessed() {
-        }
     }
 
     public static class State {
@@ -646,7 +409,6 @@ public class TorrentPlayer {
             context.unregisterReceiver(this);
         }
     }
-
 
     public interface Decoder {
         boolean supported(TorFile f);
@@ -920,93 +682,67 @@ public class TorrentPlayer {
         resume();
     }
 
-    public void close(PlayerView view) {
+    public void close(MediaPlayerCompat.PlayerView view) {
         if (isPlayingSound())
             pause();
         video = -1; // do not close player, keep seek progress
     }
 
-    public void hide(PlayerView view) {
+    public void hide(MediaPlayerCompat.PlayerView view) {
         video = -1; // do not close player, keep seek progress
     }
 
-    void prepare(final Uri u) {
-        BandwidthMeter bandwidthMeter = new DefaultBandwidthMeter();
-        TrackSelection.Factory videoTrackSelectionFactory = new AdaptiveTrackSelection.Factory(bandwidthMeter);
-        final TrackSelector trackSelector = new DefaultTrackSelector(videoTrackSelectionFactory);
-        player = ExoPlayerFactory.newSimpleInstance(context, trackSelector);
-        DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(context, Util.getUserAgent(context, context.getString(R.string.app_name)));
-        ExtractorMediaSource.Factory factory = new ExtractorMediaSource.Factory(dataSourceFactory);
-        final MediaSource source = factory.createMediaSource(u);
-        EventListener e = new EventListener() {
+    void prepare(final Uri uri) {
+        player = MediaPlayerCompat.create(context, uri);
+        player.addListener(new MediaPlayerCompat.Listener() {
             @Override
-            public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
-                if (playbackState == Player.STATE_READY) {
-                    notifyProgress(); // update artwork
-                }
-                if (playbackState == Player.STATE_ENDED)
-                    next(playingIndex + 1);
+            public void onReady() {
+                notifyProgress(); // update artwork
             }
 
             @Override
-            public void onPlayerError(ExoPlaybackException error) {
-                Log.d(TAG, "Playing error", error);
-                Exception e = error.getSourceException();
-                if (e instanceof UnrecognizedInputFormatException) {
-                    boolean p = player.getPlayWhenReady();
+            public void onEnd() {
+                next(playingIndex + 1);
+            }
+
+            @Override
+            public void onError(Exception e) {
+                Log.e(TAG, "player", e);
+                if (e instanceof MediaPlayerCompat.UnrecognizedInputFormatException) {
+                    boolean b = player.getPlayWhenReady();
                     player.release();
-                    player = new ExoMediaPlayer(context, trackSelector, u);
-                    player.addListener(new EventListener() {
+                    player = MediaPlayerCompat.createMediaPlayer(context, uri);
+                    player.addListener(new MediaPlayerCompat.Listener() {
                         @Override
-                        public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
-                            if (playbackState == Player.STATE_ENDED)
-                                next(playingIndex + 1);
+                        public void onReady() {
                         }
 
                         @Override
-                        public void onPlayerError(ExoPlaybackException error) {
-                            Log.d(TAG, "Playing error", error);
+                        public void onEnd() {
+                            next(playingIndex + 1);
+                        }
+
+                        @Override
+                        public void onError(Exception e) {
+                            Log.e(TAG, "player", e);
                             next(playingIndex + 1);
                         }
                     });
-                    player.prepare(null);
-                    player.setPlayWhenReady(p);
+                    player.setPlayWhenReady(b);
                     return;
                 }
                 next(playingIndex + 1);
             }
-        };
-        player.addListener(e);
-        player.prepare(source);
+        });
     }
 
     public Bitmap getArtwork() {
         if (player == null)
             return null;
-        TrackSelectionArray tt = player.getCurrentTrackSelections();
-        if (tt == null)
-            return null;
-        for (int i = 0; i < tt.length; i++) {
-            TrackSelection selection = tt.get(i);
-            if (selection != null) {
-                for (int j = 0; j < selection.length(); j++) {
-                    Metadata metadata = selection.getFormat(j).metadata;
-                    if (metadata != null) {
-                        for (int k = 0; k < metadata.length(); k++) {
-                            Metadata.Entry metadataEntry = metadata.get(k);
-                            if (metadataEntry instanceof ApicFrame) {
-                                byte[] data = ((ApicFrame) metadataEntry).pictureData;
-                                return BitmapFactory.decodeByteArray(data, 0, data.length);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return null;
+        return player.getArtwork();
     }
 
-    public void play(PlayerView view) {
+    public void play(MediaPlayerCompat.PlayerView view) {
         video = playingIndex;
         Long seek = null;
         if (player != null) {
@@ -1026,14 +762,7 @@ public class TorrentPlayer {
         proximity = new ProximityPlayer(context) {
             @Override
             public void prepare() {
-                if (Build.VERSION.SDK_INT >= 21) {
-                    @C.AudioUsage int usage = Util.getAudioUsageForStreamType(streamType);
-                    @C.AudioContentType int contentType = Util.getAudioContentTypeForStreamType(streamType);
-                    AudioAttributes audioAttributes = new AudioAttributes.Builder().setUsage(usage).setContentType(contentType).build();
-                    player.setAudioAttributes(audioAttributes);
-                } else {
-                    player.setAudioStreamType(streamType); // to support ExoMediaPlayer API21<
-                }
+                player.setAudioStreamType(streamType);
             }
         };
         proximity.create();
@@ -1147,10 +876,7 @@ public class TorrentPlayer {
     }
 
     public long getDuration() {
-        long d = player.getDuration();
-        if (d == C.TIME_UNSET)
-            return 0;
-        return d;
+        return player.getDuration();
     }
 
     Intent notify(String a) {

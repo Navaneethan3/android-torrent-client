@@ -1,18 +1,16 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/player_frame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context="com.github.axet.torrentclient.activities.PlayerActivity">
 
-    <com.google.android.exoplayer2.ui.PlayerView
+    <view class="com.github.axet.androidlibrary.app.MediaPlayerCompat$PlayerView"
         android:id="@+id/fullscreen_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
-        android:keepScreenOn="true"
-        app:use_controller="false" />
+        android:keepScreenOn="true" />
 
     <include layout="@layout/fullscreen_player" />
 </FrameLayout>
