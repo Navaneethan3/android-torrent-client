@@ -17,6 +17,8 @@ import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 
 public class LoginDialogFragment extends BrowserDialogFragment {
+    FrameLayout frame;
+
     TextView login;
     TextView pass;
 
@@ -130,8 +132,8 @@ public class LoginDialogFragment extends BrowserDialogFragment {
 
     public void browserMode(final Bundle savedInstanceState) {
         result.browser = true;
-        ((ViewGroup) v).removeAllViews();
-        createView(LayoutInflater.from(getContext()), ((ViewGroup) v), savedInstanceState);
+        frame.removeAllViews();
+        createView(LayoutInflater.from(getContext()), frame, savedInstanceState);
     }
 
     void ok() {
@@ -179,9 +181,11 @@ public class LoginDialogFragment extends BrowserDialogFragment {
     }
 
     public View createViewLogin(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        v = new FrameLayout(getContext());
+        frame = new FrameLayout(getContext());
 
-        View vv = inflater.inflate(R.layout.search_login, ((ViewGroup) v));
+        v = frame;
+
+        View vv = inflater.inflate(R.layout.search_login, frame);
 
         login = (TextView) vv.findViewById(R.id.search_login_login);
         pass = (TextView) vv.findViewById(R.id.search_login_pass);
