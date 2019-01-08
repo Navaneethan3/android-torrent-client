@@ -187,7 +187,7 @@ public class TorrentContentProvider extends StorageProvider {
         return TorrentPlayer.getType(file);
     }
 
-    ParcelFileDescriptor openFile(final TorrentPlayer.PlayerFile file, String mode) {
+    ParcelFileDescriptor openFile(final TorrentPlayer.PlayerFile file, String mode) throws FileNotFoundException {
         try {
             if (file.arch != null) {
                 return openInputStream(new InputStreamWriter() {
@@ -218,7 +218,7 @@ public class TorrentContentProvider extends StorageProvider {
                 }
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw fnfe(e);
         }
     }
 
