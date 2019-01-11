@@ -1,5 +1,6 @@
 package com.github.axet.torrentclient.navigators;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -1490,6 +1491,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         web = inject(http, url, html, js, js_post, exec);
     }
 
+    @SuppressLint("AddJavascriptInterface")
     public WebViewCustom inject(HttpProxyClient http, final String url, final HttpClient.DownloadResponse html, String js, String js_post, final Inject exec) {
         Log.d(TAG, "inject()");
 

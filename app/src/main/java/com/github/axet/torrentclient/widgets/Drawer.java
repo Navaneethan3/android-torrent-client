@@ -742,9 +742,8 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     public void updateHeader() {
         ArrayList<String> info = new ArrayList<>();
         long c = Libtorrent.portCount();
-        for (long i = 0; i < c; i++) {
+        for (long i = 0; i < c; i++)
             info.add(Libtorrent.port(i));
-        }
 
         StringBuilder str = new StringBuilder();
         for (String ip : info) {
