@@ -689,7 +689,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         try {
             PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
             ver = context.getString(R.string.app_name) + " " + pInfo.versionName;
-        } catch (PackageManager.NameNotFoundException e) {
+        } catch (PackageManager.NameNotFoundException ignore) {
         }
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
