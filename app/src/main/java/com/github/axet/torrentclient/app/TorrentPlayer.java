@@ -525,7 +525,7 @@ public class TorrentPlayer {
         this.storage = storage;
         this.torrent = t;
 
-        if (MediaPlayerCompat.classLoader == MediaPlayerCompat.class.getClassLoader())
+        if (Build.VERSION.SDK_INT >= 14 && MediaPlayerCompat.classLoader == MediaPlayerCompat.class.getClassLoader())
             MediaPlayerCompat.classLoader = AssetsDexLoader.deps(context, "exoplayer-core", "exoplayer-dash", "exoplayer-hsls", "exoplayer-smoothstreaming", "exoplayer-ui");
 
         receiver = new BroadcastReceiver() {
