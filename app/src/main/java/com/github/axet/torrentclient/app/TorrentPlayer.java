@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
@@ -389,6 +390,18 @@ public class TorrentPlayer {
         }
     }
 
+    public static Uri clearQuery(Uri uri) {
+        if (Build.VERSION.SDK_INT >= 11) {
+            Uri.Builder b = uri.buildUpon();
+            b.clearQuery();
+            return b.build();
+        } else {
+            Uri.Builder b = uri.buildUpon();
+            b.query("");
+            return b.build();
+        }
+    }
+
     public static class Receiver extends BroadcastReceiver {
         Context context;
 
@@ -617,13 +630,10 @@ public class TorrentPlayer {
     }
 
     public PlayerFile find(Uri uri) {
-        Uri.Builder b = uri.buildUpon();
-        b.clearQuery();
-        uri = b.build();
+        uri = clearQuery(uri);
         for (PlayerFile f : files) {
-            if (f.uri.equals(uri)) {
+            if (f.uri.equals(uri))
                 return f;
-            }
         }
         return null;
     }

@@ -29,7 +29,6 @@ import android.widget.ListAdapter;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
-import com.github.axet.androidlibrary.app.SuperUser;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.AdminPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
@@ -57,7 +56,6 @@ import com.mikepenz.materialdrawer.model.SectionDrawerItem;
 import com.mikepenz.materialdrawer.model.interfaces.IDrawerItem;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -65,8 +63,7 @@ import java.util.List;
 
 import libtorrent.Libtorrent;
 
-// Reduce MainActivity size, move code related to Drawer here
-public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemClickListener, UnreadCountDrawable.UnreadCount {
+public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemClickListener, UnreadCountDrawable.UnreadCount, MainActivity.Drawer {
     public static final String TAG = Drawer.class.getSimpleName();
 
     public static final String[] PERMISSIONS = new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
@@ -99,6 +96,8 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     HashMap<ProxyDrawerItem, ProxyDrawerItem.ViewHolder> viewList = new HashMap<>();
 
     ItemTouchHelper touchHelper;
+
+    long counter = 1;
 
     public static boolean signatureCheck(Context context, int[] dd) {
         for (int d : dd) {
@@ -232,8 +231,6 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     public void updateUnread() {
         unread.update();
     }
-
-    long counter = 1;
 
     long getEngineId(Search s) {
         ArrayList<IDrawerItem> list = new ArrayList<IDrawerItem>(drawer.getDrawerItems());
@@ -784,9 +781,8 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
         if (infoOld == null || !Arrays.equals(info.toArray(), infoOld.toArray())) {
             if (drawer.isDrawerOpen()) { // only probe port when drawer is open
-                if (infoThread != null) {
+                if (infoThread != null)
                     return;
-                }
                 infoOld = info;
                 infoThread = new Thread(new Runnable() {
                     @Override

@@ -21,9 +21,7 @@ import com.github.axet.torrentclient.services.TorrentService;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
 
 public class TorrentApplication extends MainApplication {
     final String TAG = TorrentApplication.class.getSimpleName();
@@ -167,9 +165,8 @@ public class TorrentApplication extends MainApplication {
             public void run() {
                 create();
                 synchronized (initArray) {
-                    for (Runnable r : initArray) {
+                    for (Runnable r : initArray)
                         handler.post(r);
-                    }
                     initArray.clear();
                     initThread = null;
                 }

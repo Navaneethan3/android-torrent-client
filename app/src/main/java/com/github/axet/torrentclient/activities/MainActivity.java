@@ -18,8 +18,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
-import android.support.v4.provider.DocumentFile;
+import android.support.design.widget.NavigationView;
+import android.support.v4.view.GravityCompat;
 import android.support.v4.view.MenuItemCompat;
+import android.support.v4.widget.DrawerLayout;
+import android.support.v7.app.ActionBar;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
@@ -61,9 +64,9 @@ import com.github.axet.torrentclient.dialogs.CreateDialogFragment;
 import com.github.axet.torrentclient.dialogs.OpenIntentDialogFragment;
 import com.github.axet.torrentclient.dialogs.RatesDialogFragment;
 import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
+import com.github.axet.torrentclient.navigators.Search;
 import com.github.axet.torrentclient.navigators.Torrents;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
-import com.github.axet.torrentclient.widgets.Drawer;
 
 import net.i2p.android.ext.floatingactionbutton.FloatingActionButton;
 import net.i2p.android.ext.floatingactionbutton.FloatingActionsMenu;
@@ -177,6 +180,26 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         void remove(HeaderGridView list);
     }
 
+    public interface Drawer {
+        boolean isDrawerOpen();
+
+        void closeDrawer();
+
+        void updateUnread();
+
+        void updateManager();
+
+        void updateHeader();
+
+        void close();
+
+        void onRequestPermissionsResult(String[] permissions, int[] grantResults);
+
+        void onActivityResult(int resultCode, Intent data);
+
+        void openDrawer(Search search);
+    }
+
     public void renameDialog(final Long f) {
         final OpenFileDialog.EditTextDialog e = new OpenFileDialog.EditTextDialog(this);
         e.setTitle(getString(R.string.rename_torrent));
@@ -220,15 +243,64 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate");
 
-        setContentView(R.layout.app_bar_main);
+        if (Build.VERSION.SDK_INT >= 14) {
+            setContentView(R.layout.app_bar_main);
+            final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+            setSupportActionBar(toolbar);
+            drawer = new com.github.axet.torrentclient.widgets.Drawer(this, toolbar);
+        } else {
+            setContentView(R.layout.activity_main);
+            final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+            setSupportActionBar(toolbar);
+            final DrawerLayout layout = (DrawerLayout) findViewById(R.id.drawer_layout);
+            final NavigationView navigationView = (NavigationView) findViewById(R.id.nav_view);
+            ActionBar actionbar = getSupportActionBar();
+            actionbar.setDisplayHomeAsUpEnabled(true);
+            actionbar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
+            drawer = new Drawer() {
+                @Override
+                public boolean isDrawerOpen() {
+                    return layout.isDrawerOpen(GravityCompat.START);
+                }
 
-        final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+                @Override
+                public void closeDrawer() {
+                    layout.closeDrawer(GravityCompat.START);
+                }
+
+                @Override
+                public void openDrawer(Search search) {
+                    layout.openDrawer(GravityCompat.START);
+                }
+
+                @Override
+                public void updateUnread() {
+                }
+
+                @Override
+                public void updateManager() {
+                }
+
+                @Override
+                public void updateHeader() {
+                }
+
+                @Override
+                public void close() {
+                }
+
+                @Override
+                public void onRequestPermissionsResult(String[] permissions, int[] grantResults) {
+                }
+
+                @Override
+                public void onActivityResult(int resultCode, Intent data) {
+                }
+            };
+        }
 
         if (OptimizationPreferenceCompat.needKillWarning(this, TorrentApplication.PREFERENCE_NEXT))
             OptimizationPreferenceCompat.buildKilledWarning(this, true, TorrentApplication.PREFERENCE_OPTIMIZATION).show();
-
-        drawer = new Drawer(this, toolbar);
 
         engines = new EnginesManager(this);
 
@@ -749,6 +821,11 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
+
+        if(id == android.R.id.home) {
+            drawer.openDrawer(null);
+            return true;
+        }
 
         //noinspection SimplifiableIfStatement
         if (id == R.id.action_settings) {
