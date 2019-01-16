@@ -8,21 +8,19 @@ import android.view.animation.Transformation;
 
 import com.github.axet.androidlibrary.animations.MarginAnimation;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
+import com.github.axet.androidlibrary.widgets.PopupWindowCompat;
 import com.github.axet.torrentclient.R;
 
 public class RecordingAnimation extends MarginAnimation {
-    HeaderGridView list;
-
-    View convertView;
-
-    View expandView;
-
-    boolean partial;
-    Handler handler;
-
     // if we have two concurrent animations on the same listview
     // the only one 'expand' should have control of showChild function.
-    static RecordingAnimation atomicExpander;
+    public static RecordingAnimation atomicExpander;
+
+    HeaderGridView list;
+    View convertView;
+    View expandView;
+    boolean partial;
+    Handler handler;
 
     public static void apply(final HeaderGridView list, final View v, final boolean expand, boolean animate) {
         apply(new LateCreator() {
@@ -69,7 +67,7 @@ public class RecordingAnimation extends MarginAnimation {
         float ii = expand ? i : 1 - i;
 
         float e = expand ? -(1 - i) : (1 - i);
-        expandView.setRotation(180 * e);
+        PopupWindowCompat.setRotationCompat(expandView, 180 * e);
 
         // ViewGroup will crash on null pointer without this post pone.
         // seems like some views are removed by RecyvingView when they
@@ -111,7 +109,7 @@ public class RecordingAnimation extends MarginAnimation {
     @Override
     public void restore() {
         super.restore();
-        expandView.setRotation(0);
+        PopupWindowCompat.setRotationCompat(expandView, 0);
     }
 
     @Override

@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
@@ -15,6 +16,7 @@ import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
+import com.github.axet.androidlibrary.app.AssetsDexLoader;
 import com.github.axet.androidlibrary.app.MediaPlayerCompat;
 import com.github.axet.androidlibrary.app.RarSAF;
 import com.github.axet.androidlibrary.app.ZipSAF;
@@ -347,9 +349,7 @@ public class TorrentPlayer {
             String v = u.getQueryParameter("t");
             if (v != null && !v.isEmpty())
                 t = Integer.parseInt(v);
-            Uri.Builder b = u.buildUpon();
-            b.clearQuery();
-            uri = b.build();
+            uri = clearQuery(u);
         }
     }
 
@@ -386,6 +386,18 @@ public class TorrentPlayer {
         @Override
         public int compare(ArchiveFile file, ArchiveFile file2) {
             return compareFiles(file.getPath(), file2.getPath());
+        }
+    }
+
+    public static Uri clearQuery(Uri uri) {
+        if (Build.VERSION.SDK_INT >= 11) {
+            Uri.Builder b = uri.buildUpon();
+            b.clearQuery();
+            return b.build();
+        } else {
+            Uri.Builder b = uri.buildUpon();
+            b.query("");
+            return b.build();
         }
     }
 
@@ -513,6 +525,9 @@ public class TorrentPlayer {
         this.storage = storage;
         this.torrent = t;
 
+        if (Build.VERSION.SDK_INT >= 14 && MediaPlayerCompat.classLoader == MediaPlayerCompat.class.getClassLoader())
+            MediaPlayerCompat.classLoader = AssetsDexLoader.deps(context, "exoplayer-core", "exoplayer-dash", "exoplayer-hsls", "exoplayer-smoothstreaming", "exoplayer-ui");
+
         receiver = new BroadcastReceiver() {
             BroadcastReceiver that = this;
 
@@ -617,13 +632,10 @@ public class TorrentPlayer {
     }
 
     public PlayerFile find(Uri uri) {
-        Uri.Builder b = uri.buildUpon();
-        b.clearQuery();
-        uri = b.build();
+        uri = clearQuery(uri);
         for (PlayerFile f : files) {
-            if (f.uri.equals(uri)) {
+            if (f.uri.equals(uri))
                 return f;
-            }
         }
         return null;
     }

@@ -1,21 +1,18 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.github.axet.dxplugin'
 
-import com.android.build.OutputFile
-
 android {
     compileSdkVersion 25
     buildToolsVersion '28.0.3'
-
     dexOptions {
         jumboMode = true
     }
     defaultConfig {
         applicationId "com.github.axet.torrentclient"
-        minSdkVersion 15
+        minSdkVersion 10
         targetSdkVersion 26 // 24+ unable to send file:// Intent's
-        versionCode 684
-        versionName "3.4.197"
+        versionCode 685
+        versionName "3.4.198"
     }
     signingConfigs {
         release {
@@ -35,19 +32,10 @@ android {
     }
     applicationVariants.all { variant ->
         variant.outputs.each { output ->
-            def abi = output.getFilter(OutputFile.ABI)
-            if (abi == null)
-                abi = "universal";
-            output.outputFileName = org.apache.commons.io.FilenameUtils.getExtension(android.defaultConfig.applicationId) + "-" + abi + "-" + android.defaultConfig.versionName + "-" + variant.buildType.name + ".apk"
+            output.outputFileName = org.apache.commons.io.FilenameUtils.getExtension(android.defaultConfig.applicationId) + "-" + (output.getFilter(com.android.build.OutputFile.ABI) ?: "universal") + "-" + android.defaultConfig.versionName + "-" + variant.buildType.name + ".apk"
         }
     }
     bundle {
-        language {
-            enableSplit = false
-        }
-        density {
-            enableSplit = true
-        }
         abi {
             enableSplit = true
         }
@@ -56,17 +44,13 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.12'
-    implementation 'com.github.axet:android-library:1.30.5' // implementation project(':android-library')
+    implementation 'com.github.axet:android-library:1.30.9' // implementation project(':android-library')
     implementation 'com.android.support:design:25.3.1'
     implementation 'org.apache.commons:commons-math3:3.6.1'
     implementation 'net.i2p.android.ext:floatingactionbutton:1.10.1'
     implementation 'com.google.android:flexbox:0.2.7'
     implementation('com.mikepenz:materialdrawer:5.4.0@aar') { transitive = true } // API 10+
-    implementation('com.github.axet:wget:1.4.2') {
-        exclude group: 'com.thoughtworks.xstream', module: 'xstream'
-    }
-    implementation 'com.github.axet:libtorrent:0.13.30-1' // compile project(":libtorrent") // API 15+
-    implementation('com.google.android.exoplayer:exoplayer:2.7.3') {
-        exclude group: 'com.android.support'
-    }
+    implementation 'com.github.axet:libtorrent:0.13.30-3' // compile project(":libtorrent")
+    implementation('com.github.axet:wget:1.4.2') { exclude group: 'com.thoughtworks.xstream', module: 'xstream' }
+    assets('com.google.android.exoplayer:exoplayer:2.7.3') { exclude group: 'com.android.support' }
 }

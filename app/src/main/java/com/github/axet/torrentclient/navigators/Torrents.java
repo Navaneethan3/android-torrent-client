@@ -12,6 +12,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.PopupMenu;
@@ -39,8 +40,8 @@ import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.animations.RecordingAnimation;
-import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.Storage;
+import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 
@@ -426,14 +427,18 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             share.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    PopupShareActionProvider shareProvider = new PopupShareActionProvider(getContext(), share);
                     Intent emailIntent = new Intent(Intent.ACTION_SEND);
                     emailIntent.setType(HttpClient.CONTENTTYPE_TEXT);
                     emailIntent.putExtra(Intent.EXTRA_EMAIL, "");
                     emailIntent.putExtra(Intent.EXTRA_SUBJECT, Libtorrent.torrentName(t.t));
                     emailIntent.putExtra(Intent.EXTRA_TEXT, Libtorrent.torrentMagnet(t.t));
-                    shareProvider.setShareIntent(emailIntent);
-                    shareProvider.show();
+                    if (Build.VERSION.SDK_INT >= 11) {
+                        PopupShareActionProvider shareProvider = new PopupShareActionProvider(getContext(), share);
+                        shareProvider.setShareIntent(emailIntent);
+                        shareProvider.show();
+                    } else {
+                        context.startActivity(emailIntent);
+                    }
                 }
             });
 

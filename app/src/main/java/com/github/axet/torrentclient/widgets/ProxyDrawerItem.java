@@ -2,6 +2,7 @@ package com.github.axet.torrentclient.widgets;
 
 import android.content.Context;
 import android.support.annotation.LayoutRes;
+import android.support.v7.widget.SwitchCompat;
 import android.view.View;
 import android.widget.Switch;
 
@@ -48,12 +49,12 @@ public class ProxyDrawerItem extends BasePrimaryDrawerItem<ProxyDrawerItem, Prox
     }
 
     public static class ViewHolder extends BaseViewHolder {
-        public Switch w;
+        public SwitchCompat w;
         public String tag;
 
         public ViewHolder(View view) {
             super(view);
-            w = (Switch) view.findViewById(R.id.proxy_switch);
+            w = (SwitchCompat) view.findViewById(R.id.proxy_switch);
         }
     }
 }

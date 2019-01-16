@@ -10,8 +10,10 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.database.sqlite.SQLiteQueryBuilder;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.os.Build;
 import android.provider.BaseColumns;
 import android.support.v7.widget.AppCompatImageButton;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -78,6 +80,15 @@ public class Crawl extends Search {
     HttpProxyClient crawlHttp;
     long crawlStart;
     long crawlDateStart;
+
+    public static long queryNumEntries(SQLiteDatabase db, String table, String selection, String[] selectionArgs) {
+        if (Build.VERSION.SDK_INT >= 11) {
+            return DatabaseUtils.queryNumEntries(db, table, selection, selectionArgs);
+        } else {
+            String s = (!TextUtils.isEmpty(selection)) ? " where " + selection : "";
+            return DatabaseUtils.longForQuery(db, "select count(*) from " + table + s, selectionArgs);
+        }
+    }
 
     public static boolean isString(String s) {
         if (s.length() < 2)
@@ -319,7 +330,7 @@ public class Crawl extends Search {
         }
 
         public long dateNullCount(String engine, long last) {
-            return DatabaseUtils.queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, DATES, new String[]{engine, Long.toString(last)});
+            return queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, DATES, new String[]{engine, Long.toString(last)});
         }
 
         public Cursor getDateNull(String engine, long last) {
@@ -327,7 +338,7 @@ public class Crawl extends Search {
         }
 
         public long favsCount(String engine) {
-            return DatabaseUtils.queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, FAVS, new String[]{engine});
+            return queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, FAVS, new String[]{engine});
         }
 
         public void favsAllUpdate(String engine, boolean b) {
@@ -358,7 +369,7 @@ public class Crawl extends Search {
         }
 
         public long count(String engine) {
-            return DatabaseUtils.queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, CrawlEntry.COLUMN_ENGINE + " = ?", new String[]{engine});
+            return queryNumEntries(getReadableDatabase(), CrawlEntry.TABLE_NAME, CrawlEntry.COLUMN_ENGINE + " = ?", new String[]{engine});
         }
 
         private Cursor query(String selection, String[] selectionArgs, String[] columns, String order, String limit) {
@@ -394,7 +405,7 @@ public class Crawl extends Search {
         }
 
         public long getWordMatchesCount(String engine, String query) {
-            return DatabaseUtils.queryNumEntries(getReadableDatabase(), IndexEntry.TABLE_NAME, WORDMATCHES, new String[]{engine, getWordMatchesQuery(query)});
+            return queryNumEntries(getReadableDatabase(), IndexEntry.TABLE_NAME, WORDMATCHES, new String[]{engine, getWordMatchesQuery(query)});
         }
 
         public void favsWordMatchesUpdate(String engine, String query, boolean b) {

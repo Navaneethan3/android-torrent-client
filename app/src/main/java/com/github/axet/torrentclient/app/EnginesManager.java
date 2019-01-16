@@ -136,7 +136,7 @@ public class EnginesManager {
     public Search add(Uri f) {
         try {
             String s = f.getScheme();
-            if (s.startsWith(ContentResolver.SCHEME_FILE)) {
+            if (s.equals(ContentResolver.SCHEME_FILE)) {
                 return add(Storage.getFile(f));
             }
             ContentResolver res = context.getContentResolver();

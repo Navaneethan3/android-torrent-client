@@ -18,7 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
-import android.support.v4.provider.DocumentFile;
+import android.support.v4.view.MenuItemCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
@@ -220,14 +220,12 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         Log.d(TAG, "onCreate");
 
         setContentView(R.layout.app_bar_main);
-
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        drawer = new Drawer(this, toolbar);
 
         if (OptimizationPreferenceCompat.needKillWarning(this, TorrentApplication.PREFERENCE_NEXT))
             OptimizationPreferenceCompat.buildKilledWarning(this, true, TorrentApplication.PREFERENCE_OPTIMIZATION).show();
-
-        drawer = new Drawer(this, toolbar);
 
         engines = new EnginesManager(this);
 
@@ -332,13 +330,15 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             public void onClick(View view) {
                 final OpenFileDialog.EditTextDialog f = new OpenFileDialog.EditTextDialog(MainActivity.this);
                 f.setTitle(getString(R.string.add_magnet));
-                ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                ClipData clip = clipboard.getPrimaryClip();
-                if (clip != null) {
-                    for (int i = 0; i < clip.getItemCount(); i++) {
-                        String text = clip.getItemAt(i).getText().toString().trim();
-                        if (text.startsWith(Storage.SCHEME_MAGNET))
-                            f.setText(text);
+                if (Build.VERSION.SDK_INT >= 11) {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    ClipData clip = clipboard.getPrimaryClip();
+                    if (clip != null) {
+                        for (int i = 0; i < clip.getItemCount(); i++) {
+                            String text = clip.getItemAt(i).getText().toString().trim();
+                            if (text.startsWith(Storage.SCHEME_MAGNET))
+                                f.setText(text);
+                        }
                     }
                 }
                 f.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
@@ -622,7 +622,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         }
 
         MenuItem search = menu.findItem(R.id.action_search);
-        final SearchView searchView = (SearchView) search.getActionView();
+        final SearchView searchView = (SearchView) MenuItemCompat.getActionView(search);
         searchView.setOnSearchClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -636,7 +636,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
                 lastSearch = query;
                 searchView.clearFocus();
                 Adapter a = getAdapter();
-                if (a != null && a instanceof MainActivity.NavigatorInterface) {
+                if (a instanceof MainActivity.NavigatorInterface) {
                     ((MainActivity.NavigatorInterface) a).search(query);
                 }
                 return true;
@@ -651,7 +651,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
             @Override
             public void onCollapsed() {
                 Adapter a = getAdapter();
-                if (a != null && a instanceof MainActivity.NavigatorInterface) {
+                if (a instanceof MainActivity.NavigatorInterface) {
                     ((MainActivity.NavigatorInterface) a).searchClose();
                 }
             }
@@ -746,6 +746,11 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
+
+        if (id == android.R.id.home) {
+            drawer.openDrawer();
+            return true;
+        }
 
         //noinspection SimplifiableIfStatement
         if (id == R.id.action_settings) {

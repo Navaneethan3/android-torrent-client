@@ -2,6 +2,7 @@ package com.github.axet.torrentclient.fragments;
 
 import android.content.Context;
 import android.content.DialogInterface;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AlertDialog;
@@ -179,7 +180,8 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                 h.folderName.setText(f.name);
 
                 h.fcheck.setChecked(f.getCheck());
-                h.fcheck.jumpDrawablesToCurrentState();
+                if (Build.VERSION.SDK_INT >= 11)
+                    h.fcheck.jumpDrawablesToCurrentState();
                 h.fcheck.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -206,7 +208,8 @@ public class FilesFragment extends Fragment implements MainActivity.TorrentFragm
                 f.update();
 
                 h.check.setChecked(f.getCheck());
-                h.check.jumpDrawablesToCurrentState();
+                if (Build.VERSION.SDK_INT >= 11)
+                    h.check.jumpDrawablesToCurrentState();
                 h.check.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {

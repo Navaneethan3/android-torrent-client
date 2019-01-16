@@ -64,8 +64,7 @@
         android:paddingRight="0dp"
         android:paddingStart="@dimen/material_drawer_padding">
 
-
-        <Switch
+        <android.support.v7.widget.SwitchCompat
             android:id="@+id/proxy_switch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
