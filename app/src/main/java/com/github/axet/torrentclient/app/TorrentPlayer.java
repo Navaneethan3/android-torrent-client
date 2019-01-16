@@ -16,6 +16,7 @@ import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
+import com.github.axet.androidlibrary.app.AssetsDexLoader;
 import com.github.axet.androidlibrary.app.MediaPlayerCompat;
 import com.github.axet.androidlibrary.app.RarSAF;
 import com.github.axet.androidlibrary.app.ZipSAF;
@@ -348,9 +349,7 @@ public class TorrentPlayer {
             String v = u.getQueryParameter("t");
             if (v != null && !v.isEmpty())
                 t = Integer.parseInt(v);
-            Uri.Builder b = u.buildUpon();
-            b.clearQuery();
-            uri = b.build();
+            uri = clearQuery(u);
         }
     }
 
@@ -525,6 +524,9 @@ public class TorrentPlayer {
         this.context = context;
         this.storage = storage;
         this.torrent = t;
+
+        if (MediaPlayerCompat.classLoader == MediaPlayerCompat.class.getClassLoader())
+            MediaPlayerCompat.classLoader = AssetsDexLoader.deps(context, "exoplayer-core", "exoplayer-dash", "exoplayer-hsls", "exoplayer-smoothstreaming", "exoplayer-ui");
 
         receiver = new BroadcastReceiver() {
             BroadcastReceiver that = this;
