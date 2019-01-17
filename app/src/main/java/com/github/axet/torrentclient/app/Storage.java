@@ -1161,20 +1161,6 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     @Override
-    public void createZeroLengthFile(String hash, String path) throws Exception {
-        Torrent t = hashs.get(hash);
-        String s = t.path.getScheme();
-        if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
-            createFile(context, t.path, path);
-        } else if (s.equals(ContentResolver.SCHEME_FILE)) {
-            File ff = new File(Storage.getFile(t.path), path);
-            ff.createNewFile();
-        } else {
-            throw new UnknownUri();
-        }
-    }
-
-    @Override
     public long readFileAt(String hash, String path, Buffer buf, long off) throws Exception {
         Torrent t;
         synchronized (hashs) {
