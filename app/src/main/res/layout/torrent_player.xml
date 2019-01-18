@@ -41,40 +41,54 @@
         android:scrollbars="vertical"
         tools:listitem="@layout/torrent_files_item" />
 
-    <LinearLayout
-        android:layout_width="wrap_content"
+    <RelativeLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_above="@+id/player_progress"
-        android:layout_centerHorizontal="true"
-        android:orientation="horizontal">
+        android:layout_centerHorizontal="true">
 
         <ImageView
-            android:id="@+id/player_prev"
+            android:id="@+id/player_old"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_margin="5dp"
             android:background="?attr/roundlabel"
-            android:src="@drawable/ic_skip_previous_black_24dp"
+            android:src="@drawable/ic_history_black_24dp"
             android:tint="@android:color/white" />
 
-        <ImageView
-            android:id="@+id/player_play"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_margin="5dp"
-            android:background="?attr/roundlabel"
-            android:src="@drawable/play"
-            android:tint="@android:color/white" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true">
 
-        <ImageView
-            android:id="@+id/player_next"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_margin="5dp"
-            android:background="?attr/roundlabel"
-            android:src="@drawable/ic_skip_next_black_24dp"
-            android:tint="@android:color/white" />
-    </LinearLayout>
+            <ImageView
+                android:id="@+id/player_prev"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_margin="5dp"
+                android:background="?attr/roundlabel"
+                android:src="@drawable/ic_skip_previous_black_24dp"
+                android:tint="@android:color/white" />
+
+            <ImageView
+                android:id="@+id/player_play"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_margin="5dp"
+                android:background="?attr/roundlabel"
+                android:src="@drawable/play"
+                android:tint="@android:color/white" />
+
+            <ImageView
+                android:id="@+id/player_next"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_margin="5dp"
+                android:background="?attr/roundlabel"
+                android:src="@drawable/ic_skip_next_black_24dp"
+                android:tint="@android:color/white" />
+        </LinearLayout>
+    </RelativeLayout>
 
     <LinearLayout
         android:id="@+id/player_progress"

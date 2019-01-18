@@ -2,10 +2,13 @@ package com.github.axet.torrentclient.fragments;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.preference.PreferenceManager;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.DividerItemDecoration;
 import android.support.v7.widget.LinearLayoutManager;
@@ -54,6 +57,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     int pendindSelected;
     TorrentPlayer player;
     TorrentPlayer.Receiver playerReceiver;
+    ImageView old;
     ImageView play;
     View prev;
     View next;
@@ -300,6 +304,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                 list.smoothScrollToPosition(i);
             }
         });
+        old = (ImageView) v.findViewById(R.id.player_old);
         play = (ImageView) v.findViewById(R.id.player_play);
         play.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -477,9 +482,8 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     public void play(int i) {
         TorrentApplication app = TorrentApplication.from(getContext());
         if (app.player != null) {
-            if (app.player != player) {
+            if (app.player != player)
                 app.player.close();
-            }
         }
         app.player = player;
         player.play(i);
@@ -535,6 +539,34 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         }
         torrentName = Libtorrent.torrentName(t);
         updatePlayer();
+
+        if (Libtorrent.metaTorrent(t)) {
+            String hash = Libtorrent.torrentHash(t);
+            SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(getContext());
+            final String state = shared.getString(TorrentPlayer.OLD_PREFIX + hash, null);
+            if (player.getPlaying() == -1 && state != null && !state.isEmpty()) {
+                old.setVisibility(View.VISIBLE);
+                old.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        TorrentPlayer.State pos = new TorrentPlayer.State(state);
+                        player.stop();
+                        if (player.open(pos.uri))
+                            player.seek(pos.t);
+                        TorrentApplication app = TorrentApplication.from(getContext());
+                        if (app.player != null && app.player != player)
+                            app.player.close();
+                        app.player = player;
+                        app.player.notifyProgress(); // update pos/dur
+                        files.notifyDataSetChanged(); // update selection
+                    }
+                });
+            } else {
+                old.setVisibility(View.GONE);
+            }
+        } else {
+            old.setVisibility(View.GONE);
+        }
     }
 
     void updatePlayer() {

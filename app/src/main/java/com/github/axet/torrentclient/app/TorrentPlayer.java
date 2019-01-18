@@ -52,6 +52,8 @@ public class TorrentPlayer {
     public static final String PLAYER_STOP = TorrentPlayer.class.getCanonicalName() + ".PLAYER_STOP";
     public static final String PLAYER_PAUSE = TorrentPlayer.class.getCanonicalName() + ".PLAYER_PAUSE";
 
+    public static final String OLD_PREFIX = "old_";
+
     public static final String CONTENTTYPE_PDF = "application/pdf";
 
     Context context;
@@ -451,7 +453,7 @@ public class TorrentPlayer {
     }
 
     public class PlayerFile {
-        public int index; // file index in dirrectory / archive
+        public int index; // file index in directory / archive
         public int count; // directory count
         public Uri uri;
         public TorFile tor;
@@ -587,9 +589,8 @@ public class TorrentPlayer {
         }
         Collections.sort(ff, new SortPlayerFiles());
 
-        for (Decoder d : DECODERS) {
+        for (Decoder d : DECODERS)
             d.clear();
-        }
 
         for (PlayerFile f : ff) {
             files.add(f);
@@ -709,7 +710,12 @@ public class TorrentPlayer {
         player.addListener(new MediaPlayerCompat.Listener() {
             @Override
             public void onReady() {
-                notifyProgress(); // update artwork
+                handler.post(new Runnable() { // allow remove pending progress notifications in close()
+                    @Override
+                    public void run() {
+                        notifyProgress(); // update artwork
+                    }
+                });
             }
 
             @Override
@@ -861,9 +867,8 @@ public class TorrentPlayer {
             proximity.close();
             proximity = null;
         }
-        if (player != null) {
+        if (player != null)
             player.setPlayWhenReady(false);
-        }
         handler.removeCallbacks(progress);
         handler.removeCallbacks(next);
         handler.removeCallbacks(saveDelay);
@@ -874,15 +879,24 @@ public class TorrentPlayer {
     }
 
     public void close() {
+        Uri state = getStateUri();
         stop();
         if (player != null) {
             player.release();
             player = null;
+            SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+            SharedPreferences.Editor edit = shared.edit();
+            if (state != null)
+                edit.putString(OLD_PREFIX + torrentHash, state.toString());
+            else
+                edit.remove(OLD_PREFIX + torrentHash);
+            edit.commit();
         }
         if (receiver != null) {
             receiver.run();
             receiver = null;
         }
+        handler.removeCallbacksAndMessages(null);
     }
 
     public long getTorrent() {
@@ -933,6 +947,7 @@ public class TorrentPlayer {
     }
 
     public void notifyStop() {
+        handler.removeCallbacks(progress);
         Intent intent = new Intent(PLAYER_STOP);
         context.sendBroadcast(intent);
     }
