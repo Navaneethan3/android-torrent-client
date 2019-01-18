@@ -48,6 +48,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -188,7 +189,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     }
                 }
             }
-            context.sendBroadcast( new Intent(REMOTE_ACTION));
+            context.sendBroadcast(new Intent(REMOTE_ACTION));
         }
     };
 
@@ -837,6 +838,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     public void remove(Torrent t) {
+        SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences.Editor edit = shared.edit();
+        edit.remove(TorrentPlayer.OLD_PREFIX + t.hash);
+        edit.commit();
         torrents.remove(t);
         hashs.remove(t.hash);
         t.close();
@@ -1262,8 +1267,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 r.seek(off);
                 r.write(buf);
                 r.close();
-                for (int i = 0; i < buf.length; i++)
-                    buf[i] = 0;
+                Arrays.fill(buf, (byte) 0);
                 return buf.length;
             } else {
                 throw new UnknownUri();
