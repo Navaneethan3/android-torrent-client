@@ -51,7 +51,8 @@
             android:id="@+id/player_old"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:layout_margin="5dp"
+            android:layout_marginLeft="15dp"
+            android:layout_marginTop="5dp"
             android:background="?attr/roundlabel"
             android:src="@drawable/ic_history_black_24dp"
             android:tint="@android:color/white" />

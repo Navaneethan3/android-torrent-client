@@ -551,8 +551,12 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     public void onClick(View v) {
                         TorrentPlayer.State pos = new TorrentPlayer.State(state);
                         player.stop();
-                        if (player.open(pos.uri))
+                        if (player.open(pos.uri)) {
                             player.seek(pos.t);
+                            int i = player.getPlaying();
+                            if (i > 0)
+                                list.smoothScrollToPosition(i);
+                        }
                         TorrentApplication app = TorrentApplication.from(getContext());
                         if (app.player != null && app.player != player)
                             app.player.close();
