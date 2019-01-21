@@ -326,6 +326,13 @@ public class TorrentPlayer {
         edit.remove(TorrentApplication.PREFERENCE_PLAYER);
     }
 
+    public static void remove(Context context, String hash) {
+        SharedPreferences shared = android.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences.Editor edit = shared.edit();
+        edit.remove(TorrentPlayer.OLD_PREFIX + hash);
+        edit.commit();
+    }
+
     public static String formatHeader(Context context, long pos, long dur) {
         String header = TorrentApplication.formatDuration(context, pos);
         if (dur > 0)

@@ -838,10 +838,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     public void remove(Torrent t) {
-        SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = shared.edit();
-        edit.remove(TorrentPlayer.OLD_PREFIX + t.hash);
-        edit.commit();
+        TorrentPlayer.remove(context, t.hash);
         torrents.remove(t);
         hashs.remove(t.hash);
         t.close();
