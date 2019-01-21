@@ -695,7 +695,15 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
-        Libtorrent.setSocketsPerTorrent(Runtime.getRuntime().maxMemory() / 1024 / 1024 <= 64 ? 10 : 40); // 64mb - low memory devices
+        long max = Runtime.getRuntime().maxMemory() / 1024 / 1024;
+        int sock;
+        if (max <= 64)
+            sock = 5;
+        else if (max <= 96)
+            sock = 10;
+        else
+            sock = 40;
+        Libtorrent.setSocketsPerTorrent(sock);
         Libtorrent.setDefaultAnnouncesList(shared.getString(TorrentApplication.PREFERENCE_ANNOUNCE, ""));
         Libtorrent.setVersion(ver);
         Libtorrent.setBindAddr(":0");
