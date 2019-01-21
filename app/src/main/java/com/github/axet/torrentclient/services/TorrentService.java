@@ -142,8 +142,11 @@ public class TorrentService extends Service {
         super.onCreate();
         Log.d(TAG, "onCreate");
 
-        OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
         optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, getClass(), TorrentApplication.PREFERENCE_OPTIMIZATION) {
+            {
+                OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
+            }
+
             @Override
             public void check() {
                 ping();

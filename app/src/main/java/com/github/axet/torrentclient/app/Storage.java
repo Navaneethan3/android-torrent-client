@@ -695,6 +695,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
+        Libtorrent.setSocketsPerTorrent(Runtime.getRuntime().maxMemory() / 1024 / 1024 <= 64 ? 10 : 40); // 64mb - low memory devices
         Libtorrent.setDefaultAnnouncesList(shared.getString(TorrentApplication.PREFERENCE_ANNOUNCE, ""));
         Libtorrent.setVersion(ver);
         Libtorrent.setBindAddr(":0");
@@ -838,10 +839,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     public void remove(Torrent t) {
-        SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = shared.edit();
-        edit.remove(TorrentPlayer.OLD_PREFIX + t.hash);
-        edit.commit();
+        TorrentPlayer.remove(context, t.hash);
         torrents.remove(t);
         hashs.remove(t.hash);
         t.close();
