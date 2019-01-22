@@ -42,7 +42,7 @@ android {
     }
     splits {
         abi {
-            enable true // reduce apk size significantly 8mb vs 26mb
+            enable false // 'true' reduce apk size significantly 8mb vs 26mb
             universalApk true
         }
     }
