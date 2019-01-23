@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
+import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.DividerItemDecoration;
 import android.support.v7.widget.LinearLayoutManager;
@@ -65,6 +66,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     TextView playerDur;
     SeekBar seek;
     Handler handler = new Handler();
+    TorrentApplication app; // context not avaiable onDestory()
 
     public static class FileHolder extends RecyclerView.ViewHolder {
         public TextView percent;
@@ -255,6 +257,12 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     }
 
     @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        app = TorrentApplication.from(getContext());
+    }
+
+    @Override
     public View onCreateView(final LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         v = inflater.inflate(R.layout.torrent_player, container, false);
@@ -264,8 +272,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
         empty = v.findViewById(R.id.torrent_files_empty);
         artwork = (ImageView) v.findViewById(R.id.artwork);
         artwork.setVisibility(View.GONE);
-
-        final TorrentApplication app = TorrentApplication.from(getContext());
 
         next = v.findViewById(R.id.player_next);
         next.setOnClickListener(new View.OnClickListener() {
@@ -345,7 +351,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                         }
                         playUpdate(true);
                     }
-                    TorrentPlayer.save(getContext(), TorrentApplication.from(getContext()).player);
+                    TorrentPlayer.save(getContext(), app.player);
                 } else { // play selected file
                     play(index);
                     files.selected = -1;
@@ -461,7 +467,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     }
 
     public void openPlayer(long t) {
-        TorrentApplication app = TorrentApplication.from(getContext());
         if (player != null) {
             if (player == app.player)
                 app.player = null;
@@ -480,7 +485,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
     }
 
     public void play(int i) {
-        TorrentApplication app = TorrentApplication.from(getContext());
         if (app.player != null) {
             if (app.player != player)
                 app.player.close();
@@ -557,7 +561,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                             if (i > 0)
                                 list.smoothScrollToPosition(i);
                         }
-                        TorrentApplication app = TorrentApplication.from(getContext());
                         if (app.player != null && app.player != player)
                             app.player.close();
                         app.player = player;
@@ -589,7 +592,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             playerReceiver.close();
             playerReceiver = null;
         }
-        TorrentApplication app = TorrentApplication.from(getContext());
         if (player != null) {
             if (player == app.player) {
                 ; // then it is playing. do nothing.
@@ -602,7 +604,6 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
 
     void playUpdate() {
         boolean playing = false;
-        final TorrentApplication app = TorrentApplication.from(getContext());
         if (app.player != null && app.player != player) {
             playing = app.player.isPlayingSound();
         } else if (player != null) {
