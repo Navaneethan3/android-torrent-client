@@ -101,7 +101,7 @@ public class TorrentService extends Service {
 
         builder.setTheme(TorrentApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
                 .setChannel(TorrentApplication.from(context).channelDownloads)
-                .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
+                .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
                 .setTitle(title)
                 .setText(text)
                 .setMainIntent(main)
@@ -279,7 +279,7 @@ public class TorrentService extends Service {
                 .setMainIntent(main)
                 .setTitle(getString(R.string.app_name))
                 .setText(title)
-                .setImageViewTint(R.id.icon_circle, R.attr.colorButtonNormal)
+                .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
                 .setWhen(notification)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
