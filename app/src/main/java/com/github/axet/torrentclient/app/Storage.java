@@ -29,6 +29,7 @@ import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
+import com.github.axet.torrentclient.net.HttpProxyClient;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.github.axet.torrentclient.services.TorrentService;
 import com.github.axet.wget.SpeedInfo;
@@ -538,8 +539,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public void update() {
         BytesInfo b = Libtorrent.stats();
-        downloaded.step(b.getDownloaded());
-        uploaded.step(b.getUploaded());
+        downloaded.step(b.getDownloaded() + HttpProxyClient.RECV.get());
+        uploaded.step(b.getUploaded() + HttpProxyClient.SENT.get());
     }
 
     public void updateHeader() {
@@ -548,11 +549,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         for (int i = 0; i < count(); i++) {
             Storage.Torrent t = torrent(i);
             if (Libtorrent.torrentActive(t.t)) {
-                if (Libtorrent.torrentStatus(t.t) == Libtorrent.StatusSeeding) {
+                if (Libtorrent.torrentStatus(t.t) == Libtorrent.StatusSeeding)
                     header += "(" + t.getProgress() + ") ";
-                } else {
+                else
                     header += "(" + t.getProgress() + "%) ";
-                }
             }
         }
         TorrentPlayer p = TorrentApplication.from(context).player;

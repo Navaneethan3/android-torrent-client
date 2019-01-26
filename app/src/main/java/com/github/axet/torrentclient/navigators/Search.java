@@ -228,9 +228,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         } else {
             Document doc1 = Jsoup.parse(html, "", Parser.xmlParser());
             Elements list1 = doc1.select(q);
-            if (list1.size() > 0) {
+            if (list1.size() > 0)
                 a = list1.get(0).outerHtml();
-            }
         }
 
         if (r != null) {
@@ -388,8 +387,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     public class Inject {
-        // do not make it public, old phones conflict with method name
-        String json;
+        String json; // do not make 'json' public, old phones conflicts with method name
         String html;
 
         public Inject() {
