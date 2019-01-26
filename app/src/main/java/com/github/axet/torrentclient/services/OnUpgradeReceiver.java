@@ -10,18 +10,13 @@ import android.util.Log;
 import com.github.axet.torrentclient.activities.BootActivity;
 import com.github.axet.torrentclient.app.TorrentApplication;
 
-/**
- * http://stackoverflow.com/questions/2133986
- */
-public class OnUpgradeReceiver extends BroadcastReceiver {
+public class OnUpgradeReceiver extends BroadcastReceiver { // http://stackoverflow.com/questions/2133986
     String TAG = OnUpgradeReceiver.class.getSimpleName();
 
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.d(TAG, "onReceive");
-
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
-
         if (shared.getBoolean(TorrentApplication.PREFERENCE_RUN, false)) {
             Log.d(TAG, "Restart Application");
             BootActivity.createApplication(context);

@@ -645,7 +645,7 @@ public class Crawl extends Search {
                         } catch (RuntimeException e) {
                             Post(e);
                         }
-                        if (Thread.currentThread().isInterrupted())
+                        if (isInterrupted())
                             return;
                         crawlsTopIndex++;
                         crawlDelay();
@@ -678,7 +678,6 @@ public class Crawl extends Search {
                         @Override
                         public void run() {
                             try {
-                                final Thread thread = this;
                                 final LimitThreadPool l = new LimitThreadPool(3);
                                 Cursor c = db.getDateNull(engine.getName(), crawlDateStart);
                                 if (c != null) {
@@ -688,14 +687,13 @@ public class Crawl extends Search {
                                             @Override
                                             public void run() {
                                                 try {
-                                                    Log.d(TAG, "date load: " + item.title);
+                                                    Log.d(TAG, "date loaded: " + item.title);
                                                     detailsLoad(crawlHttp, item);
                                                     db.updateCrawl(item.id, item); // update db.last
                                                     handler.post(pp);
                                                 } catch (Exception e) {
                                                     Post(e);
                                                     l.interrupt();
-                                                    thread.interrupt();
                                                 }
                                             }
                                         });
@@ -709,7 +707,7 @@ public class Crawl extends Search {
                             } catch (RuntimeException e) {
                                 Post(e);
                             }
-                            if (Thread.currentThread().isInterrupted())
+                            if (isInterrupted())
                                 return;
                             crawlDelay();
                         }

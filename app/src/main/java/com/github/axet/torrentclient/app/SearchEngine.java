@@ -8,6 +8,7 @@ import android.os.Build;
 
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
+import com.github.axet.torrentclient.net.HttpProxyClient;
 
 import org.apache.commons.io.IOUtils;
 import org.json.JSONException;
@@ -52,7 +53,7 @@ public class SearchEngine {
                 InputStream is = context.getContentResolver().openInputStream(uri);
                 json = IOUtils.toString(is, Charset.defaultCharset());
             } else {
-                HttpClient client = new HttpClient();
+                HttpProxyClient client = new HttpProxyClient();
                 HttpClient.DownloadResponse w = client.getResponse(null, url);
                 w.download();
                 if (w.getError() != null)

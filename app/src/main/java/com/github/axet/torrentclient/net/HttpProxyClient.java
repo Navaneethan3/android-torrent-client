@@ -18,9 +18,13 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.net.ssl.SSLContext;
 
+import cz.msebera.android.httpclient.HttpClientConnection;
+import cz.msebera.android.httpclient.HttpConnectionMetrics;
+import cz.msebera.android.httpclient.HttpException;
 import cz.msebera.android.httpclient.HttpHost;
 import cz.msebera.android.httpclient.HttpRequest;
 import cz.msebera.android.httpclient.HttpResponse;
@@ -42,16 +46,39 @@ import cz.msebera.android.httpclient.impl.client.HttpClientBuilder;
 import cz.msebera.android.httpclient.impl.client.LaxRedirectStrategy;
 import cz.msebera.android.httpclient.impl.conn.PoolingHttpClientConnectionManager;
 import cz.msebera.android.httpclient.protocol.HttpContext;
+import cz.msebera.android.httpclient.protocol.HttpRequestExecutor;
 import cz.msebera.android.httpclient.ssl.SSLContextBuilder;
 import cz.msebera.android.httpclient.ssl.SSLInitializationException;
 import cz.msebera.android.httpclient.ssl.TrustStrategy;
 
 public class HttpProxyClient extends HttpClient {
+    public static final AtomicLong SENT = new AtomicLong();
+    public static final AtomicLong RECV = new AtomicLong();
+
     String name = "";
     Proxy proxy;
     MySocketFactory http;
     MySSLSocketFactory https;
     ListAdapter adapter;
+    HttpRequestExecutor executor = new HttpRequestExecutor() {
+        @Override
+        protected HttpResponse doSendRequest(HttpRequest request, HttpClientConnection conn, HttpContext context) throws IOException, HttpException {
+            HttpResponse response = super.doSendRequest(request, conn, context);
+            HttpConnectionMetrics metrics = conn.getMetrics();
+            SENT.addAndGet(metrics.getSentBytesCount());
+            metrics.reset();
+            return response;
+        }
+
+        @Override
+        protected HttpResponse doReceiveResponse(HttpRequest request, HttpClientConnection conn, HttpContext context) throws HttpException, IOException {
+            HttpResponse response = super.doReceiveResponse(request, conn, context);
+            HttpConnectionMetrics metrics = conn.getMetrics();
+            RECV.addAndGet(metrics.getReceivedBytesCount());
+            metrics.reset();
+            return response;
+        }
+    };
 
     public static void clear(HttpRequest request, HttpContext context) {
         if (request instanceof HttpRequestBase) {
@@ -149,11 +176,10 @@ public class HttpProxyClient extends HttpClient {
     }
 
     public void filter(HttpRequest request, HttpContext context) {
-        if (proxy == null) {
+        if (proxy == null)
             clear(request, context);
-        } else {
+        else
             proxy.filter(request, context);
-        }
     }
 
     @Override
@@ -180,6 +206,7 @@ public class HttpProxyClient extends HttpClient {
                 .build();
         PoolingHttpClientConnectionManager conn = new PoolingHttpClientConnectionManager(socketFactoryRegistry);
         builder.setConnectionManager(conn);
+        builder.setRequestExecutor(executor);
         return super.build(builder);
     }
 
