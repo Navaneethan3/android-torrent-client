@@ -18,6 +18,6 @@ If you want to translate 'Torrent Client' to your language  please read followin
 
 # Screenshots
 
-Revive your old device (android 2.3.3 and up) and start persistent torrent share!
+Revive your **old android** device (android 2.3.3 and up) and start persistent torrent share!
 
 ![shot](/docs/old.png) ![+](/docs/plus.png) ![shot](/docs/shot.png) ![=](/docs/equals.png) ![shot](/docs/new.png)
