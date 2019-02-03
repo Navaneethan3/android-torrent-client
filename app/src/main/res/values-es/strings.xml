@@ -112,7 +112,7 @@
     <string name="start">Iniciar Torrent</string>
     <string name="new_version">Nueva versión disponible:</string>
     <string name="torrent_altered">Archivos modificados, fuerze la recomprobación</string>
-    <string name="torrent_notfound">No encontrado, expulsado</string>
+    <string name="torrent_notfound">No encontrado, descartado</string>
     <string name="delete_unselected">Borrar Archivos sin seleccionar</string>
     <string name="delete_old">Borrar Antiguo</string>
     <string name="port_down">Comprobar Caída del Sitio</string>
