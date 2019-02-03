@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Torrent Client</string>
+    <string name="app_name">Cliente Torrent</string>
 
     <string-array name="themes">
         <item>Tema claro</item>
