@@ -30,6 +30,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.AdminPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
@@ -200,13 +201,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         toolbar.setNavigationIcon(unread);
 
         TextView ver = (TextView) navigationHeader.findViewById(R.id.nav_version);
-        try {
-            PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            String version = "v" + pInfo.versionName;
-            ver.setText(version);
-        } catch (PackageManager.NameNotFoundException e) {
-            ver.setVisibility(View.GONE);
-        }
+        AboutPreferenceCompat.setVersion(ver);
     }
 
     public void close() {

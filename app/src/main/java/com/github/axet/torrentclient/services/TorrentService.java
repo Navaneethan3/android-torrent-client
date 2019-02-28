@@ -283,7 +283,7 @@ public class TorrentService extends Service {
                 .setWhen(notification)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setSmallIcon(R.drawable.ic_torrent_notification);
+                .setSmallIcon(R.drawable.ic_launcher_notification);
 
         TorrentApplication app = TorrentApplication.from(this);
         if (app.player != null) {

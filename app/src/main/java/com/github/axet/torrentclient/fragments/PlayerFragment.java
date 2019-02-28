@@ -27,6 +27,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
@@ -157,12 +158,14 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                             int id = item.getItemId();
                             if (id == R.id.action_open) {
                                 Intent open = TorrentContentProvider.getProvider().openIntent(f.uri);
-                                startActivity(open);
+                                if (OptimizationPreferenceCompat.isCallable(getContext(), open))
+                                    startActivity(open);
                                 return true;
                             }
                             if (id == R.id.action_share) {
                                 Intent share = TorrentContentProvider.getProvider().shareIntent(f.uri, type, f.getName());
-                                startActivity(share);
+                                if (OptimizationPreferenceCompat.isCallable(getContext(), share))
+                                    startActivity(share);
                                 return true;
                             }
                             if (id == R.id.action_hide) {
@@ -418,9 +421,8 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            if (player != null && app.player == player) {
+                            if (player != null && app.player == player)
                                 list.smoothScrollToPosition(player.getPlaying());
-                            }
                         }
                     });
                 }
@@ -565,6 +567,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                             app.player.close();
                         app.player = player;
                         app.player.notifyProgress(); // update pos/dur
+                        files.selected = -1;
                         files.notifyDataSetChanged(); // update selection
                     }
                 });
