@@ -9,6 +9,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
@@ -248,11 +249,16 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         return a;
     }
 
+    @SuppressLint("deprecation")
     public static String matcher(String html, String q, String d) {
         String a = matcherHtml(html, q, null);
         if (a == null)
             return d;
-        return trim(Html.fromHtml(a).toString());
+        if (Build.VERSION.SDK_INT >= 24)
+            a = Html.fromHtml(a, Html.FROM_HTML_MODE_LEGACY).toString();
+        else
+            a = Html.fromHtml(a).toString();
+        return trim(a);
     }
 
     public static class SearchItem {
@@ -546,9 +552,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             if (cookieStore != null && engine.getMap("login") != null) { // do not save cookies between restarts for non login
                 List<Cookie> cookies = cookieStore.getCookies();
                 JSONArray cc = new JSONArray();
-                for (Cookie c : cookies) {
+                for (Cookie c : cookies)
                     cc.put(HttpClient.formatCookie(c));
-                }
                 json.put("cookies", cc);
             }
             json.put("gridshow", gridShow);

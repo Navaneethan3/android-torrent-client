@@ -50,13 +50,13 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.12'
-    implementation 'com.github.axet:android-library:1.30.11' // implementation project(':android-library')
+    implementation 'com.github.axet:android-library:1.30.16' // implementation project(':android-library')
     implementation 'com.android.support:design:25.3.1'
     implementation 'org.apache.commons:commons-math3:3.6.1'
     implementation 'net.i2p.android.ext:floatingactionbutton:1.10.1'
     implementation 'com.google.android:flexbox:0.2.7'
     implementation('com.mikepenz:materialdrawer:5.4.0@aar') { transitive = true } // API 10+
-    implementation 'com.github.axet:libtorrent:0.13.37-1' // compile project(":libtorrent")
+    implementation 'com.github.axet:libtorrent:0.13.38' // compile project(":libtorrent")
     implementation('com.github.axet:wget:1.4.2') {
         exclude group: 'com.thoughtworks.xstream', module: 'xstream'
     }

@@ -78,7 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:paddingLeft="2dp"
-            android:src="@drawable/ic_torrent"
+            android:src="@drawable/ic_launcher_foreground"
             android:tint="?attr/colorAccent" />
 
         <TextView
