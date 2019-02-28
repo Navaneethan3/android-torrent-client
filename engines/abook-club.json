@@ -1,9 +1,15 @@
 {
-  "version": 7,
+  "version": 8,
   "name": "abook-club.ru",
   "home": {
     "get": "http://abook-club.ru",
     "default": "tops/Recent"
+  },
+  "proxy": {
+    "name": "proxy.antizapret.ru",
+    "scheme": "http",
+    "host": "proxy.antizapret.prostovpn.org",
+    "port": "3128"
   },
   "news": {
     "get": "http://abook-club.ru/club_news/#expand_all",
