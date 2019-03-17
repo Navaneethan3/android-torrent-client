@@ -733,8 +733,8 @@ public class Crawl extends Search {
     @Override
     public String save() {
         try {
-            JSONObject json = new JSONObject();
             String state = super.save();
+            JSONObject json = new JSONObject();
             json.put("state", state);
             Map<String, String> map = new TreeMap<>();
             for (String k : crawls.keySet()) {
@@ -892,9 +892,14 @@ public class Crawl extends Search {
             next = null;
 
         if (next == null) {
-            Log.d(TAG, "crawl (" + state.name + ") done " + url);
-            state.end++; // keep current next, try same page again
-            state.endPage = state.page;
+            if (state.endPage != 0) { // if so, then we unable to read current page
+                Log.d(TAG, "crawl (" + state.name + ") retry " + url);
+                state.end++; // try same page again
+            } else {
+                Log.d(TAG, "crawl (" + state.name + ") done " + url);
+                state.end++; // keep current next, try same page again
+                state.endPage = state.page;
+            }
         } else {
             Log.d(TAG, "crawl (" + state.name + ") next " + next);
             state.next = next;
