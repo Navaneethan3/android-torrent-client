@@ -11,7 +11,7 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.widgets.AppCompatFullscreenThemeActivity;
 import com.github.axet.torrentclient.R;
-import com.github.axet.androidlibrary.app.MediaPlayerCompat;
+import com.github.axet.androidlibrary.sound.MediaPlayerCompat;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 

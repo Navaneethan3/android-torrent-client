@@ -30,11 +30,17 @@ public class MetainfoBuilder implements libtorrent.MetainfoBuilder {
         this.storage = storage;
         this.resolver = storage.getContext().getContentResolver();
         this.u = u;
+        walk(u, u);
+        String s = u.getScheme();
+        if (s.equals(ContentResolver.SCHEME_FILE) && list.size() == 1) { // fix one file torrent
+            File f = new File(Storage.getFile(u), list.get(0).name);
+            this.u = Uri.fromFile(f);
+            this.parent = Uri.fromFile(f.getParentFile());
+        }
     }
 
     @Override
     public long filesCount() throws Exception {
-        walk(u, u);
         return list.size();
     }
 
