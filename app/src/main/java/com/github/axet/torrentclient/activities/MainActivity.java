@@ -671,6 +671,8 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         if (a instanceof NavigatorInterface)
             ((NavigatorInterface) a).onCreateOptionsMenu(menu);
 
+        new TorrentPlayer.ExoLoader(this, false);
+
         return true;
     }
 
