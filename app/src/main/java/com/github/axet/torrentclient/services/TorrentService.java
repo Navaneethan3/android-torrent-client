@@ -26,6 +26,7 @@ import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.app.NotificationManagerCompat;
 import com.github.axet.androidlibrary.services.PersistentService;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
+import com.github.axet.androidlibrary.widgets.NotificationChannelCompat;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ProximityShader;
 import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
@@ -143,12 +144,6 @@ public class TorrentService extends PersistentService {
     }
 
     @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
-        PersistentService.CHANNEL_STATUS = TorrentApplication.from(base).channelStatus;
-    }
-
-    @Override
     public void onCreate() {
         super.onCreate();
         Log.d(TAG, "onCreate");
@@ -165,8 +160,8 @@ public class TorrentService extends PersistentService {
     }
 
     @Override
-    public ServiceReceiver createOptimization() {
-        PersistentService.ServiceReceiver optimization = new PersistentService.ServiceReceiver(this, getClass(), PREFERENCE_OPTIMIZATION) {
+    public void onCreateOptimization() {
+        optimization = new PersistentService.ServiceReceiver(this, getClass(), PREFERENCE_OPTIMIZATION) {
             @Override
             public void check() {
                 ping();
@@ -177,7 +172,6 @@ public class TorrentService extends PersistentService {
             }
         };
         optimization.create();
-        return optimization;
     }
 
     @Override
