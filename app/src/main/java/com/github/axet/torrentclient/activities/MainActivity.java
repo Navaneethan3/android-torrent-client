@@ -415,7 +415,7 @@ public class MainActivity extends AppCompatThemeActivity implements AbsListView.
         delayedInit = new Runnable() {
             @Override
             public void run() {
-                storage = app.getStorage();
+                storage = app.storage;
 
                 progress.setVisibility(View.GONE);
                 list.setVisibility(View.VISIBLE);

@@ -773,18 +773,16 @@ public class Crawl extends Search {
 
     void crawlLoad(final State state) {
         String url = state.next;
-        if (url == null || url.isEmpty()) {
+        if (url == null || url.isEmpty())
             url = state.url;
-        }
         Log.d(TAG, "crawl start (" + state.name + ") " + url);
         HttpClient.DownloadResponse html = null;
         if (state.s.containsKey("get")) {
             html = crawlHttp.getResponse(null, url);
             html.download();
         }
-        if (html != null) {
+        if (html != null)
             crawlHtml(state, url, html);
-        }
     }
 
     void crawlHtml(final State state, final String url, final HttpClient.DownloadResponse html) {

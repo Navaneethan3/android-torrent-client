@@ -121,7 +121,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         this.main = main;
         this.context = main;
         this.list = list;
-        this.storage = TorrentApplication.from(getContext()).getStorage();
+        this.storage = TorrentApplication.from(getContext()).storage;
 
         receiver = new BroadcastReceiver() {
             @Override

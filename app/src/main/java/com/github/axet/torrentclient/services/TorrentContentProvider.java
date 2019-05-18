@@ -133,7 +133,7 @@ public class TorrentContentProvider extends StorageProvider {
             file = app.player.find(uri);
         if (file == null) {
             String hash = uri.getPathSegments().get(0);
-            Storage storage = app.getStorage();
+            Storage storage = app.storage;
             TorrentPlayer player = find(hash);
             if (player == null)
                 player = new TorrentPlayer(getContext(), storage, storage.find(hash).t);

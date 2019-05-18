@@ -92,9 +92,6 @@ public class TorrentService extends PersistentService {
 
     @SuppressLint("RestrictedApi")
     public static void notifyDone(Context context, Storage.Torrent t, int i) {
-        String title = context.getString(R.string.app_name);
-        String text = t.name();
-
         RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(context, R.layout.notifictaion);
 
         PendingIntent main = PendingIntent.getService(context, 0,
@@ -108,8 +105,8 @@ public class TorrentService extends PersistentService {
         builder.setTheme(TorrentApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
                 .setChannel(TorrentApplication.from(context).channelDownloads)
                 .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
-                .setTitle(title)
-                .setText(text)
+                .setTitle(context.getString(R.string.app_name))
+                .setText(t.name())
                 .setMainIntent(main)
                 .setSmallIcon(R.drawable.ic_downloaded)
                 .setAutoCancel(true)

@@ -1,5 +1,6 @@
 package com.github.axet.torrentclient.fragments;
 
+import android.annotation.TargetApi;
 import android.app.KeyguardManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -8,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
@@ -126,15 +128,20 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         });
 
         View hashCopy = v.findViewById(R.id.torrent_hash_copy);
-        hashCopy.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                ClipboardManager clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("hash", h);
-                clipboard.setPrimaryClip(clip);
-                Toast.makeText(getContext(), R.string.hash_copied, Toast.LENGTH_SHORT).show();
-            }
-        });
+        if (Build.VERSION.SDK_INT >= 11) {
+            hashCopy.setOnClickListener(new View.OnClickListener() {
+                @TargetApi(11)
+                @Override
+                public void onClick(View view) {
+                    ClipboardManager clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                    ClipData clip = ClipData.newPlainText("hash", h);
+                    clipboard.setPrimaryClip(clip);
+                    Toast.makeText(getContext(), R.string.hash_copied, Toast.LENGTH_SHORT).show();
+                }
+            });
+        } else {
+            hashCopy.setVisibility(View.GONE);
+        }
 
         meta.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -146,7 +153,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
             }
         });
 
-        Storage storage = TorrentApplication.from(getContext()).getStorage();
+        Storage storage = TorrentApplication.from(getContext()).storage;
         final Uri p = storage.find(t).path;
 
         TextView path = (TextView) v.findViewById(R.id.torrent_path);
@@ -194,7 +201,7 @@ public class InfoFragment extends Fragment implements MainActivity.TorrentFragme
         final long t = getArguments().getLong("torrent");
 
         final TorrentApplication app = TorrentApplication.from(getContext());
-        final Storage storage = app.getStorage();
+        final Storage storage = app.storage;
 
         if (myKM.inKeyguardRestrictedInputMode()) {
             pathButton.setEnabled(false);

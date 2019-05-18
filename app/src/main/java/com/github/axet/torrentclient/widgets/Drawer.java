@@ -848,7 +848,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         }
 
         if (id == R.id.nav_add) {
-            Uri u = TorrentApplication.from(context).getStorage().getStoragePath();
+            Uri u = TorrentApplication.from(context).storage.getStoragePath();
             String path = TorrentApplication.getPreferenceLastPath(context);
             if (path.startsWith(ContentResolver.SCHEME_FILE))
                 u = Uri.fromFile(new File(path));
