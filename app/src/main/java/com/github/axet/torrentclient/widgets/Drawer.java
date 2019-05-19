@@ -35,6 +35,7 @@ import com.github.axet.androidlibrary.widgets.AdminPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
+import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
@@ -202,6 +203,9 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
         TextView ver = (TextView) navigationHeader.findViewById(R.id.nav_version);
         AboutPreferenceCompat.setVersion(ver);
+        ImageView icon = (ImageView) navigationHeader.findViewById(R.id.imageView);
+        int dp = ThemeUtils.dp2px(context, 80);
+        RemoteNotificationCompat.setAdaptiveIcon(context, icon, dp, dp, R.drawable.ic_launcher_foreground);
     }
 
     public void close() {

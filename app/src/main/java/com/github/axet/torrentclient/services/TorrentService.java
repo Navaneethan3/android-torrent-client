@@ -268,6 +268,7 @@ public class TorrentService extends PersistentService {
                 .setText(title)
                 .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
                 .setWhen(notification)
+                .setAdaptiveIcon(R.drawable.ic_launcher_foreground)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSmallIcon(R.drawable.ic_launcher_notification);
