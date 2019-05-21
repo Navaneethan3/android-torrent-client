@@ -20,6 +20,7 @@
             android:id="@+id/icon"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:padding="5dp"
             android:src="@drawable/ic_image_black_24dp"
             android:tint="?android:attr/colorForeground" />
     </FrameLayout>

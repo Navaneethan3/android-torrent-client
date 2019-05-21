@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
             android:gravity="center"
-            android:paddingLeft="5dp"
+            android:layout_marginLeft="5dp"
             android:text="demo abc\nfragmentdemo fragmentdemo fragment.avi"
             android:textColor="?attr/titleColor" />
     </com.github.axet.androidlibrary.widgets.TextMax>
@@ -59,7 +59,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:paddingLeft="2dp"
+            android:layout_marginLeft="2dp"
             android:src="@drawable/ic_star_black_24dp"
             android:tint="?attr/colorAccent" />
 
@@ -68,7 +68,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:paddingLeft="2dp"
+            android:layout_marginLeft="2dp"
             android:src="@drawable/ic_playlist_add_black_24dp"
             android:tint="?attr/colorAccent" />
 
@@ -77,8 +77,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:paddingLeft="2dp"
-            android:src="@drawable/ic_launcher_foreground"
+            android:layout_marginLeft="2dp"
+            android:src="@drawable/ic_launcher_notification"
             android:tint="?attr/colorAccent" />
 
         <TextView
@@ -94,7 +94,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:paddingLeft="2dp"
+            android:layout_marginLeft="2dp"
             android:text="Size: 100 MiB"
             android:textSize="8sp" />
 
@@ -103,7 +103,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:paddingLeft="2dp"
+            android:layout_marginLeft="2dp"
             android:text="Seed: 1300"
             android:textSize="8sp" />
 
@@ -112,7 +112,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:paddingLeft="2dp"
+            android:layout_marginLeft="2dp"
             android:text="Leech: 222"
             android:textSize="8sp" />
     </com.google.android.flexbox.FlexboxLayout>
