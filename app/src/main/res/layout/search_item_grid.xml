@@ -72,13 +72,13 @@
             android:src="@drawable/ic_playlist_add_black_24dp"
             android:tint="?attr/colorAccent" />
 
-        <ImageView
+        <com.github.axet.androidlibrary.widgets.AdaptiveImageView
             android:id="@+id/search_item_torrent"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:layout_gravity="center"
             android:layout_marginLeft="2dp"
-            android:src="@drawable/ic_launcher_notification"
+            android:src="@mipmap/ic_launcher_foreground"
             android:tint="?attr/colorAccent" />
 
         <TextView

@@ -203,8 +203,6 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
         TextView ver = (TextView) navigationHeader.findViewById(R.id.nav_version);
         AboutPreferenceCompat.setVersion(ver);
-        ImageView icon = (ImageView) navigationHeader.findViewById(R.id.imageView);
-        RemoteNotificationCompat.setAdaptiveIcon(icon, R.drawable.ic_launcher_foreground);
     }
 
     public void close() {

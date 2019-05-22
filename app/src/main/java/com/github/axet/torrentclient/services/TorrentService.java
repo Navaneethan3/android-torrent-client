@@ -108,7 +108,7 @@ public class TorrentService extends PersistentService {
                 .setTitle(context.getString(R.string.app_name))
                 .setText(t.name())
                 .setMainIntent(main)
-                .setAdaptiveIcon(R.drawable.ic_launcher_foreground)
+                .setAdaptiveIcon(R.mipmap.ic_launcher_foreground)
                 .setSmallIcon(R.drawable.ic_downloaded)
                 .setAutoCancel(true)
                 .setLights(Color.BLUE, 500, 500)
@@ -269,7 +269,7 @@ public class TorrentService extends PersistentService {
                 .setText(title)
                 .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
                 .setWhen(notification)
-                .setAdaptiveIcon(R.drawable.ic_launcher_foreground)
+                .setAdaptiveIcon(R.mipmap.ic_launcher_foreground)
                 .setSmallIcon(R.drawable.ic_launcher_notification)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true);
