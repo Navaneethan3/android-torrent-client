@@ -53,9 +53,10 @@ public class TorrentService extends PersistentService {
 
     static {
         OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
-        NOTIFICATION_PERSISTENT_ICON = NOTIFICATION_TORRENT_ICON;
-        PREFERENCE_OPTIMIZATION = TorrentApplication.PREFERENCE_OPTIMIZATION;
-        PREFERENCE_NEXT = TorrentApplication.PREFERENCE_NEXT;
+    }
+
+    {
+        id = NOTIFICATION_TORRENT_ICON;
     }
 
     TorrentReceiver receiver;
@@ -159,7 +160,7 @@ public class TorrentService extends PersistentService {
 
     @Override
     public void onCreateOptimization() {
-        optimization = new PersistentService.ServiceReceiver(this, getClass(), PREFERENCE_OPTIMIZATION) {
+        optimization = new PersistentService.ServiceReceiver(TorrentApplication.PREFERENCE_OPTIMIZATION, TorrentApplication.PREFERENCE_NEXT) {
             @Override
             public void check() {
                 ping();
@@ -212,7 +213,6 @@ public class TorrentService extends PersistentService {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        Log.d(TAG, "onDestroy");
 
         sendBroadcast(new Intent(TorrentApplication.SAVE_STATE));
 
