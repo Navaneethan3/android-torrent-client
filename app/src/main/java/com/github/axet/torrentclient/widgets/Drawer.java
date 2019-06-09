@@ -618,7 +618,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
             }
         }
 
-        ListAdapter a = main.getAdapter();
+        RecyclerView.Adapter a = main.getAdapter();
         if (a instanceof Search) {
             final SearchEngine engine = ((Search) a).getEngine();
             final SearchProxy p = engine.getProxy();
@@ -690,7 +690,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
                         SharedPreferences.Editor edit = shared.edit();
                         if (viewHolder.w.isChecked()) {
                             edit.putString(TorrentApplication.PREFERENCE_PROXY, tag);
-                            ListAdapter a = main.getAdapter();
+                            RecyclerView.Adapter a = main.getAdapter();
                             if (a instanceof Search) { // remove custom proxy
                                 final SearchEngine engine = ((Search) a).getEngine();
                                 String proxyp = shared.getString(TorrentApplication.PREFERENCE_PROXY_PREFIX + engine.getName(), "");

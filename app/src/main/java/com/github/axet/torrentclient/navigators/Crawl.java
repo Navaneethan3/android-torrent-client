@@ -28,6 +28,7 @@ import android.widget.TextView;
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.HeaderGridView;
+import com.github.axet.androidlibrary.widgets.HeaderRecyclerView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.threads.LimitThreadPool;
@@ -479,7 +480,8 @@ public class Crawl extends Search {
 
     }
 
-    public void install(final HeaderGridView list) {
+    @Override
+    public void install(final HeaderRecyclerView list) {
         super.install(list);
         int accent = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
         LinearLayout toolbar = (LinearLayout) header.findViewById(R.id.search_header_toolbar_parent);
@@ -557,7 +559,7 @@ public class Crawl extends Search {
     }
 
     @Override
-    public void remove(HeaderGridView list) {
+    public void remove(HeaderRecyclerView list) {
         super.remove(list);
         crawlStop();
     }
@@ -716,7 +718,7 @@ public class Crawl extends Search {
                 } else { // all jobs done, save state
                     Log.d(TAG, "crawls done");
                     main.getEngines().save();
-                    if (getCount() == 0)
+                    if (getItemCount() == 0)
                         openDefault(); // open default tab if current view is empty
                     return;
                 }
