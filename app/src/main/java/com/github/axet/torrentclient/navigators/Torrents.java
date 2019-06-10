@@ -378,8 +378,6 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
             h.tt.setText(text);
         }
 
-        animators.onBindViewHolder(h, position);
-
         if (selected == position) {
             h.rename.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -448,6 +446,8 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
             });
         }
 
+        animators.onBindViewHolder(h, position);
+
         h.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -493,15 +493,11 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
     }
 
     public void select(int pos) {
-        if (selected != pos && selected != -1) {
+        if (selected != pos && selected != -1)
             notifyItemChanged(selected);
-            animators.notifyItemChanged(selected);
-        }
         selected = pos;
-        if (pos != -1) {
+        if (pos != -1)
             notifyItemChanged(pos);
-            animators.notifyItemChanged(pos);
-        }
     }
 
     @Override
