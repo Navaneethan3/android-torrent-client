@@ -156,7 +156,7 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
     HeaderRecyclerView grid;
     GridLayoutManager gridLayout;
     View gridView;
-    boolean gridShow; // user preference show grid or list
+    boolean gridShow = true; // user preference show grid or list
     HeaderRecyclerAdapter headers;
 
     HtmlUpdateListener htmlupdate;
@@ -526,8 +526,6 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
     }
 
     public void load(String state) {
-        gridShow = true;
-
         CookieStore cookieStore = http.getCookieStore();
         if (cookieStore == null) {
             cookieStore = new BasicCookieStore();
@@ -1198,7 +1196,7 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
     public SearchHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(getContext());
         View convertView;
-        if (gridView != null && gridShow)
+        if (viewType == 1)
             convertView = inflater.inflate(R.layout.search_item_grid, parent, false);
         else
             convertView = inflater.inflate(R.layout.search_item_list, parent, false);

@@ -159,11 +159,10 @@ public class EnginesManager {
 
     public Search add(long time, String url, SearchEngine engine) {
         Search search;
-        if (engine.getMap("crawl") != null) {
+        if (engine.getMap("crawl") != null)
             search = new Crawl(main);
-        } else {
+        else
             search = new Search(main);
-        }
         search.setEngine(engine);
 
         Item item = new Item();

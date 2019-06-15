@@ -255,30 +255,36 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
                 String name = Libtorrent.metaTorrent(t.t) ? ".../" + t.name() : t.name();
 
                 builder.setMessage(name + "\n\n" + context.getString(R.string.are_you_sure));
+                final Runnable stop = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (Torrents.this.dialog != null) { // prevent showing deleted torrent
+                            Torrents.this.dialog.dismissAllowingStateLoss();
+                            Torrents.this.dialog.close();
+                            Torrents.this.dialog = null;
+                        }
+                        t.stop();
+                    }
+                };
+                final Runnable remove = new Runnable() {
+                    @Override
+                    public void run() {
+                        storage.remove(t);
+                        if (filter != null)
+                            filter.remove(t);
+                        selected = -1; // do not notify old selection
+                        main.updateUnread();
+                    }
+                };
                 if (Libtorrent.metaTorrent(t.t)) {
                     builder.setNeutralButton(R.string.delete_with_data, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             dialog.cancel();
-                            Runnable done = new Runnable() {
-                                @Override
-                                public void run() {
-                                    if (Torrents.this.dialog != null) { // prevent showing deleted torrent
-                                        Torrents.this.dialog.dismissAllowingStateLoss();
-                                        Torrents.this.dialog.close();
-                                        Torrents.this.dialog = null;
-                                    }
-                                    t.stop();
-                                    Uri f = Storage.child(context, t.path, t.name());
-                                    Storage.delete(context, f);
-                                    storage.remove(t);
-                                    if (filter != null)
-                                        filter.remove(t);
-                                    selected = -1; // do not notify old selection
-                                    main.updateUnread();
-                                }
-                            };
-                            done.run();
+                            stop.run();
+                            Uri f = Storage.child(context, t.path, t.name());
+                            Storage.delete(context, f);
+                            remove.run();
                             notifyItemRemoved(h.getAdapterPosition());
 
                         }
@@ -288,23 +294,8 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.cancel();
-                        Runnable done = new Runnable() {
-                            @Override
-                            public void run() {
-                                if (Torrents.this.dialog != null) { // prevent showing deleted torrent
-                                    Torrents.this.dialog.dismissAllowingStateLoss();
-                                    Torrents.this.dialog.close();
-                                    Torrents.this.dialog = null;
-                                }
-                                t.stop();
-                                storage.remove(t);
-                                if (filter != null)
-                                    filter.remove(t);
-                                selected = -1; // do not notify old selection
-                                main.updateUnread();
-                            }
-                        };
-                        done.run();
+                        stop.run();
+                        remove.run();
                         notifyItemRemoved(h.getAdapterPosition());
                     }
                 });
