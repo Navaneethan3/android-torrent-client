@@ -12,10 +12,10 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.os.Build;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.PopupMenu;
+import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -23,15 +23,14 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
+import android.view.animation.Animation;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.github.axet.androidlibrary.animations.RemoveItemAnimation;
-import com.github.axet.androidlibrary.net.HttpClient;
+import com.github.axet.androidlibrary.animations.ExpandItemAnimator;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
-import com.github.axet.androidlibrary.widgets.HeaderGridView;
+import com.github.axet.androidlibrary.widgets.HeaderRecyclerView;
 import com.github.axet.androidlibrary.widgets.PopupShareActionProvider;
 import com.github.axet.androidlibrary.widgets.SearchView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
@@ -39,7 +38,7 @@ import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.animations.RecordingAnimation;
+import com.github.axet.torrentclient.animations.TorrentAnimation;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.dialogs.TorrentDialogFragment;
@@ -52,7 +51,7 @@ import java.util.Map;
 
 import libtorrent.Libtorrent;
 
-public class Torrents extends BaseAdapter implements DialogInterface.OnDismissListener,
+public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> implements DialogInterface.OnDismissListener,
         MainActivity.TorrentFragmentInterface, UnreadCountDrawable.UnreadCount,
         MainActivity.NavigatorInterface {
     public static final String TAG = Torrents.class.getSimpleName();
@@ -60,48 +59,17 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
     public static final String PLAY = Torrents.class.getCanonicalName() + "_PLAY";
     public static final String STOP = Torrents.class.getCanonicalName() + "_STOP";
 
-    static final int TYPE_COLLAPSED = 0;
-    static final int TYPE_EXPANDED = 1;
-    static final int TYPE_DELETED = 2;
-
     int selected = -1;
 
     ArrayList<Storage.Torrent> filter = null;
     Context context;
     MainActivity main;
     TorrentDialogFragment dialog;
-    HeaderGridView list;
+    HeaderRecyclerView list;
     Map<Storage.Torrent, Boolean> unread = new HashMap<>();
     BroadcastReceiver receiver;
     Storage storage;
-
-    public static class Tag {
-        public int tag;
-        public int position;
-
-        public Tag(int t, int p) {
-            this.tag = t;
-            this.position = p;
-        }
-
-        public static boolean animate(View v, int s, int p) {
-            if (v.getTag() == null)
-                return true;
-            if (animate(v, s))
-                return true;
-            return ((Tag) v.getTag()).position != p;
-        }
-
-        public static boolean animate(View v, int s) {
-            if (v.getTag() == null)
-                return false;
-            return ((Tag) v.getTag()).tag == s;
-        }
-
-        public static void setTag(View v, int t, int p) {
-            v.setTag(new Tag(t, p));
-        }
-    }
+    ExpandItemAnimator animators;
 
     public static void play(Context context, long t) {
         Intent i = new Intent(PLAY);
@@ -115,13 +83,57 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         context.sendBroadcast(i);
     }
 
-    public Torrents(MainActivity main, HeaderGridView list) {
+    public static class TorrentHolder extends RecyclerView.ViewHolder {
+        public View base;
+        public View play;
+        public TextView title;
+        public TextView time;
+        public View playerBase;
+        public ProgressBar bar;
+        public ImageView stateImage;
+        public TextView tt;
+        public ImageView expand;
+        public ImageView rename;
+        public ImageView open;
+        public View openSpace;
+        public View share;
+        public View trash;
+
+        public TorrentHolder(View itemView) {
+            super(itemView);
+            base = itemView.findViewById(R.id.recording_base); // GridView unable to handle GONE views, hide its base.
+            play = itemView.findViewById(R.id.torrent_play);
+            title = (TextView) itemView.findViewById(R.id.torrent_title);
+            time = (TextView) itemView.findViewById(R.id.torrent_status);
+            playerBase = itemView.findViewById(R.id.recording_player);
+            bar = (ProgressBar) itemView.findViewById(R.id.torrent_process);
+            stateImage = (ImageView) itemView.findViewById(R.id.torrent_state_image);
+            tt = (TextView) itemView.findViewById(R.id.torrent_process_text);
+            expand = (ImageView) itemView.findViewById(R.id.torrent_expand);
+            rename = (ImageView) itemView.findViewById(R.id.recording_player_rename);
+            open = (ImageView) itemView.findViewById(R.id.recording_player_open);
+            openSpace = itemView.findViewById(R.id.recording_player_open_space);
+            share = itemView.findViewById(R.id.recording_player_share);
+            trash = itemView.findViewById(R.id.recording_player_trash);
+        }
+    }
+
+    public Torrents(MainActivity main, HeaderRecyclerView list) {
         super();
 
         this.main = main;
         this.context = main;
         this.list = list;
-        this.storage = TorrentApplication.from(getContext()).getStorage();
+        this.storage = TorrentApplication.from(getContext()).storage;
+        this.animators = new ExpandItemAnimator() {
+            @Override
+            public Animation apply(RecyclerView.ViewHolder h, boolean animate) {
+                if (selected == h.getAdapterPosition())
+                    return TorrentAnimation.apply(Torrents.this.list, h.itemView, true, animate);
+                else
+                    return TorrentAnimation.apply(Torrents.this.list, h.itemView, false, animate);
+            }
+        };
 
         receiver = new BroadcastReceiver() {
             @Override
@@ -145,6 +157,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         fi.addAction(STOP);
         fi.addAction(Storage.REMOTE_ACTION);
         getContext().registerReceiver(receiver, fi);
+
+        setHasStableIds(true);
     }
 
     public Context getContext() {
@@ -160,9 +174,8 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
     public void updateStorage() {
         for (int i = 0; i < storage.count(); i++) {
             Storage.Torrent t = storage.torrent(i);
-            if (Libtorrent.torrentActive(t.t)) {
+            if (Libtorrent.torrentActive(t.t))
                 t.update();
-            }
         }
         notifyDataSetChanged();
     }
@@ -183,13 +196,12 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
     }
 
     @Override
-    public int getCount() {
+    public int getItemCount() {
         if (filter != null)
             return filter.size();
         return storage.count();
     }
 
-    @Override
     public Storage.Torrent getItem(int i) {
         if (filter != null)
             return filter.get(i);
@@ -198,43 +210,36 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
     @Override
     public long getItemId(int i) {
-        return i;
+        return getItem(i).t;
     }
 
     @Override
-    public View getView(final int position, View convertView, final ViewGroup parent) {
+    public int getItemViewType(int position) {
+        return 0;
+    }
+
+    @Override
+    public TorrentHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(getContext());
+        View convertView = inflater.inflate(R.layout.torrent, parent, false);
+        return new TorrentHolder(convertView);
+    }
 
-        if (convertView == null) {
-            convertView = inflater.inflate(R.layout.torrent, parent, false);
-            convertView.setTag(null);
-        }
-
-        final View view = convertView;
-        final View base = convertView.findViewById(R.id.recording_base); // GridView unable to handle GONE views, hide its base.
-
-        if (Tag.animate(convertView, TYPE_DELETED)) {
-            RemoveItemAnimation.restore(base);
-            convertView.setTag(null);
-        }
-
+    @Override
+    public void onBindViewHolder(final TorrentHolder h, int position) {
         final Storage.Torrent t = getItem(position);
 
         Boolean u = unread.get(t);
         if (u != null && u)
-            convertView.setBackgroundColor(ThemeUtils.getThemeColor(getContext(), R.attr.unreadColor));
+            h.itemView.setBackgroundColor(ThemeUtils.getThemeColor(getContext(), R.attr.unreadColor));
         else
-            convertView.setBackgroundColor(0);
+            h.itemView.setBackgroundColor(0);
 
-        TextView title = (TextView) convertView.findViewById(R.id.torrent_title);
-        title.setText(t.name());
+        h.title.setText(t.name());
+        h.time.setText(t.status());
 
-        TextView time = (TextView) convertView.findViewById(R.id.torrent_status);
-        time.setText(t.status());
-
-        final View playerBase = convertView.findViewById(R.id.recording_player);
         // cover area, prevent click over to convertView
-        playerBase.setOnClickListener(new View.OnClickListener() {
+        h.playerBase.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
             }
@@ -250,30 +255,38 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                 String name = Libtorrent.metaTorrent(t.t) ? ".../" + t.name() : t.name();
 
                 builder.setMessage(name + "\n\n" + context.getString(R.string.are_you_sure));
+                final Runnable stop = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (Torrents.this.dialog != null) { // prevent showing deleted torrent
+                            Torrents.this.dialog.dismissAllowingStateLoss();
+                            Torrents.this.dialog.close();
+                            Torrents.this.dialog = null;
+                        }
+                        t.stop();
+                    }
+                };
+                final Runnable remove = new Runnable() {
+                    @Override
+                    public void run() {
+                        storage.remove(t);
+                        if (filter != null)
+                            filter.remove(t);
+                        selected = -1; // do not notify old selection
+                        main.updateUnread();
+                    }
+                };
                 if (Libtorrent.metaTorrent(t.t)) {
                     builder.setNeutralButton(R.string.delete_with_data, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             dialog.cancel();
-                            RemoveItemAnimation.apply(list, base, new Runnable() {
-                                @Override
-                                public void run() {
-                                    if (Torrents.this.dialog != null) { // prevent showing deleted torrent
-                                        Torrents.this.dialog.dismissAllowingStateLoss();
-                                        Torrents.this.dialog.close();
-                                        Torrents.this.dialog = null;
-                                    }
-                                    t.stop();
-                                    Uri f = Storage.child(context, t.path, t.name());
-                                    Storage.delete(context, f);
-                                    storage.remove(t);
-                                    if (filter != null)
-                                        filter.remove(t);
-                                    Tag.setTag(view, TYPE_DELETED, -1);
-                                    select(-1);
-                                    main.updateUnread();
-                                }
-                            });
+                            stop.run();
+                            Uri f = Storage.child(context, t.path, t.name());
+                            Storage.delete(context, f);
+                            remove.run();
+                            notifyItemRemoved(h.getAdapterPosition());
+
                         }
                     });
                 }
@@ -281,23 +294,9 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.cancel();
-                        RemoveItemAnimation.apply(list, base, new Runnable() {
-                            @Override
-                            public void run() {
-                                if (Torrents.this.dialog != null) { // prevent showing deleted torrent
-                                    Torrents.this.dialog.dismissAllowingStateLoss();
-                                    Torrents.this.dialog.close();
-                                    Torrents.this.dialog = null;
-                                }
-                                t.stop();
-                                storage.remove(t);
-                                if (filter != null)
-                                    filter.remove(t);
-                                Tag.setTag(view, TYPE_DELETED, -1);
-                                select(-1);
-                                main.updateUnread();
-                            }
-                        });
+                        stop.run();
+                        remove.run();
+                        notifyItemRemoved(h.getAdapterPosition());
                     }
                 });
                 builder.setNegativeButton(R.string.no, new DialogInterface.OnClickListener() {
@@ -310,8 +309,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             }
         };
 
-        View play = convertView.findViewById(R.id.torrent_play);
-        play.setOnClickListener(new View.OnClickListener() {
+        h.play.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 play(t);
@@ -319,12 +317,6 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         });
 
         {
-            // should be done using states, so animation will apply
-            ProgressBar bar = (ProgressBar) convertView.findViewById(R.id.torrent_process);
-            ImageView stateImage = (ImageView) convertView.findViewById(R.id.torrent_state_image);
-
-            TextView tt = (TextView) convertView.findViewById(R.id.torrent_process_text);
-
             long p = t.getProgress();
 
             int color = 0;
@@ -359,56 +351,47 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                     break;
             }
             PorterDuffColorFilter filter = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
-            stateImage.setColorFilter(filter);
+            h.stateImage.setColorFilter(filter);
 
             if (t.fail()) {
                 d = ContextCompat.getDrawable(getContext(), R.drawable.ic_exclamation);
                 int color2 = ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent);
                 PorterDuffColorFilter filter2 = new PorterDuffColorFilter(color2, PorterDuff.Mode.SRC_IN);
-                stateImage.setColorFilter(filter2);
+                h.stateImage.setColorFilter(filter2);
             }
 
-            stateImage.setImageDrawable(d);
+            h.stateImage.setImageDrawable(d);
 
-            bar.getBackground().setColorFilter(filter);
-            bar.getProgressDrawable().setColorFilter(color, PorterDuff.Mode.SRC_IN);
-            bar.setProgress((int) p);
+            h.bar.getBackground().setColorFilter(filter);
+            h.bar.getProgressDrawable().setColorFilter(color, PorterDuff.Mode.SRC_IN);
+            h.bar.setProgress((int) p);
 
-            tt.setText(text);
+            h.tt.setText(text);
         }
 
-        ImageView expand = (ImageView) convertView.findViewById(R.id.torrent_expand);
-
         if (selected == position) {
-            if (Tag.animate(convertView, TYPE_COLLAPSED, position))
-                RecordingAnimation.apply(list, convertView, true, main.scrollState == MainActivity.SCROLL_STATE_IDLE && Tag.animate(convertView, TYPE_COLLAPSED));
-            Tag.setTag(convertView, TYPE_EXPANDED, position);
-
-            final ImageView rename = (ImageView) convertView.findViewById(R.id.recording_player_rename);
-            rename.setOnClickListener(new View.OnClickListener() {
+            h.rename.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     main.renameDialog(t.t);
                 }
             });
             if (!Libtorrent.metaTorrent(t.t)) {
-                rename.setColorFilter(Color.GRAY);
-                rename.setOnClickListener(null);
+                h.rename.setColorFilter(Color.GRAY);
+                h.rename.setOnClickListener(null);
             } else {
-                rename.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
+                h.rename.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
             }
 
-            final ImageView open = (ImageView) convertView.findViewById(R.id.recording_player_open);
-            final View openSpace = convertView.findViewById(R.id.recording_player_open_space);
             final Intent intent = TorrentContentProvider.openFolderIntent(context, t);
             if (!TorrentContentProvider.isFolderCallable(context, intent)) {
-                open.setVisibility(View.GONE);
-                openSpace.setVisibility(View.GONE);
+                h.open.setVisibility(View.GONE);
+                h.openSpace.setVisibility(View.GONE);
             } else {
-                open.setVisibility(View.VISIBLE);
-                openSpace.setVisibility(View.VISIBLE);
+                h.open.setVisibility(View.VISIBLE);
+                h.openSpace.setVisibility(View.VISIBLE);
             }
-            open.setOnClickListener(new View.OnClickListener() {
+            h.open.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     main.startActivity(intent);
@@ -417,61 +400,46 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
 
             KeyguardManager myKM = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
             if (myKM.inKeyguardRestrictedInputMode()) {
-                open.setColorFilter(Color.GRAY);
-                open.setOnClickListener(null);
+                h.open.setColorFilter(Color.GRAY);
+                h.open.setOnClickListener(null);
             } else {
-                open.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
+                h.open.setColorFilter(ThemeUtils.getThemeColor(getContext(), R.attr.colorAccent));
             }
 
-            final View share = convertView.findViewById(R.id.recording_player_share);
-            share.setOnClickListener(new View.OnClickListener() {
+            h.share.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    Intent emailIntent = new Intent(Intent.ACTION_SEND);
-                    emailIntent.setType(HttpClient.CONTENTTYPE_TEXT);
-                    emailIntent.putExtra(Intent.EXTRA_EMAIL, "");
-                    emailIntent.putExtra(Intent.EXTRA_SUBJECT, Libtorrent.torrentName(t.t));
-                    emailIntent.putExtra(Intent.EXTRA_TEXT, Libtorrent.torrentMagnet(t.t));
-                    if (Build.VERSION.SDK_INT >= 11) {
-                        PopupShareActionProvider shareProvider = new PopupShareActionProvider(getContext(), share);
-                        shareProvider.setShareIntent(emailIntent);
-                        shareProvider.show();
-                    } else {
-                        context.startActivity(emailIntent);
-                    }
+                    PopupShareActionProvider.show(context, h.share, PopupShareActionProvider.intent(Libtorrent.torrentName(t.t), Libtorrent.torrentMagnet(t.t)));
                 }
             });
 
-            View trash = convertView.findViewById(R.id.recording_player_trash);
-            trash.setOnClickListener(new View.OnClickListener() {
+            h.trash.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     delete.run();
                 }
             });
 
-            expand.setImageDrawable(ContextCompat.getDrawable(getContext(), R.drawable.ic_expand_less_black_24dp));
-            expand.setOnClickListener(new View.OnClickListener() {
+            h.expand.setImageDrawable(ContextCompat.getDrawable(getContext(), R.drawable.ic_expand_less_black_24dp));
+            h.expand.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     select(-1);
                 }
             });
         } else {
-            if (Tag.animate(convertView, TYPE_EXPANDED, position))
-                RecordingAnimation.apply(list, convertView, false, main.scrollState == MainActivity.SCROLL_STATE_IDLE && Tag.animate(convertView, TYPE_EXPANDED));
-            Tag.setTag(convertView, TYPE_COLLAPSED, position);
-
-            expand.setImageDrawable(ContextCompat.getDrawable(getContext(), R.drawable.ic_expand_more_black_24dp));
-            expand.setOnClickListener(new View.OnClickListener() {
+            h.expand.setImageDrawable(ContextCompat.getDrawable(getContext(), R.drawable.ic_expand_more_black_24dp));
+            h.expand.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    select(position);
+                    select(h.getAdapterPosition());
                 }
             });
         }
 
-        convertView.setOnClickListener(new View.OnClickListener() {
+        animators.onBindViewHolder(h, position);
+
+        h.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 if (dialog == null) { // prevent double dialogs
@@ -484,7 +452,7 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
             }
         });
 
-        convertView.setOnLongClickListener(new View.OnLongClickListener() {
+        h.itemView.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
                 PopupMenu popup = new PopupMenu(getContext(), v);
@@ -513,25 +481,23 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
                 return true;
             }
         });
-
-        return convertView;
     }
 
     public void select(int pos) {
+        if (selected != pos && selected != -1)
+            notifyItemChanged(selected);
         selected = pos;
-        notifyDataSetChanged();
+        if (pos != -1)
+            notifyItemChanged(pos);
     }
 
-    public int getSelected() {
-        return selected;
-    }
-
-    public void install(HeaderGridView list) {
-        main.updateListPadding();
-
+    @Override
+    public void install(final HeaderRecyclerView list) {
         unread.clear();
 
         list.setAdapter(this);
+        list.setItemAnimator(animators);
+        list.addOnScrollListener(animators.onScrollListener);
 
         for (int i = 0; i < storage.count(); i++) {
             Storage.Torrent t = storage.torrent(i);
@@ -543,7 +509,10 @@ public class Torrents extends BaseAdapter implements DialogInterface.OnDismissLi
         main.invalidateOptionsMenu();
     }
 
-    public void remove(HeaderGridView list) {
+    @Override
+    public void remove(HeaderRecyclerView list) {
+        list.setItemAnimator(null);
+        list.removeOnScrollListener(animators.onScrollListener);
     }
 
     public void showDetails(Long f) {

@@ -15,6 +15,8 @@ import android.os.Looper;
 import android.preference.PreferenceManager;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
+import android.support.v7.widget.GridLayoutManager;
+import android.support.v7.widget.RecyclerView;
 import android.text.Html;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -25,7 +27,6 @@ import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebView;
-import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -33,9 +34,11 @@ import android.widget.TextView;
 
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
-import com.github.axet.androidlibrary.widgets.CacheImagesListAdapter;
+import com.github.axet.androidlibrary.widgets.CacheImagesRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
-import com.github.axet.androidlibrary.widgets.HeaderGridView;
+import com.github.axet.androidlibrary.widgets.GridAutofitLayoutManager;
+import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
+import com.github.axet.androidlibrary.widgets.HeaderRecyclerView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
@@ -84,7 +87,7 @@ import static com.github.axet.torrentclient.navigators.Crawl.CRAWL_SHOW;
 import static com.github.axet.torrentclient.navigators.Crawl.EN;
 import static com.github.axet.torrentclient.navigators.Crawl.getLong;
 
-public class Search extends CacheImagesListAdapter implements DialogInterface.OnDismissListener,
+public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> implements DialogInterface.OnDismissListener,
         UnreadCountDrawable.UnreadCount, MainActivity.NavigatorInterface,
         SharedPreferences.OnSharedPreferenceChangeListener {
     public static final String TAG = Search.class.getSimpleName();
@@ -150,9 +153,11 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     String nextText;
     ArrayList<String> nextLast = new ArrayList<>();
 
-    HeaderGridView grid;
+    HeaderRecyclerView grid;
+    GridLayoutManager gridLayout;
     View gridView;
-    boolean gridShow; // user preference show grid or list
+    boolean gridShow = true; // user preference show grid or list
+    HeaderRecyclerAdapter headers;
 
     HtmlUpdateListener htmlupdate;
 
@@ -420,6 +425,12 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
         void update(String html);
     }
 
+    public static class SearchHolder extends RecyclerView.ViewHolder {
+        public SearchHolder(View itemView) {
+            super(itemView);
+        }
+    }
+
     public void Post(final Throwable e) {
         Log.e(TAG, "Error", e);
         handler.post(new Runnable() {
@@ -515,8 +526,6 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     public void load(String state) {
-        gridShow = true;
-
         CookieStore cookieStore = http.getCookieStore();
         if (cookieStore == null) {
             cookieStore = new BasicCookieStore();
@@ -564,10 +573,11 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     @Override
-    public void install(final HeaderGridView list) {
+    public void install(final HeaderRecyclerView list) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
 
         this.grid = list;
+        this.headers = new HeaderRecyclerAdapter(this);
         this.gridView = null;
 
         list.setAdapter(null); // old phones crash to addHeader
@@ -774,10 +784,10 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 selectToolbar(toolbar.getChildAt(toolbarIndex));
         }
 
-        list.addHeaderView(header);
-        list.addFooterView(footer);
+        headers.setHeaderView(header);
+        headers.setFooterView(footer);
 
-        list.setAdapter(this);
+        list.setAdapter(headers);
 
         if (nextSearch != null)
             gridUpdate(nextSearch);
@@ -791,7 +801,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     void openDefaultInstall() {
-        if (getCount() == 0)
+        if (getItemCount() == 0)
             openDefault();
     }
 
@@ -844,15 +854,14 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
 
     void gridUpdate() {
         main.invalidateOptionsMenu();
-        main.updateListPadding();
         if (grid == null) // after remove() do not update grid but Search.adapter
             return;
         if (gridView != null) {
-            main.updateListPadding();
             if (gridShow) {
-                grid.setNumColumns(GridView.AUTO_FIT);
-                grid.setColumnWidth(gridView.getLayoutParams().width);
-                grid.setStretchMode(GridView.STRETCH_SPACING);
+                if (gridLayout == null) {
+                    gridLayout = new GridAutofitLayoutManager(context, gridView.getLayoutParams().width);
+                    grid.setLayoutManager(gridLayout);
+                }
                 grid.requestLayout();
                 return;
             }
@@ -861,20 +870,22 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     void gridRestore() {
-        grid.setNumColumns(1);
-        grid.setColumnWidth(GridView.AUTO_FIT);
-        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        if (gridLayout != null) {
+            grid.setLayoutManager(new GridLayoutManager(context, 1));
+            gridLayout = null;
+        }
         grid.requestLayout();
     }
 
     @Override
-    public void remove(HeaderGridView list) {
+    public void remove(HeaderRecyclerView list) {
         handler.removeCallbacks(message_panel_progress);
-        list.removeHeaderView(header);
-        list.removeFooterView(footer);
+        headers.setHeaderView(null);
+        headers.setFooterView(null);
         if (grid != null) {
             gridRestore();
             grid = null;
+            gridLayout = null;
         }
         gridView = null;
     }
@@ -914,9 +925,8 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
             int i;
             for (i = 0; i < toolbar.getChildCount(); i++) {
                 View c = toolbar.getChildAt(i);
-                if (c.getId() == R.id.search_header_toolbar_favs) {
+                if (c.getId() == R.id.search_header_toolbar_favs)
                     break;
-                }
             }
             toolbar.addView(v, i);
         }
@@ -1161,11 +1171,10 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     @Override
-    public int getCount() {
+    public int getItemCount() {
         return list.size();
     }
 
-    @Override
     public SearchItem getItem(int i) {
         return list.get(i);
     }
@@ -1176,46 +1185,39 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
     }
 
     @Override
-    public int getViewTypeCount() {
-        return 2;
-    }
-
-    @Override
     public int getItemViewType(int position) {
-        if (gridView != null && gridShow) {
+        if (gridView != null && gridShow)
             return 1;
-        } else {
+        else
             return 0;
-        }
     }
 
     @Override
-    public View getView(final int position, View convertView, final ViewGroup parent) {
+    public SearchHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(getContext());
+        View convertView;
+        if (viewType == 1)
+            convertView = inflater.inflate(R.layout.search_item_grid, parent, false);
+        else
+            convertView = inflater.inflate(R.layout.search_item_list, parent, false);
+        return new SearchHolder(convertView);
+    }
 
-        if (convertView == null) {
-            if (gridView != null && gridShow) {
-                convertView = inflater.inflate(R.layout.search_item_grid, parent, false);
-            } else {
-                convertView = inflater.inflate(R.layout.search_item_list, parent, false);
-            }
-        }
-
+    @Override
+    public void onBindViewHolder(SearchHolder h, int position) {
         final SearchItem item = getItem(position);
 
         if (!item.update) {
             boolean needDownloadImage = item.image != null && item.imageBitmap == null;
             boolean needCallUpdate = item.search.get("update") != null;
             if (needDownloadImage || needCallUpdate) {
-                downloadTask(item, convertView);
-                return convertView;
+                downloadTask(item, h.itemView);
+                return;
             }
         }
 
-        downloadTaskClean(convertView);
-        downloadTaskUpdate(null, item, convertView);
-
-        return convertView;
+        downloadTaskClean(h.itemView);
+        downloadTaskUpdate(null, item, h.itemView);
     }
 
     Bitmap loadImage(HttpProxyClient httpImages, SearchItem item) {
@@ -1232,7 +1234,7 @@ public class Search extends CacheImagesListAdapter implements DialogInterface.On
                 HttpClient.DownloadResponse w = httpImages.getResponse(null, item.image);
                 if (w.getError() != null)
                     throw new RuntimeException(w.getError() + " : " + w.getUrl());
-                Bitmap bm = CacheImagesAdapter.createScaled(w.getInputStream());
+                Bitmap bm = CacheImagesAdapter.createScaled(w.getInputStream(), CacheImagesAdapter.COVER_SIZE);
                 FileOutputStream os = new FileOutputStream(f);
                 bm.compress(Bitmap.CompressFormat.PNG, 100, os);
                 os.close();

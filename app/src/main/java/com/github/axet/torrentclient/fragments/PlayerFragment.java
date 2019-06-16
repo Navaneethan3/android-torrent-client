@@ -482,7 +482,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
                 return;
             }
         }
-        player = new TorrentPlayer(getContext(), app.getStorage(), t);
+        player = new TorrentPlayer(getContext(), app.storage, t);
         updatePlayer();
     }
 

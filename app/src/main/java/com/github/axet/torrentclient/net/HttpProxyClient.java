@@ -3,6 +3,7 @@ package com.github.axet.torrentclient.net;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
+import android.support.v7.widget.RecyclerView;
 import android.widget.ListAdapter;
 
 import com.github.axet.androidlibrary.net.HttpClient;
@@ -59,7 +60,7 @@ public class HttpProxyClient extends HttpClient {
     Proxy proxy;
     MySocketFactory http;
     MySSLSocketFactory https;
-    ListAdapter adapter;
+    RecyclerView.Adapter adapter;
     HttpRequestExecutor executor = new HttpRequestExecutor() {
         @Override
         protected HttpResponse doSendRequest(HttpRequest request, HttpClientConnection conn, HttpContext context) throws IOException, HttpException {
@@ -162,7 +163,7 @@ public class HttpProxyClient extends HttpClient {
     public HttpProxyClient() {
     }
 
-    public HttpProxyClient(ListAdapter adapter) {
+    public HttpProxyClient(RecyclerView.Adapter adapter) {
         this.adapter = adapter;
     }
 

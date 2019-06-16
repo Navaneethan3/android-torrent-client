@@ -17,10 +17,10 @@ import android.util.Log;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.app.AssetsDexLoader;
-import com.github.axet.androidlibrary.sound.MediaPlayerCompat;
 import com.github.axet.androidlibrary.app.RarSAF;
 import com.github.axet.androidlibrary.app.ZipSAF;
 import com.github.axet.androidlibrary.services.StorageProvider;
+import com.github.axet.androidlibrary.sound.MediaPlayerCompat;
 import com.github.axet.androidlibrary.widgets.ProximityPlayer;
 import com.github.axet.torrentclient.activities.PlayerActivity;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
@@ -485,24 +485,21 @@ public class TorrentPlayer {
         }
 
         public Uri getFile() {
-            if (arch != null) { // archive file
+            if (arch != null) // archive file
                 return Storage.child(context, torrent.path, arch.getPath());
-            } else { // local file
+            else  // local file
                 return Storage.child(context, torrent.path, tor.file.getPath());
-            }
         }
 
         public String getPath() {
-            if (arch != null) {
+            if (arch != null)
                 return new File(tor.file.getPath(), arch.getPath()).toString();
-            }
             return tor.file.getPath();
         }
 
         public String getName() {
-            if (arch != null) {
+            if (arch != null)
                 return new File(arch.getPath()).getName();
-            }
             return new File(tor.file.getPath()).getName();
         }
 
@@ -525,6 +522,28 @@ public class TorrentPlayer {
         }
     }
 
+    public static class ExoLoader extends AssetsDexLoader.ThreadLoader {
+        public static final Object lock = new Object();
+
+        public ExoLoader(Context context, boolean block) {
+            super(context, block, "exoplayer-core", "exoplayer-dash", "exoplayer-hsls", "exoplayer-smoothstreaming", "exoplayer-ui");
+        }
+
+        @Override
+        public boolean need() {
+            synchronized (lock) {
+                return Build.VERSION.SDK_INT >= 14 && MediaPlayerCompat.classLoader == MediaPlayerCompat.class.getClassLoader();
+            }
+        }
+
+        @Override
+        public void done(ClassLoader l) {
+            synchronized (lock) {
+                MediaPlayerCompat.classLoader = l;
+            }
+        }
+    }
+
     public TorrentPlayer(Context context, Storage storage, long t) {
         this(context, storage, storage.find(t));
     }
@@ -534,8 +553,7 @@ public class TorrentPlayer {
         this.storage = storage;
         this.torrent = t;
 
-        if (Build.VERSION.SDK_INT >= 14 && MediaPlayerCompat.classLoader == MediaPlayerCompat.class.getClassLoader())
-            MediaPlayerCompat.classLoader = AssetsDexLoader.deps(context, "exoplayer-core", "exoplayer-dash", "exoplayer-hsls", "exoplayer-smoothstreaming", "exoplayer-ui");
+        new ExoLoader(context, true);
 
         receiver = new BroadcastReceiver() {
             BroadcastReceiver that = this;
@@ -733,34 +751,10 @@ public class TorrentPlayer {
             @Override
             public void onError(Exception e) {
                 Log.e(TAG, "player", e);
-                if (e instanceof MediaPlayerCompat.UnrecognizedInputFormatException) {
-                    boolean b = player.getPlayWhenReady();
-                    player.release();
-                    player = MediaPlayerCompat.createMediaPlayer(context, uri);
-                    if (player != null) {
-                        player.addListener(new MediaPlayerCompat.Listener() {
-                            @Override
-                            public void onReady() {
-                            }
-
-                            @Override
-                            public void onEnd() {
-                                next(playingIndex + 1);
-                            }
-
-                            @Override
-                            public void onError(Exception e) {
-                                Log.e(TAG, "player", e);
-                                next(playingIndex + 1);
-                            }
-                        });
-                        player.setPlayWhenReady(b);
-                        return;
-                    }
-                }
                 next(playingIndex + 1);
             }
         });
+        player.prepare();
     }
 
     public Bitmap getArtwork() {

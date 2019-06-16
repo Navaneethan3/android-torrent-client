@@ -48,9 +48,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setupActionBar();
-
         getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new GeneralPreferenceFragment()).commit();
     }
 
@@ -99,7 +97,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
                 }
             }
 
-            Storage storage = TorrentApplication.from(this).getStorage();
+            Storage storage = TorrentApplication.from(this).storage;
             storage.migrateLocalStorageDialog(this);
         }
     }
@@ -131,7 +129,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
             bindPreferenceSummaryToValue(findPreference(TorrentApplication.PREFERENCE_THEME));
             bindPreferenceSummaryToValue(findPreference(TorrentApplication.PREFERENCE_ANNOUNCE));
 
-            Storage storage = (TorrentApplication.from(getContext())).getStorage();
+            Storage storage = (TorrentApplication.from(getContext())).storage;
             StoragePathPreferenceCompat s = (StoragePathPreferenceCompat) findPreference(TorrentApplication.PREFERENCE_STORAGE);
             s.setStorage(storage);
             s.setPermissionsDialog(this, Storage.PERMISSIONS_RW, RESULT_STORAGE);

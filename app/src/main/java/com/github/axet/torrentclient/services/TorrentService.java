@@ -3,7 +3,6 @@ package com.github.axet.torrentclient.services;
 import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.PendingIntent;
-import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -25,7 +24,9 @@ import android.view.View;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.app.NotificationManagerCompat;
+import com.github.axet.androidlibrary.services.PersistentService;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
+import com.github.axet.androidlibrary.widgets.NotificationChannelCompat;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.widgets.ProximityShader;
 import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
@@ -36,7 +37,7 @@ import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.app.TorrentPlayer;
 
-public class TorrentService extends Service {
+public class TorrentService extends PersistentService {
     public static final String TAG = TorrentService.class.getSimpleName();
 
     public static final int NOTIFICATION_TORRENT_ICON = 1;
@@ -50,11 +51,17 @@ public class TorrentService extends Service {
     public static String SHOW_ACTIVITY = TorrentService.class.getCanonicalName() + ".SHOW_ACTIVITY";
     public static String PAUSE_BUTTON = TorrentService.class.getCanonicalName() + ".PAUSE_BUTTON";
 
+    static {
+        OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
+    }
+
+    {
+        id = NOTIFICATION_TORRENT_ICON;
+    }
+
     TorrentReceiver receiver;
-    OptimizationPreferenceCompat.ServiceReceiver optimization;
     MediaSessionCompat msc;
     PendingIntent pause;
-    Notification notification;
 
     public static void startService(Context context, String title) {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
@@ -86,9 +93,6 @@ public class TorrentService extends Service {
 
     @SuppressLint("RestrictedApi")
     public static void notifyDone(Context context, Storage.Torrent t, int i) {
-        String title = context.getString(R.string.app_name);
-        String text = t.name();
-
         RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(context, R.layout.notifictaion);
 
         PendingIntent main = PendingIntent.getService(context, 0,
@@ -102,9 +106,10 @@ public class TorrentService extends Service {
         builder.setTheme(TorrentApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
                 .setChannel(TorrentApplication.from(context).channelDownloads)
                 .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
-                .setTitle(title)
-                .setText(text)
+                .setTitle(context.getString(R.string.app_name))
+                .setText(t.name())
                 .setMainIntent(main)
+                .setAdaptiveIcon(R.mipmap.ic_launcher_foreground)
                 .setSmallIcon(R.drawable.ic_downloaded)
                 .setAutoCancel(true)
                 .setLights(Color.BLUE, 500, 500)
@@ -121,7 +126,7 @@ public class TorrentService extends Service {
             if (a == null)
                 return;
             if (a.equals(UPDATE_NOTIFY)) {
-                showNotification(true, intent);
+                updateIcon(intent);
                 return;
             }
             Log.d(TAG, "TorrentReceiver " + intent); // skip freq update log messages
@@ -142,30 +147,6 @@ public class TorrentService extends Service {
         super.onCreate();
         Log.d(TAG, "onCreate");
 
-        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, getClass(), TorrentApplication.PREFERENCE_OPTIMIZATION) {
-            {
-                OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
-            }
-
-            @Override
-            public void check() {
-                ping();
-            }
-
-            @Override
-            public void register() {
-                super.register();
-                OptimizationPreferenceCompat.setKillCheck(TorrentService.this, next, TorrentApplication.PREFERENCE_NEXT);
-            }
-
-            @Override
-            public void unregister() {
-                super.unregister();
-                OptimizationPreferenceCompat.setKillCheck(TorrentService.this, 0, TorrentApplication.PREFERENCE_NEXT);
-            }
-        };
-        optimization.create();
-
         receiver = new TorrentReceiver();
         IntentFilter filter = new IntentFilter();
         filter.addAction(UPDATE_NOTIFY);
@@ -175,8 +156,21 @@ public class TorrentService extends Service {
             stopSelf();
             return;
         }
+    }
 
-        showNotification(true, createIntent(getString(R.string.tap_restart), "", false));
+    @Override
+    public void onCreateOptimization() {
+        optimization = new PersistentService.ServiceReceiver(TorrentApplication.PREFERENCE_OPTIMIZATION, TorrentApplication.PREFERENCE_NEXT) {
+            @Override
+            public void check() {
+                ping();
+            }
+
+            @Override
+            public void updateIcon() { // never received by Torrent Client, ignore
+            }
+        };
+        optimization.create();
     }
 
     @Override
@@ -188,25 +182,26 @@ public class TorrentService extends Service {
             return START_NOT_STICKY;
         }
 
-        if (optimization.onStartCommand(intent, flags, startId)) {
-            Log.d(TAG, "onStartCommand restart");
-            BootActivity.createApplication(this);
-        }
+        return super.onStartCommand(intent, flags, startId);
+    }
 
-        if (intent != null) {
-            String a = intent.getAction();
-            if (a != null) {
-                if (a.equals(UPDATE_NOTIFY)) {
-                    showNotification(true, intent);
-                }
-                if (a.equals(SHOW_ACTIVITY)) {
-                    ProximityShader.closeSystemDialogs(this);
-                    MainActivity.startActivity(this);
-                }
+    @Override
+    public void onRestartCommand() {
+        BootActivity.createApplication(this);
+    }
+
+    @Override
+    public void onStartCommand(Intent intent) {
+        String a = intent.getAction();
+        if (a != null) {
+            if (a.equals(UPDATE_NOTIFY)) {
+                updateIcon(intent);
+            }
+            if (a.equals(SHOW_ACTIVITY)) {
+                ProximityShader.closeSystemDialogs(this);
+                MainActivity.startActivity(this);
             }
         }
-
-        return super.onStartCommand(intent, flags, startId);
     }
 
     @Nullable
@@ -218,16 +213,8 @@ public class TorrentService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        Log.d(TAG, "onDestroy");
-
-        if (optimization != null) {
-            optimization.close();
-            optimization = null;
-        }
 
         sendBroadcast(new Intent(TorrentApplication.SAVE_STATE));
-
-        showNotification(false, new Intent());
 
         if (receiver != null) {
             unregisterReceiver(receiver);
@@ -238,7 +225,8 @@ public class TorrentService extends Service {
     }
 
     @SuppressLint("RestrictedApi")
-    Notification buildNotification(Intent intent) {
+    @Override
+    public Notification build(Intent intent) {
         String title = intent.getStringExtra(TITLE);
         String player = intent.getStringExtra(PLAYER);
         boolean playing = intent.getBooleanExtra(PLAYING, false);
@@ -281,9 +269,10 @@ public class TorrentService extends Service {
                 .setText(title)
                 .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
                 .setWhen(notification)
+                .setAdaptiveIcon(R.mipmap.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_launcher_notification)
                 .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setSmallIcon(R.drawable.ic_launcher_notification);
+                .setOnlyAlertOnce(true);
 
         TorrentApplication app = TorrentApplication.from(this);
         if (app.player != null) {
@@ -300,27 +289,9 @@ public class TorrentService extends Service {
         return builder.build();
     }
 
-    public void showNotification(boolean show, Intent intent) {
-        NotificationManagerCompat nm = NotificationManagerCompat.from(this);
-        if (!show) {
-            stopForeground(false);
-            nm.cancel(NOTIFICATION_TORRENT_ICON);
-            notification = null;
-        } else {
-            Notification n = buildNotification(intent);
-            if (notification == null)
-                startForeground(NOTIFICATION_TORRENT_ICON, n);
-            else
-                nm.notify(NOTIFICATION_TORRENT_ICON, n);
-            notification = n;
-        }
-    }
-
     @Override
-    public void onTaskRemoved(Intent rootIntent) {
-        super.onTaskRemoved(rootIntent);
-        Log.d(TAG, "onTaskRemoved");
-        optimization.onTaskRemoved(rootIntent);
+    public void updateIcon() {
+        updateIcon(createIntent(getString(R.string.tap_restart), "", false));
     }
 
     void headset(boolean b, final boolean playing) {

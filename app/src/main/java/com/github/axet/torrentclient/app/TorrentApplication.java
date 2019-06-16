@@ -50,7 +50,7 @@ public class TorrentApplication extends MainApplication {
 
     OptimizationPreferenceCompat.ApplicationReceiver optimization;
 
-    Storage storage;
+    public Storage storage;
 
     public TorrentPlayer player;
 
@@ -135,7 +135,7 @@ public class TorrentApplication extends MainApplication {
         public void onReceive(Context context, Intent intent) {
             Log.d(TAG, "onReceive" + intent);
             if (intent.getAction().equals(SAVE_STATE)) {
-                Storage s = getStorage();
+                Storage s = storage;
                 if (s != null)
                     s.save();
             }
@@ -286,9 +286,5 @@ public class TorrentApplication extends MainApplication {
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         Log.d(TAG, "onTrimMemory: " + onTrimString(level));
-    }
-
-    public Storage getStorage() {
-        return storage;
     }
 }

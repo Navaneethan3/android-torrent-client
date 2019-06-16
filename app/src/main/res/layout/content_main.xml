@@ -59,14 +59,13 @@
         android:layout_centerHorizontal="true"
         android:indeterminate="true" />
 
-    <com.github.axet.androidlibrary.widgets.HeaderGridView
+    <com.github.axet.androidlibrary.widgets.HeaderRecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/space"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:numColumns="1"
-        android:stretchMode="columnWidth"
-        android:verticalSpacing="2dp" />
+        android:paddingBottom="77dp"
+        android:scrollbars="vertical" />
 </RelativeLayout>

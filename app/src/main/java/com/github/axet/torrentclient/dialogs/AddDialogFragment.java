@@ -101,7 +101,7 @@ public class AddDialogFragment extends DialogFragmentCompat implements MainActiv
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        storage = TorrentApplication.from(getContext()).getStorage();
+        storage = TorrentApplication.from(getContext()).storage;
     }
 
     @Override
@@ -388,9 +388,8 @@ public class AddDialogFragment extends DialogFragmentCompat implements MainActiv
     void updateTotal() {
         long t = getArguments().getLong("torrent");
         String p = "";
-        if (Libtorrent.metaTorrent(t)) {
+        if (Libtorrent.metaTorrent(t))
             p = TorrentApplication.formatSize(getContext(), Libtorrent.torrentPendingBytesLength(t));
-        }
         TorrentApplication.setTextNA(total, p);
     }
 
