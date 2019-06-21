@@ -177,8 +177,10 @@ public class TorrentApplication extends MainApplication {
 
     public void create() {
         Log.d(TAG, "create");
-        if (optimization == null)
+        if (optimization == null) {
             optimization = new OptimizationPreferenceCompat.ApplicationReceiver(this, TorrentService.class);
+            optimization.register();
+        }
         if (storage == null) {
             storage = new Storage(this);
             storage.create();
