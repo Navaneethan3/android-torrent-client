@@ -26,7 +26,7 @@
     <string name="delete_tracker">Apagar Tracker</string>
     <string name="add_tracker">Adicionar Tracker</string>
     <string name="add">Adicionar</string>
-    <string name="delete_with_data">Deletar Com Data</string>
+    <string name="delete_with_data">Apagar com Dados</string>
     <string name="delete_torrent">Apagar Torrent</string>
     <string name="rename_torrent">Renomear Torrent</string>
     <string name="add_magnet">Adicionar Link Magnético</string>
@@ -72,7 +72,7 @@
     <string name="tab_details">DETALHES</string>
     <string name="tab_info">INFO</string>
     <string name="tab_files">ARQUIVOS</string>
-    <string name="tab_peers">PARES</string>
+    <string name="tab_peers">PEERS</string>
     <string name="tab_trackers">TRACKERS</string>
     <string name="n_a">N/A</string>
 
@@ -81,7 +81,7 @@
     <string name="lpd">Descoberta de Peers Locais</string>
     <string name="announce_tab">Anunciar:</string>
     <string name="next_tab">próximo:</string>
-    <string name="scrape_tab">Raspar:</string>
+    <string name="scrape_tab">Scrape:</string>
     <string name="check">Checar</string>
     <string name="open_folder">Abrir pasta de Torrents</string>
     <string name="exit">Sair</string>
@@ -117,7 +117,7 @@
     <string name="torrent_notfound">Não encontrado, ejetando</string>
     <string name="delete_unselected">Apagar arquivos não selecionados</string>
     <string name="delete_old">Apagar Antigo</string>
-    <string name="port_down">Check Site Down</string>
+    <string name="port_down">Verificar Site</string>
     <string name="footer_add_name">Adicionar (%1$d)</string>
     <string name="footer_remove_name">Remover (%1$d)</string>
     <string name="remove_favorites">Remover Favoritos</string>
@@ -136,7 +136,7 @@
     <string name="pref_wifi_summary">Funcionar Somente na Conexão Wifi</string>
     <string name="pref_optimization_title">Desabilitar Otimização da Bateria</string>
     <string name="pref_optimization_summary">Prevenir o app de ser removido da memória</string>
-    <string name="pref_theme_title">Tema da Aplicação</string>
+    <string name="pref_theme_title">Tema do Aplicativo</string>
     <string name="pref_theme_summary">Definir tema do aplicativo (escuro / claro)</string>
     <string name="open">Abrir</string>
     <string name="no_space_left">Sem espaço sobrando</string>
