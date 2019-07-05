@@ -21,7 +21,7 @@ import com.github.axet.androidlibrary.app.RarSAF;
 import com.github.axet.androidlibrary.app.ZipSAF;
 import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.sound.MediaPlayerCompat;
-import com.github.axet.androidlibrary.widgets.ProximityPlayer;
+import com.github.axet.androidlibrary.sound.ProximityPlayer;
 import com.github.axet.torrentclient.activities.PlayerActivity;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 
