@@ -12,7 +12,6 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -44,7 +43,6 @@ import com.github.axet.androidlibrary.widgets.HeaderRecyclerView;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
-import com.github.axet.androidlibrary.widgets.PopupWindowCompat;
 import com.github.axet.androidlibrary.widgets.ScreenlockPreference;
 import com.github.axet.androidlibrary.widgets.SearchView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
@@ -236,6 +234,47 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
         engines = new EnginesManager(this);
 
         fab = (FloatingActionsMenu) findViewById(R.id.fab);
+        if (Build.VERSION.SDK_INT < 11) { // API10 bug
+            fab.setOnFloatingActionsMenuUpdateListener(new FloatingActionsMenu.OnFloatingActionsMenuUpdateListener() {
+                Handler handler = new Handler();
+
+                {
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            fab.expand();
+                            fab.collapseImmediately();
+                        }
+                    });
+                }
+
+                boolean isEnclosing(Class c, Class b) {
+                    return c.isAnonymousClass() && c.getEnclosingClass() == b;
+                }
+
+                @Override
+                public void onMenuExpanded() {
+                    for (int i = 0; i < fab.getChildCount(); i++) {
+                        View v = fab.getChildAt(i);
+                        if (isEnclosing(v.getClass(), FloatingActionsMenu.class))
+                            continue;
+                        if (v instanceof FloatingActionButton)
+                            v.setClickable(true);
+                    }
+                }
+
+                @Override
+                public void onMenuCollapsed() {
+                    for (int i = 0; i < fab.getChildCount(); i++) {
+                        View v = fab.getChildAt(i);
+                        if (isEnclosing(v.getClass(), FloatingActionsMenu.class))
+                            continue;
+                        if (v instanceof FloatingActionButton)
+                            v.setClickable(false);
+                    }
+                }
+            });
+        }
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
 
@@ -909,16 +948,10 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
 
     @Override
     public void onBackPressed() {
-        if (drawer.isDrawerOpen()) {
+        if (drawer.isDrawerOpen())
             drawer.closeDrawer();
-        } else {
+        else
             moveTaskToBack(true);
-        }
-    }
-
-    @Override
-    public void onConfigurationChanged(Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
     }
 
     @Override
