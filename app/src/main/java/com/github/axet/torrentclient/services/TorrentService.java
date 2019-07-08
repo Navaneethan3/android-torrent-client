@@ -24,10 +24,10 @@ import android.view.View;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
 import com.github.axet.androidlibrary.app.NotificationManagerCompat;
+import com.github.axet.androidlibrary.app.ProximityShader;
 import com.github.axet.androidlibrary.services.PersistentService;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
 import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
-import com.github.axet.androidlibrary.app.ProximityShader;
 import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.BootActivity;
@@ -52,10 +52,6 @@ public class TorrentService extends PersistentService {
 
     static {
         OptimizationPreferenceCompat.REFRESH = 5 * AlarmManager.MIN1;
-    }
-
-    {
-        id = NOTIFICATION_TORRENT_ICON;
     }
 
     TorrentReceiver receiver;
@@ -125,7 +121,7 @@ public class TorrentService extends PersistentService {
             if (a == null)
                 return;
             if (a.equals(UPDATE_NOTIFY)) {
-                updateIcon(intent);
+                optimization.icon.updateIcon(intent);
                 return;
             }
             Log.d(TAG, "TorrentReceiver " + intent); // skip freq update log messages
@@ -159,14 +155,80 @@ public class TorrentService extends PersistentService {
 
     @Override
     public void onCreateOptimization() {
-        optimization = new PersistentService.ServiceReceiver(TorrentApplication.PREFERENCE_OPTIMIZATION, TorrentApplication.PREFERENCE_NEXT) {
+        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, TorrentApplication.PREFERENCE_OPTIMIZATION, TorrentApplication.PREFERENCE_NEXT, NOTIFICATION_TORRENT_ICON) {
             @Override
             public void check() {
                 ping();
             }
 
+            @SuppressLint("RestrictedApi")
             @Override
-            public void updateIcon() { // never received by Torrent Client, ignore
+            public Notification build(Intent intent) {
+                String title = intent.getStringExtra(TITLE);
+                String player = intent.getStringExtra(PLAYER);
+                boolean playing = intent.getBooleanExtra(PLAYING, false);
+
+                PendingIntent main = PendingIntent.getService(context, 0,
+                        new Intent(context, TorrentService.class).setAction(SHOW_ACTIVITY),
+                        PendingIntent.FLAG_UPDATE_CURRENT);
+
+                // PendingIntent pe = PendingIntent.getService(this, 0,
+                //        new Intent(this, TorrentService.class).setAction(PAUSE_BUTTON),
+                //        PendingIntent.FLAG_UPDATE_CURRENT);
+
+                pause = PendingIntent.getBroadcast(context, 0,
+                        new Intent(TorrentPlayer.PLAYER_PAUSE),
+                        PendingIntent.FLAG_UPDATE_CURRENT);
+
+                RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(context, R.layout.notifictaion);
+
+                // boolean pause = false; // getStorage().isPause();
+                // view.setOnClickPendingIntent(R.id.notification_pause, pe);
+                // view.setImageViewResource(R.id.notification_pause, pause ? R.drawable.play : R.drawable.pause);
+
+                if (player == null || player.isEmpty()) {
+                    builder.setViewVisibility(R.id.notification_play, View.GONE);
+                    builder.setViewVisibility(R.id.notification_playing, View.GONE);
+                    headset(false, playing);
+                } else {
+                    builder.setViewVisibility(R.id.notification_play, View.VISIBLE);
+                    builder.setViewVisibility(R.id.notification_playing, View.VISIBLE);
+                    builder.setTextViewText(R.id.notification_play, player);
+                    builder.setImageViewResource(R.id.notification_playing, playing ? R.drawable.ic_pause_24dp : R.drawable.ic_play_arrow_black_24dp);
+                    headset(true, playing);
+                }
+                builder.setOnClickPendingIntent(R.id.notification_playing, pause);
+
+                builder.setTheme(TorrentApplication.getTheme(context, R.style.AppThemeLight, R.style.AppThemeDark))
+                        .setChannel(TorrentApplication.from(context).channelStatus)
+                        .setMainIntent(main)
+                        .setTitle(getString(R.string.app_name))
+                        .setText(title)
+                        .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
+                        .setWhen(icon.notification)
+                        .setAdaptiveIcon(R.mipmap.ic_launcher_foreground)
+                        .setSmallIcon(R.drawable.ic_launcher_notification)
+                        .setOngoing(true)
+                        .setOnlyAlertOnce(true);
+
+                TorrentApplication app = TorrentApplication.from(context);
+                if (app.player != null) {
+                    Bitmap bm = app.player.getArtwork();
+                    if (bm != null) {
+                        bm = CacheImagesAdapter.createThumbnail(bm);
+                        builder.setViewVisibility(R.id.artwork, View.VISIBLE);
+                        builder.setImageViewBitmap(R.id.artwork, bm);
+                    } else {
+                        builder.setViewVisibility(R.id.artwork, View.GONE);
+                    }
+                }
+
+                return builder.build();
+            }
+
+            @Override
+            public void updateIcon() {
+                icon.updateIcon(createIntent(getString(R.string.tap_restart), "", false));
             }
         };
         optimization.create();
@@ -194,7 +256,7 @@ public class TorrentService extends PersistentService {
         String a = intent.getAction();
         if (a != null) {
             if (a.equals(UPDATE_NOTIFY)) {
-                updateIcon(intent);
+                optimization.icon.updateIcon(intent);
             }
             if (a.equals(SHOW_ACTIVITY)) {
                 ProximityShader.closeSystemDialogs(this);
@@ -221,76 +283,11 @@ public class TorrentService extends PersistentService {
         }
 
         headset(false, false);
-    }
 
-    @SuppressLint("RestrictedApi")
-    @Override
-    public Notification build(Intent intent) {
-        String title = intent.getStringExtra(TITLE);
-        String player = intent.getStringExtra(PLAYER);
-        boolean playing = intent.getBooleanExtra(PLAYING, false);
-
-        PendingIntent main = PendingIntent.getService(this, 0,
-                new Intent(this, TorrentService.class).setAction(SHOW_ACTIVITY),
-                PendingIntent.FLAG_UPDATE_CURRENT);
-
-        // PendingIntent pe = PendingIntent.getService(this, 0,
-        //        new Intent(this, TorrentService.class).setAction(PAUSE_BUTTON),
-        //        PendingIntent.FLAG_UPDATE_CURRENT);
-
-        pause = PendingIntent.getBroadcast(this, 0,
-                new Intent(TorrentPlayer.PLAYER_PAUSE),
-                PendingIntent.FLAG_UPDATE_CURRENT);
-
-        RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(this, R.layout.notifictaion);
-
-        // boolean pause = false; // getStorage().isPause();
-        // view.setOnClickPendingIntent(R.id.notification_pause, pe);
-        // view.setImageViewResource(R.id.notification_pause, pause ? R.drawable.play : R.drawable.pause);
-
-        if (player == null || player.isEmpty()) {
-            builder.setViewVisibility(R.id.notification_play, View.GONE);
-            builder.setViewVisibility(R.id.notification_playing, View.GONE);
-            headset(false, playing);
-        } else {
-            builder.setViewVisibility(R.id.notification_play, View.VISIBLE);
-            builder.setViewVisibility(R.id.notification_playing, View.VISIBLE);
-            builder.setTextViewText(R.id.notification_play, player);
-            builder.setImageViewResource(R.id.notification_playing, playing ? R.drawable.ic_pause_24dp : R.drawable.ic_play_arrow_black_24dp);
-            headset(true, playing);
+        if (optimization != null) {
+            optimization.close();
+            optimization = null;
         }
-        builder.setOnClickPendingIntent(R.id.notification_playing, pause);
-
-        builder.setTheme(TorrentApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark))
-                .setChannel(TorrentApplication.from(this).channelStatus)
-                .setMainIntent(main)
-                .setTitle(getString(R.string.app_name))
-                .setText(title)
-                .setImageViewTint(R.id.icon_circle, builder.getThemeColor(R.attr.colorButtonNormal))
-                .setWhen(notification)
-                .setAdaptiveIcon(R.mipmap.ic_launcher_foreground)
-                .setSmallIcon(R.drawable.ic_launcher_notification)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true);
-
-        TorrentApplication app = TorrentApplication.from(this);
-        if (app.player != null) {
-            Bitmap bm = app.player.getArtwork();
-            if (bm != null) {
-                bm = CacheImagesAdapter.createThumbnail(bm);
-                builder.setViewVisibility(R.id.artwork, View.VISIBLE);
-                builder.setImageViewBitmap(R.id.artwork, bm);
-            } else {
-                builder.setViewVisibility(R.id.artwork, View.GONE);
-            }
-        }
-
-        return builder.build();
-    }
-
-    @Override
-    public void updateIcon() {
-        updateIcon(createIntent(getString(R.string.tap_restart), "", false));
     }
 
     void headset(boolean b, final boolean playing) {
