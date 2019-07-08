@@ -283,11 +283,6 @@ public class TorrentService extends PersistentService {
         }
 
         headset(false, false);
-
-        if (optimization != null) {
-            optimization.close();
-            optimization = null;
-        }
     }
 
     void headset(boolean b, final boolean playing) {
