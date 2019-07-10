@@ -155,7 +155,7 @@ public class TorrentService extends PersistentService {
 
     @Override
     public void onCreateOptimization() {
-        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, TorrentApplication.PREFERENCE_OPTIMIZATION, TorrentApplication.PREFERENCE_NEXT, NOTIFICATION_TORRENT_ICON) {
+        optimization = new OptimizationPreferenceCompat.ServiceReceiver(this, NOTIFICATION_TORRENT_ICON, TorrentApplication.PREFERENCE_OPTIMIZATION, TorrentApplication.PREFERENCE_NEXT) {
             @Override
             public void check() {
                 ping();
