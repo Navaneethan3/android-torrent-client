@@ -79,7 +79,7 @@
                 android:layout_height="24dp"
                 android:layout_gravity="center"
                 android:layout_marginLeft="5dp"
-                android:src="@mipmap/ic_launcher_foreground"
+                android:src="@drawable/ic_launcher_foreground"
                 android:tint="?attr/colorAccent" />
 
             <TextView
