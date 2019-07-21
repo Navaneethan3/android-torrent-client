@@ -9,7 +9,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
@@ -24,6 +23,7 @@ import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
 import android.util.Log;
+import android.view.ContextThemeWrapper;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -33,17 +33,17 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.activities.AppCompatThemeActivity;
 import com.github.axet.androidlibrary.app.AlarmManager;
+import com.github.axet.androidlibrary.preferences.AboutPreferenceCompat;
+import com.github.axet.androidlibrary.preferences.OptimizationPreferenceCompat;
+import com.github.axet.androidlibrary.preferences.ScreenlockPreference;
 import com.github.axet.androidlibrary.services.WifiReceiver;
-import com.github.axet.androidlibrary.widgets.AboutPreferenceCompat;
-import com.github.axet.androidlibrary.widgets.AppCompatThemeActivity;
 import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.HeaderRecyclerAdapter;
 import com.github.axet.androidlibrary.widgets.HeaderRecyclerView;
 import com.github.axet.androidlibrary.widgets.OpenChoicer;
 import com.github.axet.androidlibrary.widgets.OpenFileDialog;
-import com.github.axet.androidlibrary.widgets.OptimizationPreferenceCompat;
-import com.github.axet.androidlibrary.widgets.ScreenlockPreference;
 import com.github.axet.androidlibrary.widgets.SearchView;
 import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.Toast;
@@ -225,11 +225,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         drawer = new Drawer(this, toolbar);
-
-        if (OptimizationPreferenceCompat.needKillWarning(this, TorrentApplication.PREFERENCE_NEXT))
-            OptimizationPreferenceCompat.buildKilledWarning(this, true, TorrentApplication.PREFERENCE_OPTIMIZATION).show();
-        else if (OptimizationPreferenceCompat.needBootWarning(this, TorrentApplication.PREFERENCE_BOOT, TorrentApplication.PREFERENCE_INSTALL))
-            OptimizationPreferenceCompat.buildBootWarning(this).show();
 
         engines = new EnginesManager(this);
 
@@ -509,19 +504,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
 
         updateHeader(new Storage(this));
 
-        app.createThread(new Runnable() {
-            @Override
-            public void run() {
-                if (isFinishing())
-                    return;
-                if (delayedInit != null) {
-                    delayedInit.run();
-                    delayedInit = null;
-                }
-            }
-        });
-
-
         fab_panel = findViewById(R.id.fab_panel);
         fab_artwork = (ImageView) findViewById(R.id.artwork);
         fab_title_max = findViewById(R.id.fab_title_max);
@@ -613,6 +595,24 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
                     playerStop();
             }
         };
+
+
+        if (OptimizationPreferenceCompat.needKillWarning(this, TorrentApplication.PREFERENCE_NEXT))
+            OptimizationPreferenceCompat.buildKilledWarning(new ContextThemeWrapper(this, getAppTheme()), true, TorrentApplication.PREFERENCE_OPTIMIZATION).show();
+        else if (OptimizationPreferenceCompat.needBootWarning(this, TorrentApplication.PREFERENCE_BOOT, TorrentApplication.PREFERENCE_INSTALL))
+            OptimizationPreferenceCompat.buildBootWarning(this).show();
+
+        app.createThread(new Runnable() {
+            @Override
+            public void run() {
+                if (isFinishing())
+                    return;
+                if (delayedInit != null) {
+                    delayedInit.run();
+                    delayedInit = null;
+                }
+            }
+        });
     }
 
     void playerStop() {
