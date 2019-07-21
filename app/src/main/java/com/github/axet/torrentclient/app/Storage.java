@@ -653,9 +653,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor edit = shared.edit();
         edit.putInt("torrent_count", torrents.size());
-        for (int i = 0; i < torrents.size(); i++) {
+        for (int i = 0; i < torrents.size(); i++)
             save(edit, i);
-        }
         edit.commit();
     }
 
@@ -774,9 +773,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                 continue;
             if (Libtorrent.metaTorrent(t.t)) {
                 if (t.completed()) {
-                    if (!t.done && !t.created) {
+                    if (!t.done && !t.created)
                         TorrentService.notifyDone(context, t, torrents.indexOf(t));
-                    }
                     t.done = true;
                 } else {
                     t.done = false;
@@ -911,11 +909,10 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             path = fallbackStorage().getAbsolutePath(); // we need to fallback to local storage internal or exernal
         }
         File f;
-        if (path.startsWith(ContentResolver.SCHEME_FILE)) {
+        if (path.startsWith(ContentResolver.SCHEME_FILE))
             f = Storage.getFile(Uri.parse(path));
-        } else {
+        else
             f = new File(path);
-        }
         if (!permitted(context, PERMISSIONS_RW))
             return Uri.fromFile(getLocalStorage());
         else
