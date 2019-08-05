@@ -23,7 +23,7 @@
 
     <include layout="@layout/content_main" />
 
-    <net.i2p.android.ext.floatingactionbutton.FloatingActionsMenu
+    <com.github.axet.androidlibrary.widgets.FloatingActionsMenu
         android:id="@+id/fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -66,7 +66,7 @@
             app:fab_colorPressed="@android:color/white"
             app:fab_size="mini"
             app:fab_title="@string/add_magnet" />
-    </net.i2p.android.ext.floatingactionbutton.FloatingActionsMenu>
+    </com.github.axet.androidlibrary.widgets.FloatingActionsMenu>
 
     <LinearLayout
         android:id="@+id/fab_panel"
