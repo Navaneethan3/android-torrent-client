@@ -14,10 +14,7 @@ public class TorrentAnimation extends ExpandAnimation {
         return apply(new LateCreator() {
             @Override
             public MarginAnimation create() {
-                TorrentAnimation a = new TorrentAnimation(list, v, expand);
-                if (expand)
-                    atomicExpander = a;
-                return a;
+                return new TorrentAnimation(list, v, expand);
             }
         }, v, expand, animate);
     }
