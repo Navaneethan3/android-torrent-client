@@ -551,7 +551,7 @@ public class PlayerFragment extends Fragment implements MainActivity.TorrentFrag
             final String state = shared.getString(TorrentPlayer.OLD_PREFIX + hash, null);
             if (player.getPlaying() == -1 && state != null && !state.isEmpty()) {
                 old.setVisibility(View.VISIBLE);
-                old.setOnClickListener(new View.OnClickListener() {
+                old.setOnClickListener(new View.OnClickListener() { // restore player
                     @Override
                     public void onClick(View v) {
                         TorrentPlayer.State pos = new TorrentPlayer.State(state);

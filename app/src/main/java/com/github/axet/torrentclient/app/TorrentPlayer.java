@@ -13,6 +13,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.support.v7.preference.PreferenceManager;
+import android.text.TextUtils;
 import android.util.Log;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
@@ -22,6 +23,7 @@ import com.github.axet.androidlibrary.app.ZipSAF;
 import com.github.axet.androidlibrary.services.StorageProvider;
 import com.github.axet.androidlibrary.sound.MediaPlayerCompat;
 import com.github.axet.androidlibrary.sound.ProximityPlayer;
+import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.torrentclient.activities.PlayerActivity;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 
@@ -33,6 +35,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -336,7 +339,7 @@ public class TorrentPlayer {
     public static String formatHeader(Context context, long pos, long dur) {
         String header = TorrentApplication.formatDuration(context, pos);
         if (dur > 0)
-            header += "/" + TorrentApplication.formatDuration(context, dur);
+            header += OpenFileDialog.ROOT + TorrentApplication.formatDuration(context, dur);
         return header;
     }
 
@@ -353,7 +356,7 @@ public class TorrentPlayer {
         public State(Uri u) {
             state = u;
             String p = u.getPath();
-            String[] pp = p.split("/");
+            String[] pp = p.split(OpenFileDialog.ROOT);
             hash = pp[1];
             String v = u.getQueryParameter("t");
             if (v != null && !v.isEmpty())
@@ -408,6 +411,15 @@ public class TorrentPlayer {
             b.query("");
             return b.build();
         }
+    }
+
+    public static Uri fixRename(long t, Uri uri) { // if torrent was renamed, fix top folder
+        ArrayList<String> pp = new ArrayList<>(uri.getPathSegments());
+        String n = Libtorrent.torrentName(t);
+        Uri.Builder b = uri.buildUpon();
+        pp.set(1, n);
+        b.path(TextUtils.join(OpenFileDialog.ROOT, pp));
+        return b.build();
     }
 
     public static class Receiver extends BroadcastReceiver {
@@ -659,6 +671,7 @@ public class TorrentPlayer {
 
     public PlayerFile find(Uri uri) {
         uri = clearQuery(uri);
+        uri = fixRename(torrent.t, uri);
         for (PlayerFile f : files) {
             if (f.uri.equals(uri))
                 return f;
@@ -685,9 +698,8 @@ public class TorrentPlayer {
         playingUri = f.uri;
         playingFile = f;
         if (f.tor.file.getBytesCompleted() == f.tor.file.getLength()) {
-            if (isSupported(TorrentPlayer.getType(f))) {
+            if (isSupported(TorrentPlayer.getType(f)))
                 prepare(f.uri);
-            }
         }
         if (player == null) {
             next(i + 1);
