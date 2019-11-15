@@ -12,6 +12,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
+import com.github.axet.androidlibrary.app.AssetsDexLoader;
 import com.github.axet.androidlibrary.app.MainApplication;
 import com.github.axet.androidlibrary.app.NotificationManagerCompat;
 import com.github.axet.androidlibrary.preferences.OptimizationPreferenceCompat;
@@ -153,6 +154,8 @@ public class TorrentApplication extends MainApplication {
         channelStatus = new NotificationChannelCompat(this, "status", "Status", NotificationManagerCompat.IMPORTANCE_LOW);
 
         PreferenceManager.setDefaultValues(this, R.xml.pref_general, false);
+
+        AssetsDexLoader.clearCodeCacheDir(this);
     }
 
     public void createThread(Runnable run) {
