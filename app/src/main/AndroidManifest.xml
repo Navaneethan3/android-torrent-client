@@ -90,8 +90,7 @@
 
                 <data android:scheme="magnet" />
             </intent-filter>
-            <!--
-            file scheme magic:
+            <!-- file scheme magic:
 
             seems like android ignores pathPattern, so we have to use mimetype.
 
@@ -106,8 +105,7 @@
              setting mimetype to "*/*" will trig them all, so filter by two types.
 
              seems like pathPattern not working for .ext:
-               http://stackoverflow.com/questions/3400072
-            -->
+               http://stackoverflow.com/questions/3400072 -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 

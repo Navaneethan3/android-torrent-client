@@ -6,16 +6,14 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
+import com.github.axet.androidlibrary.preferences.OptimizationPreferenceCompat;
 import com.github.axet.torrentclient.activities.BootActivity;
 import com.github.axet.torrentclient.app.TorrentApplication;
 
 public class OnExternalReceiver extends com.github.axet.androidlibrary.services.OnExternalReceiver {
     @Override
-    public void onReceive(Context context, Intent intent) {
-        Log.d(TAG, "onReceive");
-
-        if (!isExternal(context))
-            return;
+    public void onBootReceived(Context context) {
+        OptimizationPreferenceCompat.setBootInstallTime(context, TorrentApplication.PREFERENCE_BOOT, System.currentTimeMillis());
 
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         if (shared.getBoolean(TorrentApplication.PREFERENCE_START, false)) {

@@ -15,9 +15,6 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.IBinder;
 import android.support.annotation.Nullable;
-import android.support.v4.media.session.MediaButtonReceiver;
-import android.support.v4.media.session.MediaSessionCompat;
-import android.support.v4.media.session.PlaybackStateCompat;
 import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
@@ -27,6 +24,7 @@ import com.github.axet.androidlibrary.app.NotificationManagerCompat;
 import com.github.axet.androidlibrary.app.ProximityShader;
 import com.github.axet.androidlibrary.preferences.OptimizationPreferenceCompat;
 import com.github.axet.androidlibrary.services.PersistentService;
+import com.github.axet.androidlibrary.sound.Headset;
 import com.github.axet.androidlibrary.widgets.CacheImagesAdapter;
 import com.github.axet.androidlibrary.widgets.RemoteNotificationCompat;
 import com.github.axet.torrentclient.R;
@@ -55,7 +53,7 @@ public class TorrentService extends PersistentService {
     }
 
     TorrentReceiver receiver;
-    MediaSessionCompat msc;
+    Headset headset;
     PendingIntent pause;
 
     public static void startService(Context context, String title) {
@@ -125,7 +123,7 @@ public class TorrentService extends PersistentService {
                 return;
             }
             Log.d(TAG, "TorrentReceiver " + intent); // skip freq update log messages
-            MediaButtonReceiver.handleIntent(msc, intent);
+            Headset.handleIntent(headset, intent);
         }
     }
 
@@ -287,11 +285,9 @@ public class TorrentService extends PersistentService {
 
     void headset(boolean b, final boolean playing) {
         if (b) {
-            if (msc == null) {
-                Log.d(TAG, "headset mediabutton on");
-                msc = new MediaSessionCompat(this, TAG, new ComponentName(this, TorrentReceiver.class), null);
+            if (headset == null) {
                 final TorrentApplication app = TorrentApplication.from(this);
-                msc.setCallback(new MediaSessionCompat.Callback() {
+                headset = new Headset() {
                     @Override
                     public void onPlay() {
                         pause();
@@ -326,21 +322,14 @@ public class TorrentService extends PersistentService {
                             i = app.player.getSize() - 1;
                         app.player.play(i);
                     }
-                });
-                msc.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_QUEUE_COMMANDS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
-                msc.setActive(true);
-                msc.setPlaybackState(new PlaybackStateCompat.Builder().setState(PlaybackStateCompat.STATE_PLAYING, 0, 1).build()); // bug, when after device reboots we have to set playing state to 'playing' to make mediabutton work
+                };
+                headset.create(this, TorrentReceiver.class);
             }
-            PlaybackStateCompat.Builder builder = new PlaybackStateCompat.Builder()
-                    .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_PLAY_PAUSE |
-                            PlaybackStateCompat.ACTION_STOP | PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS)
-                    .setState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED, 0, 1);
-            msc.setPlaybackState(builder.build());
+            headset.setState(playing);
         } else {
-            if (msc != null) {
-                Log.d(TAG, "headset mediabutton off");
-                msc.release();
-                msc = null;
+            if (headset != null) {
+                headset.close();
+                headset = null;
             }
         }
     }
