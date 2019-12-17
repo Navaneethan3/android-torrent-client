@@ -17,7 +17,6 @@ public class OnUpgradeReceiver extends BroadcastReceiver { // http://stackoverfl
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.d(TAG, "onReceive");
-        OptimizationPreferenceCompat.setBootInstallTime(context, TorrentApplication.PREFERENCE_INSTALL, System.currentTimeMillis());
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         if (shared.getBoolean(TorrentApplication.PREFERENCE_RUN, false)) {
             Log.d(TAG, "Restart Application");

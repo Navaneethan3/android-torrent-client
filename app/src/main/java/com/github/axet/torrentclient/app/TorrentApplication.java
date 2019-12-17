@@ -46,7 +46,6 @@ public class TorrentApplication extends MainApplication {
     public static final String PREFERENCE_NEXT = "next";
     public static final String PREFERENCE_PLAYER = "player";
     public static final String PREFERENCE_BOOT = "boot";
-    public static final String PREFERENCE_INSTALL = "install";
 
     public static final String SAVE_STATE = TorrentApplication.class.getName() + ".SAVE_STATE";
 
