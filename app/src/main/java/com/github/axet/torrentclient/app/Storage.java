@@ -622,17 +622,14 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     if (ejected(context, tt.path)) {
                         tt.ejected = true;
                     } else {
-                        if (tt.altered()) {
+                        if (tt.altered())
                             tt.check = true;
-                        }
-                        if (tt.readonly()) {
+                        if (tt.readonly())
                             tt.readonly = true;
-                        }
                     }
 
-                    if (o.getInt("status") != Libtorrent.StatusPaused) {
+                    if (o.getInt("status") != Libtorrent.StatusPaused)
                         resume.add(tt);
-                    }
                 }
             } catch (JSONException e) {
                 throw new RuntimeException(e);

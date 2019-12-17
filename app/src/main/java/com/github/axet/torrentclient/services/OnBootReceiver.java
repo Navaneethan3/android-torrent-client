@@ -16,8 +16,8 @@ public class OnBootReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent i) {
-        Log.d(TAG, "onReceive");
-        OptimizationPreferenceCompat.setBootInstallTime(context, TorrentApplication.PREFERENCE_BOOT, System.currentTimeMillis());
+        Log.d(TAG, "onReceive " + i);
+        OptimizationPreferenceCompat.setPrefTime(context, TorrentApplication.PREFERENCE_BOOT, System.currentTimeMillis());
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         if (shared.getBoolean(TorrentApplication.PREFERENCE_START, false))
             BootActivity.createApplication(context);
