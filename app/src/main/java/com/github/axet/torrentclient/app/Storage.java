@@ -265,9 +265,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             return mag;
         Pattern p = Pattern.compile("xt=urn:btih:([\\w]{" + HASH_LEN + "})");
         Matcher m = p.matcher(mag);
-        if (m.find()) {
+        if (m.find())
             return m.group(1);
-        }
         return null;
     }
 
@@ -422,14 +421,12 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     if (s.equals(ContentResolver.SCHEME_CONTENT)) {
                         Uri file = Storage.getDocumentChild(context, path, f.getPath());
                         DocumentFile m = Storage.getDocumentFile(context, file);
-                        if (!m.exists() || m.length() == 0) {
+                        if (!m.exists() || m.length() == 0)
                             return true;
-                        }
                     } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                         File file = new File(Storage.getFile(path), f.getPath());
-                        if (!file.exists() || file.length() == 0) {
+                        if (!file.exists() || file.length() == 0)
                             return true;
-                        }
                     }
                 }
             }
@@ -441,9 +438,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
                 return Storage.isEjected(context, path, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             } else if (s.equals(ContentResolver.SCHEME_FILE)) {
-                if (Libtorrent.metaTorrent(t) && completed()) {
+                if (Libtorrent.metaTorrent(t) && completed())
                     return false;  // ignore, readonly we fully downloaded
-                }
                 File p = Storage.getFile(path);
                 if (readonly(p))
                     return true;
@@ -452,9 +448,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
                     libtorrent.File f = Libtorrent.torrentFiles(t, k);
                     if (f.getBytesCompleted() != 0) {
                         File file = new File(p, f.getPath());
-                        if (file.exists() && !file.canWrite()) { // we can only check parent folder and existing files, skip middle folders
+                        if (file.exists() && !file.canWrite()) // we can only check parent folder and existing files, skip middle folders
                             return true;
-                        }
                     }
                 }
             }
@@ -463,9 +458,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         public static boolean readonly(File p) {
             if (!p.exists()) {
-                while (!p.exists()) {
+                while (!p.exists())
                     p = p.getParentFile();
-                }
                 if (p.canWrite())
                     return false; // torrent parent folder not exist, but we have write access, ignore eject check
             }
@@ -1335,9 +1329,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     public Torrent prepareTorrentFromBuilder(Uri pp) {
         synchronized (hashs) {
             final long t = Libtorrent.createTorrentFromMetaInfo();
-            if (t == -1) {
+            if (t == -1)
                 return null;
-            }
             Storage.Torrent tt = new Storage.Torrent(context, t, pp, true);
             hashs.put(tt.hash, tt);
             return tt;

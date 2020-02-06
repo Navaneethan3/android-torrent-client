@@ -84,13 +84,12 @@ public class TorrentContentProvider extends StorageProvider {
 
     public static Intent openFolderIntent(Context context, Uri uri) {
         String s = uri.getScheme();
-        if (s.equals(ContentResolver.SCHEME_FILE)) {
+        if (s.equals(ContentResolver.SCHEME_FILE))
             return StorageProvider.openFolderIntent(context, uri); // file:// only method
-        } else if (s.equals(ContentResolver.SCHEME_CONTENT)) {
+        else if (s.equals(ContentResolver.SCHEME_CONTENT))
             return TorrentContentProvider.openFolderIntent23(context, uri);
-        } else {
+        else
             throw new Storage.UnknownUri();
-        }
     }
 
     public static boolean isFolderCallable(Context context, Intent intent) {
@@ -165,11 +164,10 @@ public class TorrentContentProvider extends StorageProvider {
         Object[] values = new Object[projection.length];
         int i = 0;
         for (String col : projection) {
-            if (OpenableColumns.DISPLAY_NAME.equals(col)) {
+            if (OpenableColumns.DISPLAY_NAME.equals(col))
                 values[i++] = f.getName();
-            } else if (OpenableColumns.SIZE.equals(col)) {
+            else if (OpenableColumns.SIZE.equals(col))
                 values[i++] = f.getLength();
-            }
         }
         values = FileProvider.copyOf(values, i);
         final MatrixCursor cursor = new MatrixCursor(projection, 1);
@@ -208,14 +206,12 @@ public class TorrentContentProvider extends StorageProvider {
             } else {
                 Uri uri = file.getFile();
                 String s = uri.getScheme();
-                if (s.equals(ContentResolver.SCHEME_CONTENT)) {
+                if (s.equals(ContentResolver.SCHEME_CONTENT))
                     return resolver.openFileDescriptor(uri, mode);
-                } else if (s.equals(ContentResolver.SCHEME_FILE)) {
-                    File f = Storage.getFile(uri);
-                    return ParcelFileDescriptor.open(f, FileProvider.modeToMode(mode));
-                } else {
+                else if (s.equals(ContentResolver.SCHEME_FILE))
+                    return ParcelFileDescriptor.open(Storage.getFile(uri), FileProvider.modeToMode(mode));
+                else
                     throw new Storage.UnknownUri();
-                }
             }
         } catch (IOException e) {
             throw fnfe(e);

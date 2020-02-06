@@ -73,9 +73,8 @@ public class TorrentApplication extends MainApplication {
         final SharedPreferences shared = PreferenceManager.getDefaultSharedPreferences(context);
         String def = Environment.getExternalStorageDirectory().getPath();
         String path = shared.getString(TorrentApplication.PREFERENCE_LAST_PATH, def);
-        if (!new File(path).canRead()) {
+        if (!new File(path).canRead())
             return def;
-        }
         return path;
     }
 
