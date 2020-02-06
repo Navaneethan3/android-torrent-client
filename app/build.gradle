@@ -56,7 +56,7 @@ dependencies {
     implementation 'net.i2p.android.ext:floatingactionbutton:1.10.1'
     implementation 'com.google.android:flexbox:0.2.7'
     implementation('com.mikepenz:materialdrawer:5.4.0@aar') { transitive = true } // API 10+
-    implementation 'com.github.axet:libtorrent:0.14.1' // compile project(":libtorrent")
+    implementation 'com.github.axet:libtorrent:0.14.2' // compile project(":libtorrent")
     implementation('com.github.axet:wget:1.4.2') { exclude group: 'com.thoughtworks.xstream', module: 'xstream' }
     assets('com.google.android.exoplayer:exoplayer:2.7.3') { exclude group: 'com.android.support' }
 }

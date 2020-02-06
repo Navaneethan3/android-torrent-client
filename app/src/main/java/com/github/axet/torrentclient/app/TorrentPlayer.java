@@ -638,9 +638,8 @@ public class TorrentPlayer {
                         ArrayList<ArchiveFile> list = d.list(f.tor);
                         Collections.sort(list, new SortArchiveFiles());
                         int q = 0;
-                        for (ArchiveFile a : list) {
+                        for (ArchiveFile a : list)
                             files.add(new PlayerFile(f.tor, a).index(q++, list.size()));
-                        }
                     } catch (RuntimeException e) {
                         Log.d(TAG, "Unable to unpack zip", e);
                     }
