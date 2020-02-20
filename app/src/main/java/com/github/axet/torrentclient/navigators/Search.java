@@ -1800,30 +1800,37 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
             handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    inject(url, html, js, js_post, new Inject() {
-                        @JavascriptInterface
-                        public void result(final String html) {
-                            super.result(html);
-                            handler.post(new Runnable() {
-                                @Override
-                                public void run() {
-                                    try {
-                                        searchList(s, type, url, html);
-                                    } catch (final RuntimeException e) {
-                                        Error(e);
-                                    } finally {
-                                        if (done != null)
-                                            done.run();
+                    try {
+                        inject(url, html, js, js_post, new Inject() {
+                            @JavascriptInterface
+                            public void result(final String html) {
+                                super.result(html);
+                                handler.post(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        try {
+                                            searchList(s, type, url, html);
+                                        } catch (final RuntimeException e) {
+                                            Error(e);
+                                        } finally {
+                                            if (done != null)
+                                                done.run();
+                                        }
                                     }
-                                }
-                            });
-                        }
+                                });
+                            }
 
-                        @JavascriptInterface
-                        public String json() {
-                            return super.json();
-                        }
-                    });
+                            @JavascriptInterface
+                            public String json() {
+                                return super.json();
+                            }
+                        });
+                    } catch (RuntimeException e) {
+                        Error(e);
+                    } finally {
+                        if (done != null)
+                            done.run();
+                    }
                 }
             });
             return;
