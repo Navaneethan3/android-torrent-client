@@ -782,6 +782,8 @@ public class Crawl extends Search {
         if (state.s.containsKey("get")) {
             html = crawlHttp.getResponse(null, url);
             html.download();
+            if (html.getError() != null)
+                throw new RuntimeException(html.getError());
         }
         if (html != null)
             crawlHtml(state, url, html);
