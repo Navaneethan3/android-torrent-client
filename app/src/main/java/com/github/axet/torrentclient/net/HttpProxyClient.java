@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.support.v7.widget.RecyclerView;
-import android.widget.ListAdapter;
 
 import com.github.axet.androidlibrary.net.HttpClient;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
@@ -14,6 +13,7 @@ import com.github.axet.torrentclient.app.TorrentApplication;
 import com.github.axet.torrentclient.navigators.Search;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.UnknownHostException;
@@ -37,6 +37,7 @@ import cz.msebera.android.httpclient.client.methods.HttpUriRequest;
 import cz.msebera.android.httpclient.client.protocol.HttpClientContext;
 import cz.msebera.android.httpclient.config.Registry;
 import cz.msebera.android.httpclient.config.RegistryBuilder;
+import cz.msebera.android.httpclient.conn.DnsResolver;
 import cz.msebera.android.httpclient.conn.socket.ConnectionSocketFactory;
 import cz.msebera.android.httpclient.conn.socket.LayeredConnectionSocketFactory;
 import cz.msebera.android.httpclient.conn.socket.PlainConnectionSocketFactory;
@@ -46,6 +47,7 @@ import cz.msebera.android.httpclient.impl.client.CloseableHttpClient;
 import cz.msebera.android.httpclient.impl.client.HttpClientBuilder;
 import cz.msebera.android.httpclient.impl.client.LaxRedirectStrategy;
 import cz.msebera.android.httpclient.impl.conn.PoolingHttpClientConnectionManager;
+import cz.msebera.android.httpclient.impl.conn.SystemDefaultDnsResolver;
 import cz.msebera.android.httpclient.protocol.HttpContext;
 import cz.msebera.android.httpclient.protocol.HttpRequestExecutor;
 import cz.msebera.android.httpclient.ssl.SSLContextBuilder;
@@ -205,7 +207,13 @@ public class HttpProxyClient extends HttpClient {
                 .register(WebViewCustom.SCHEME_HTTP, http)
                 .register(WebViewCustom.SCHEME_HTTPS, https)
                 .build();
-        PoolingHttpClientConnectionManager conn = new PoolingHttpClientConnectionManager(socketFactoryRegistry);
+        DnsResolver dns = new DnsResolver() {
+            @Override
+            public InetAddress[] resolve(String host) throws UnknownHostException {
+                return SystemDefaultDnsResolver.INSTANCE.resolve(host); // allow force ipv4 or ipv6
+            }
+        };
+        PoolingHttpClientConnectionManager conn = new PoolingHttpClientConnectionManager(socketFactoryRegistry, dns);
         builder.setConnectionManager(conn);
         builder.setRequestExecutor(executor);
         return super.build(builder);
