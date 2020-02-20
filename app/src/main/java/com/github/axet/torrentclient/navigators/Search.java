@@ -1694,9 +1694,8 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
         if (type.equals("post")) {
             String t = s.get("post_search");
             HashMap<String, String> map = new HashMap<>();
-            if (search != null) {
+            if (search != null)
                 map.put(t, search);
-            }
             String pp = s.get("post_params");
             if (pp != null) {
                 String[] params = pp.split(";");
@@ -1711,10 +1710,14 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
             }
             html = http.postResponse(null, url, map);
             html.download();
+            if (html.getError() != null)
+                throw new RuntimeException(html.getError());
         }
         if (type.equals("get")) {
             html = http.getResponse(null, url);
             html.download();
+            if (html.getError() != null)
+                throw new RuntimeException(html.getError());
         }
         if (type.equals("json_get")) {
             json = http.get(null, url).trim();
