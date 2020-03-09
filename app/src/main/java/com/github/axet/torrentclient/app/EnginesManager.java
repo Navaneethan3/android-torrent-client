@@ -98,7 +98,7 @@ public class EnginesManager {
             return false;
         if (type.equals("search")) {
             final String as = sanitizer.getValue("as");
-            thread = new Thread(new Runnable() {
+            thread = new Thread("DownloadJson") {
                 @Override
                 public void run() {
                     try {
@@ -117,7 +117,7 @@ public class EnginesManager {
                         ErrorDialog.Post(main, e);
                     }
                 }
-            }, "DownloadJson");
+            };
             thread.start();
             return true;
         }
@@ -315,9 +315,8 @@ public class EnginesManager {
     }
 
     public void close() {
-        for (int i = 0; i < list.size(); i++) {
+        for (int i = 0; i < list.size(); i++)
             list.get(i).search.close();
-        }
         list.clear();
     }
 }

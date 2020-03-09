@@ -983,9 +983,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         if (touch) {
             save();
 
-            for (Torrent torrent : torrents) {
+            for (Torrent torrent : torrents)
                 torrent.close();
-            }
 
             torrents.clear();
             hashs.clear();
@@ -1031,9 +1030,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
         Libtorrent.resume();
 
-        if (active()) {
+        if (active())
             saveDelay();
-        }
     }
 
     public String formatHeader() {
@@ -1145,9 +1143,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     public void clearUnreadCount() {
-        for (int i = 0; i < torrents.size(); i++) {
+        for (int i = 0; i < torrents.size(); i++)
             torrents.get(i).message = false;
-        }
     }
 
     public void updateRates() {
