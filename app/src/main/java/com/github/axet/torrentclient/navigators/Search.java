@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 import android.preference.PreferenceManager;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
@@ -169,9 +170,8 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
 
     public static String trim(String str) {
         String[] ss = new String[]{"\u00a0", "\ufffc"};
-        for (String s : ss) {
+        for (String s : ss)
             str = str.replaceAll(s, " ");
-        }
         str = str.replaceAll("  ", " ");
         str = str.replaceAll("\n\n", "\n");
         return str.trim();
@@ -385,9 +385,8 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
             for (String k : update.keySet()) {
                 if (k.startsWith("_")) // disabled / comment fields
                     continue;
-                if (get(k) == null) { // ignore already filled values
+                if (get(k) == null) // ignore already filled values
                     return true;
-                }
             }
             return false;
         }
@@ -1265,6 +1264,7 @@ public class Search extends CacheImagesRecyclerAdapter<Search.SearchHolder> impl
 
     @Override
     public Bitmap downloadImageTask(CacheImagesAdapter.DownloadImageTask task) {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_LOWEST);
         HttpProxyClient httpImages = new HttpProxyClient(this) {
             @Override
             protected CloseableHttpClient build(HttpClientBuilder builder) {
