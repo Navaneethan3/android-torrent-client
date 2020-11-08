@@ -29,7 +29,6 @@ import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.torrentclient.BuildConfig;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
-import com.github.axet.torrentclient.net.HttpProxyClient;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 import com.github.axet.torrentclient.services.TorrentService;
 import com.github.axet.wget.SpeedInfo;
@@ -533,8 +532,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public void update() {
         BytesInfo b = Libtorrent.stats();
-        downloaded.step(b.getDownloaded() + HttpProxyClient.RECV.get());
-        uploaded.step(b.getUploaded() + HttpProxyClient.SENT.get());
+        downloaded.step(b.getDownloaded());
+        uploaded.step(b.getUploaded());
     }
 
     public void updateHeader() {

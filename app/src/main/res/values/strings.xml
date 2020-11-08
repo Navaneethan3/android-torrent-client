@@ -18,7 +18,7 @@
     <string name="hash_copied">Hash copied!</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
-    <string name="status_queue">Quque</string>
+    <string name="status_queue">Queued</string>
     <string name="status_downloading">Downloading</string>
     <string name="status_paused">Paused</string>
     <string name="status_seeding">Seeding</string>

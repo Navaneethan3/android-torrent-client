@@ -12,7 +12,6 @@ import com.github.axet.androidlibrary.widgets.ErrorDialog;
 import com.github.axet.androidlibrary.widgets.WebViewCustom;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.app.Storage;
-import com.github.axet.torrentclient.net.HttpProxyClient;
 
 public class BrowserDialogFragment extends com.github.axet.androidlibrary.widgets.BrowserDialogFragment implements MainActivity.TorrentFragmentInterface {
     public static String TAG = BrowserDialogFragment.class.getSimpleName();
@@ -92,7 +91,7 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
     public boolean onDownloadStart(final String base, final String url, String userAgent, String contentDisposition, String mimetype, long contentLength) {
         Log.d(TAG, "onDownloadStart " + url);
         final MainActivity main = getMainActivity();
-        thread = new Thread(new Runnable() {
+        thread = new Thread("Browser Download File") {
             @Override
             public void run() {
                 try {
@@ -110,16 +109,9 @@ public class BrowserDialogFragment extends com.github.axet.androidlibrary.widget
                     web.load(WebViewCustom.ABOUT_ERROR, new HttpClient.HttpError(url, e));
                 }
             }
-        }, "Browser Download File");
+        };
         thread.start();
         return true;
-    }
-
-    @Override
-    public HttpClient createHttpClient() {
-        HttpProxyClient http = new HttpProxyClient(((MainActivity) getActivity()).getAdapter());
-        http.update(getContext());
-        return http;
     }
 
     @Override

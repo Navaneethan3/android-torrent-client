@@ -49,7 +49,6 @@ import com.github.axet.androidlibrary.widgets.ThemeUtils;
 import com.github.axet.androidlibrary.widgets.Toast;
 import com.github.axet.androidlibrary.widgets.WrapperRecyclerAdapter;
 import com.github.axet.torrentclient.R;
-import com.github.axet.torrentclient.app.EnginesManager;
 import com.github.axet.torrentclient.app.MetainfoBuilder;
 import com.github.axet.torrentclient.app.Storage;
 import com.github.axet.torrentclient.app.TorrentApplication;
@@ -110,8 +109,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
     Runnable delayedInit;
 
     ScreenReceiver screenreceiver;
-
-    EnginesManager engines;
 
     public long playerTorrent;
     TorrentPlayer.Receiver playerReceiver;
@@ -225,8 +222,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         drawer = new Drawer(this, toolbar);
-
-        engines = new EnginesManager(this);
 
         fab = (FloatingActionsMenu) findViewById(R.id.fab);
 
@@ -429,7 +424,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
 
                 torrents = new Torrents(MainActivity.this, list);
                 show(torrents);
-                engines.load();
 
                 if (Build.VERSION.SDK_INT >= 21) {
                     migrateLocalStorage();
@@ -691,12 +685,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
             dialog = null;
         }
 
-        if (engines != null) {
-            engines.save();
-            engines.close();
-            engines = null;
-        }
-
         refreshUI = null;
 
         if (refresh != null) {
@@ -836,9 +824,8 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
 
                 Storage s = storage;
 
-                if (s == null) { // sholud never happens, unless if onResume called after shutdown()
+                if (s == null) // sholud never happens, unless if onResume called after shutdown()
                     return;
-                }
 
                 s.update();
                 updateHeader(s);
@@ -1021,9 +1008,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
             if (dialog && m.size() == 1) {
                 String s = m.get(0);
 
-                if (engines.addManget(s))
-                    return;
-
                 Uri p = storage.getStoragePath();
                 Storage.Torrent tt = storage.prepareTorrentFromMagnet(p, s);
                 if (tt == null)
@@ -1035,13 +1019,11 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
                 return;
             } else {
                 for (String s : m) {
-                    if (!engines.addManget(s)) {
-                        Storage.Torrent tt = storage.addMagnet(s);
-                        if (url != null)
-                            Libtorrent.torrentInfoComment(tt.t, url);
-                        torrentUnread(tt);
-                        Toast.makeText(MainActivity.this, getString(R.string.added) + " " + tt.name(), Toast.LENGTH_SHORT).show();
-                    }
+                    Storage.Torrent tt = storage.addMagnet(s);
+                    if (url != null)
+                        Libtorrent.torrentInfoComment(tt.t, url);
+                    torrentUnread(tt);
+                    Toast.makeText(MainActivity.this, getString(R.string.added) + " " + tt.name(), Toast.LENGTH_SHORT).show();
                 }
             }
         } catch (RuntimeException e) {
@@ -1228,9 +1210,8 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
             String s = tt.path.getScheme();
             if (s.equals(ContentResolver.SCHEME_FILE)) {
                 File f = Storage.getFile(tt.path);
-                if (f.exists()) {
+                if (f.exists())
                     tt.check();
-                }
             }
         }
     }
@@ -1241,8 +1222,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
     }
 
     public void updateUnread() {
-        if (engines == null)
-            return; // we got error after exit
         drawer.updateUnread();
         drawer.updateManager();
     }
@@ -1254,10 +1233,6 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
 
     public Torrents getTorrents() {
         return torrents;
-    }
-
-    public EnginesManager getEngines() {
-        return engines;
     }
 
     public void show(NavigatorInterface nav) {
@@ -1286,9 +1261,10 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
         dialog.show(getSupportFragmentManager(), "");
     }
 
-    public void openTorrents() {
+    public void openTorrents(Torrents.Filter filter) {
         if (torrents == null)
             return; // delayed init
         show(torrents);
+        torrents.filter(filter);
     }
 }

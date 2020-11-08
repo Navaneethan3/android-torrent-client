@@ -11,38 +11,20 @@
             android:orderInCategory="1"
             android:title="@string/torrents"/>
         <item
-            android:id="@+id/nav_search"
-            android:icon="@drawable/ic_share_black_24dp"
-            android:orderInCategory="0"
-            android:title="template"
-            android:visible="false"/>
+            android:id="@+id/nav_downloading"
+            android:icon="@drawable/ic_drag_handle_black_24dp"
+            android:orderInCategory="1"
+            android:title="@string/status_downloading"/>
+        <item
+            android:id="@+id/nav_seeding"
+            android:icon="@drawable/ic_drag_handle_black_24dp"
+            android:orderInCategory="1"
+            android:title="@string/status_seeding"/>
+        <item
+            android:id="@+id/nav_queued"
+            android:icon="@drawable/ic_drag_handle_black_24dp"
+            android:orderInCategory="1"
+            android:title="@string/status_queue"/>
     </group>
-
-    <item
-        android:orderInCategory="2"
-        android:title="@string/web_proxy_s"
-        app:actionLayout="@layout/drawer_search_plus">
-        <menu>
-            <item
-                android:id="@+id/nav_google"
-                android:icon="@drawable/ic_vpn_key_black_24dp"
-                android:title="Google Data Saver"
-                app:actionLayout="@layout/search_update"
-                app:showAsAction="always"/>
-        </menu>
-    </item>
-
-    <item
-        android:orderInCategory="3"
-        android:title="@string/menu_settings">
-        <menu>
-            <item
-                android:id="@+id/nav_add"
-                android:actionLayout="@layout/search_update"
-                android:icon="@drawable/ic_add_black_24dp"
-                android:title="@string/add_search_engine"
-                app:showAsAction="always"/>
-        </menu>
-    </item>
 
 </menu>
