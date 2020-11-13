@@ -59,7 +59,16 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
     public static final String PLAY = Torrents.class.getCanonicalName() + "_PLAY";
     public static final String STOP = Torrents.class.getCanonicalName() + "_STOP";
 
+    public enum Filter {
+        FILTER_ALL,
+        FILTER_DOWNLOADING,
+        FILTER_SEEDING,
+        FILTER_QUEUED
+    }
+
     int selected = -1;
+
+    public Filter navfilter = Filter.FILTER_ALL;
 
     ArrayList<Storage.Torrent> filter = null;
     Context context;
@@ -177,6 +186,8 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
             if (Libtorrent.torrentActive(t.t))
                 t.update();
         }
+        if (navfilter != Filter.FILTER_ALL)
+            filter();
         notifyDataSetChanged();
     }
 
@@ -606,14 +617,49 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
         storage.start(t);
     }
 
+    public boolean filter(Storage.Torrent t) {
+        int s = Libtorrent.torrentStatus(t.t);
+        switch (navfilter) {
+            case FILTER_DOWNLOADING:
+                return s == Libtorrent.StatusDownloading;
+            case FILTER_SEEDING:
+                return s == Libtorrent.StatusSeeding;
+            case FILTER_QUEUED:
+                return s == Libtorrent.StatusQueued || s == Libtorrent.StatusPaused || s == Libtorrent.StatusChecking;
+            default:
+                return true;
+        }
+    }
+
+    public void filter(Filter f) {
+        navfilter = f;
+        if (navfilter == Filter.FILTER_ALL) {
+            if (filter == null)
+                return; // ignore udpate
+            filter = null;
+        } else {
+            filter = new ArrayList<>();
+            for (int i = 0; i < storage.count(); i++) {
+                Storage.Torrent t = storage.torrent(i);
+                if (filter(t))
+                    filter.add(t);
+            }
+        }
+        notifyDataSetChanged();
+    }
+
+    public void filter() {
+        filter(navfilter);
+    }
+
     @Override
     public void search(String q) {
         filter = new ArrayList<>();
         for (int i = 0; i < storage.count(); i++) {
             Storage.Torrent t = storage.torrent(i);
-            if (SearchView.filter(q, t.name()))
+            if (filter(t) && SearchView.filter(q, t.name()))
                 filter.add(t);
-            else if (SearchView.filter(q, t.hash))
+            else if (filter(t) && SearchView.filter(q, t.hash))
                 filter.add(t);
         }
         notifyDataSetChanged();
@@ -635,7 +681,6 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
         MenuItem login = menu.findItem(R.id.action_login);
         MenuItem home = menu.findItem(R.id.action_home);
         MenuItem grid = menu.findItem(R.id.action_grid);
-
         grid.setVisible(false);
         home.setVisible(false);
         login.setVisible(false);
