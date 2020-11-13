@@ -901,6 +901,8 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         File f;
         if (path.startsWith(ContentResolver.SCHEME_FILE))
             f = Storage.getFile(Uri.parse(path));
+        else if (path.isEmpty())
+            f = getLocalStorage();
         else
             f = new File(path);
         if (!permitted(context, PERMISSIONS_RW))
