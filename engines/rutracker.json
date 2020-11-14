@@ -1,15 +1,9 @@
 {
-  "version": 21,
+  "version": 22,
   "name": "rutracker.org",
   "home": {
     "get": "https://rutracker.org",
     "default": "news"
-  },
-  "proxy": {
-    "name": "proxy.antizapret.ru",
-    "scheme": "http",
-    "host": "proxy.antizapret.prostovpn.org",
-    "port": "3128"
   },
   "news": {
     "get": "https://rutracker.org/forum/viewforum.php?f=1960",
