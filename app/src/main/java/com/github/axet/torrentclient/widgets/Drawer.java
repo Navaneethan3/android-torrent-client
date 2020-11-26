@@ -234,6 +234,24 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         list.add(tt);
 
         SecondaryDrawerItem ss = new SecondaryDrawerItem();
+        ss.withIdentifier(R.id.nav_downloaded);
+        ss.withName(R.string.downloaded);
+        ss.withIcon(R.drawable.ic_drag_handle_black_24dp);
+        ss.withIconTintingEnabled(true);
+        ss.withSelectable(true);
+        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_PARTIAL);
+        list.add(ss);
+
+        ss = new SecondaryDrawerItem();
+        ss.withIdentifier(R.id.nav_partial);
+        ss.withName(R.string.partial);
+        ss.withIcon(R.drawable.ic_drag_handle_black_24dp);
+        ss.withIconTintingEnabled(true);
+        ss.withSelectable(true);
+        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_DOWNLOADED);
+        list.add(ss);
+
+        ss = new SecondaryDrawerItem();
         ss.withIdentifier(R.id.nav_downloading);
         ss.withName(R.string.status_downloading);
         ss.withIcon(R.drawable.ic_drag_handle_black_24dp);

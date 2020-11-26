@@ -61,6 +61,8 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
 
     public enum Filter {
         FILTER_ALL,
+        FILTER_DOWNLOADED,
+        FILTER_PARTIAL,
         FILTER_DOWNLOADING,
         FILTER_SEEDING,
         FILTER_QUEUED
@@ -620,6 +622,10 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
     public boolean filter(Storage.Torrent t) {
         int s = Libtorrent.torrentStatus(t.t);
         switch (navfilter) {
+            case FILTER_DOWNLOADED:
+                return Libtorrent.metaTorrent(s) && Libtorrent.torrentBytesCompleted(s) == Libtorrent.torrentBytesLength(s);
+            case FILTER_PARTIAL:
+                return !Libtorrent.metaTorrent(s) || Libtorrent.torrentBytesCompleted(s) < Libtorrent.torrentBytesLength(s);
             case FILTER_DOWNLOADING:
                 return s == Libtorrent.StatusDownloading;
             case FILTER_SEEDING:
