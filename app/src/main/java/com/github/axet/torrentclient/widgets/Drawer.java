@@ -234,7 +234,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         ss.withIcon(R.drawable.ic_drag_handle_black_24dp);
         ss.withIconTintingEnabled(true);
         ss.withSelectable(true);
-        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_PARTIAL);
+        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_DOWNLOADED);
         list.add(ss);
 
         ss = new SecondaryDrawerItem();
@@ -243,7 +243,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         ss.withIcon(R.drawable.ic_drag_handle_black_24dp);
         ss.withIconTintingEnabled(true);
         ss.withSelectable(true);
-        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_DOWNLOADED);
+        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_PARTIAL);
         list.add(ss);
 
         ss = new SecondaryDrawerItem();

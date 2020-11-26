@@ -623,9 +623,9 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
         int s = Libtorrent.torrentStatus(t.t);
         switch (navfilter) {
             case FILTER_DOWNLOADED:
-                return Libtorrent.metaTorrent(t.t) && Libtorrent.torrentBytesCompleted(t.t) == Libtorrent.torrentBytesLength(t.t);
+                return Libtorrent.metaTorrent(t.t) && Libtorrent.torrentPendingBytesCompleted(t.t) == Libtorrent.torrentPendingBytesLength(t.t);
             case FILTER_PARTIAL:
-                return !Libtorrent.metaTorrent(t.t) || Libtorrent.torrentBytesCompleted(t.t) < Libtorrent.torrentBytesLength(t.t);
+                return !Libtorrent.metaTorrent(t.t) || Libtorrent.torrentPendingBytesCompleted(t.t) < Libtorrent.torrentPendingBytesLength(t.t);
             case FILTER_DOWNLOADING:
                 return s == Libtorrent.StatusDownloading;
             case FILTER_SEEDING:
