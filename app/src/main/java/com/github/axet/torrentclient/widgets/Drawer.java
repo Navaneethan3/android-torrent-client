@@ -410,6 +410,18 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
             return true;
         }
 
+        if (id == R.id.nav_downloaded) {
+            main.openTorrents(Torrents.Filter.FILTER_DOWNLOADED);
+            closeDrawer();
+            return true;
+        }
+
+        if (id == R.id.nav_partial) {
+            main.openTorrents(Torrents.Filter.FILTER_PARTIAL);
+            closeDrawer();
+            return true;
+        }
+
         if (id == R.id.nav_downloading) {
             main.openTorrents(Torrents.Filter.FILTER_DOWNLOADING);
             closeDrawer();
