@@ -157,6 +157,6 @@
     <string name="pieces_complete_and_empty_chunks">Загруженные и не загруженные части</string>
     <string name="pieces_complete_chunk">Загруженные части</string>
     <string name="pieces_checking_piece">Проверяемые части</string>
-    <string name="downloaded">Downloaded</string>
-    <string name="partial">Partial</string>
+    <string name="status_downloaded">Downloaded</string>
+    <string name="status_partial">Partial</string>
 </resources>

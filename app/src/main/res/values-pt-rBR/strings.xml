@@ -153,6 +153,6 @@
     <string name="pieces_complete_and_empty_chunks">Completada e Partes Vazias</string>
     <string name="pieces_complete_chunk">Partes Completas</string>
     <string name="pieces_checking_piece">Checando Partes</string>
-    <string name="downloaded">Downloaded</string>
-    <string name="partial">Partial</string>
+    <string name="status_downloaded">Downloaded</string>
+    <string name="status_partial">Partial</string>
 </resources>
