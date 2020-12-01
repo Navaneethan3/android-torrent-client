@@ -11,15 +11,15 @@
             android:orderInCategory="1"
             android:title="@string/torrents"/>
         <item
-            android:id="@+id/nav_downloading"
-            android:icon="@drawable/ic_drag_handle_black_24dp"
-            android:orderInCategory="1"
-            android:title="@string/status_downloading"/>
-        <item
             android:id="@+id/nav_seeding"
             android:icon="@drawable/ic_drag_handle_black_24dp"
             android:orderInCategory="1"
             android:title="@string/status_seeding"/>
+        <item
+            android:id="@+id/nav_downloading"
+            android:icon="@drawable/ic_drag_handle_black_24dp"
+            android:orderInCategory="1"
+            android:title="@string/status_downloading"/>
         <item
             android:id="@+id/nav_queued"
             android:icon="@drawable/ic_drag_handle_black_24dp"
