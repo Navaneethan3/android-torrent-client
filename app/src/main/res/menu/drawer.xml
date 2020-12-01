@@ -11,16 +11,6 @@
             android:orderInCategory="1"
             android:title="@string/torrents"/>
         <item
-            android:id="@+id/nav_downloaded"
-            android:icon="@drawable/ic_drag_handle_black_24dp"
-            android:orderInCategory="1"
-            android:title="@string/status_downloaded"/>
-        <item
-            android:id="@+id/nav_partial"
-            android:icon="@drawable/ic_drag_handle_black_24dp"
-            android:orderInCategory="1"
-            android:title="@string/status_partial"/>
-        <item
             android:id="@+id/nav_downloading"
             android:icon="@drawable/ic_drag_handle_black_24dp"
             android:orderInCategory="1"

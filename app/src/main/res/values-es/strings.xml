@@ -151,6 +151,4 @@
     <string name="pieces_complete_and_empty_chunks">Completar y vaciar partes</string>
     <string name="pieces_complete_chunk">Completar partes</string>
     <string name="pieces_checking_piece">Comprobar partes</string>
-    <string name="status_downloaded">Downloaded</string>
-    <string name="status_partial">Partial</string>
 </resources>
