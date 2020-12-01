@@ -626,7 +626,7 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
             case FILTER_DOWNLOADING:
                 return !full;
             case FILTER_QUEUED:
-                return s == Libtorrent.StatusQueued || s == Libtorrent.StatusChecking;
+                return s == Libtorrent.StatusQueued || s == Libtorrent.StatusPaused || s == Libtorrent.StatusChecking;
             default:
                 return true;
         }
