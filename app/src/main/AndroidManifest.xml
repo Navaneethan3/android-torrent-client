@@ -21,6 +21,11 @@
         android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/AppThemeLight">
+
+        <uses-library
+            android:name="org.apache.http.legacy"
+            android:required="false" /> <!-- unrar -->
+
         <service
             android:name=".services.TorrentService"
             android:exported="true"

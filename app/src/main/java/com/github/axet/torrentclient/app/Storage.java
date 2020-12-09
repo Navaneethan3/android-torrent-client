@@ -195,6 +195,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
 
     public static String magnetName(String m) {
         UrlQuerySanitizer q = new UrlQuerySanitizer();
+        q.setAllowUnregisteredParamaters(true);
         q.parseUrl(m);
         String dn = q.getValue("dn");
         if (dn == null || dn.isEmpty())
@@ -203,11 +204,19 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
     }
 
     public static String magnetName(String m, String dn) {
-        try {
-            return m + "&dn=" + URLEncoder.encode(dn, Charset.defaultCharset().displayName());
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
+        UrlQuerySanitizer q = new UrlQuerySanitizer();
+        q.setAllowUnregisteredParamaters(true);
+        q.parseUrl(m);
+        List<UrlQuerySanitizer.ParameterValuePair> list = new ArrayList<>(q.getParameterList());
+        Uri.Builder b = Uri.parse(m).buildUpon();
+        b.query(null);
+        for (UrlQuerySanitizer.ParameterValuePair p : list) {
+            if (p.mParameter.equals("dn"))
+                continue;
+            b.appendQueryParameter(p.mParameter, p.mValue);
         }
+        b.appendQueryParameter("dn", dn);
+        return b.build().toString();
     }
 
     public static List<String> splitMagnets(Context context, String ff) {
