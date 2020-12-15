@@ -73,7 +73,7 @@ public class TorrentPlayer {
     Runnable next;
     int video = -1; // index
     ProximityPlayer proximity;
-    Runnable receiver;
+    BroadcastReceiver receiver;
     Runnable progress = new Runnable() {
         @Override
         public void run() {
@@ -568,29 +568,19 @@ public class TorrentPlayer {
         new ExoLoader(context, true);
 
         receiver = new BroadcastReceiver() {
-            BroadcastReceiver that = this;
-
-            Runnable close = new Runnable() {
-                @Override
-                public void run() {
-                    context.unregisterReceiver(that);
-                }
-            };
+            final BroadcastReceiver that = this;
 
             {
-                IntentFilter ff = new IntentFilter();
-                ff.addAction(PLAYER_PAUSE);
-                context.registerReceiver(that, ff);
+                context.registerReceiver(that, new IntentFilter(PLAYER_PAUSE));
             }
 
             @Override
             public void onReceive(Context context, Intent intent) {
                 String a = intent.getAction();
-                if (a.equals(PLAYER_PAUSE)) {
+                if (a.equals(PLAYER_PAUSE))
                     pause();
-                }
             }
-        }.close;
+        };
 
         update();
     }
@@ -905,7 +895,7 @@ public class TorrentPlayer {
             edit.commit();
         }
         if (receiver != null) {
-            receiver.run();
+            context.unregisterReceiver(receiver);
             receiver = null;
         }
         handler.removeCallbacksAndMessages(null);

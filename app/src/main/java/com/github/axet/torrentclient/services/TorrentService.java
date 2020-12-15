@@ -141,9 +141,7 @@ public class TorrentService extends PersistentService {
         Log.d(TAG, "onCreate");
 
         receiver = new TorrentReceiver();
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(UPDATE_NOTIFY);
-        registerReceiver(receiver, filter);
+        registerReceiver(receiver, new IntentFilter(UPDATE_NOTIFY));
 
         if (!isRunning()) {
             stopSelf();
