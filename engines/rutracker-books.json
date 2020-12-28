@@ -1,15 +1,9 @@
 {
-  "version": 4,
+  "version": 5,
   "name": "rutracker.org - books",
   "home": {
     "get": "https://rutracker.org",
     "default": "tops/Recent"
-  },
-  "proxy": {
-    "name": "proxy.antizapret.ru",
-    "scheme": "http",
-    "host": "proxy.antizapret.prostovpn.org",
-    "port": "3128"
   },
   "news": {
     "get": "https://rutracker.org/forum/viewforum.php?f=1960",
