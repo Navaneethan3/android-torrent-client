@@ -619,11 +619,12 @@ public class Torrents extends RecyclerView.Adapter<Torrents.TorrentHolder> imple
 
     public boolean filter(Storage.Torrent t) {
         int s = Libtorrent.torrentStatus(t.t);
+        boolean full = Libtorrent.metaTorrent(t.t) && Libtorrent.torrentPendingBytesCompleted(t.t) == Libtorrent.torrentPendingBytesLength(t.t);
         switch (navfilter) {
-            case FILTER_DOWNLOADING:
-                return s == Libtorrent.StatusDownloading;
             case FILTER_SEEDING:
-                return s == Libtorrent.StatusSeeding;
+                return full;
+            case FILTER_DOWNLOADING:
+                return !full;
             case FILTER_QUEUED:
                 return s == Libtorrent.StatusQueued || s == Libtorrent.StatusPaused || s == Libtorrent.StatusChecking;
             default:

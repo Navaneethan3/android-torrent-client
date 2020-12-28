@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
+import android.os.PowerManager;
 import android.support.v7.preference.PreferenceManager;
 import android.text.TextUtils;
 import android.util.Log;
@@ -72,8 +73,9 @@ public class TorrentPlayer {
     PlayerFile playingFile;
     Runnable next;
     int video = -1; // index
+    PowerManager.WakeLock wlCpu;
     ProximityPlayer proximity;
-    Runnable receiver;
+    BroadcastReceiver receiver;
     Runnable progress = new Runnable() {
         @Override
         public void run() {
@@ -568,29 +570,19 @@ public class TorrentPlayer {
         new ExoLoader(context, true);
 
         receiver = new BroadcastReceiver() {
-            BroadcastReceiver that = this;
-
-            Runnable close = new Runnable() {
-                @Override
-                public void run() {
-                    context.unregisterReceiver(that);
-                }
-            };
+            final BroadcastReceiver that = this;
 
             {
-                IntentFilter ff = new IntentFilter();
-                ff.addAction(PLAYER_PAUSE);
-                context.registerReceiver(that, ff);
+                context.registerReceiver(that, new IntentFilter(PLAYER_PAUSE));
             }
 
             @Override
             public void onReceive(Context context, Intent intent) {
                 String a = intent.getAction();
-                if (a.equals(PLAYER_PAUSE)) {
+                if (a.equals(PLAYER_PAUSE))
                     pause();
-                }
             }
-        }.close;
+        };
 
         update();
     }
@@ -798,6 +790,11 @@ public class TorrentPlayer {
             }
         };
         proximity.create();
+        if (wlCpu != null && wlCpu.isHeld())
+            wlCpu.release();
+        PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        wlCpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TorrentPlayer.class.getCanonicalName() + "_" + "_cpulock");
+        wlCpu.acquire();
         player.setPlayWhenReady(true);
         progress.run();
         saveDelay();
@@ -856,6 +853,10 @@ public class TorrentPlayer {
             proximity.close();
             proximity = null;
         }
+        if (wlCpu != null && wlCpu.isHeld()) {
+            wlCpu.release();
+            wlCpu = null;
+        }
         if (getPlaying() != -1) {
             if (player == null) {
                 stop(); // clear next
@@ -878,6 +879,10 @@ public class TorrentPlayer {
         if (proximity != null) {
             proximity.close();
             proximity = null;
+        }
+        if (wlCpu != null && wlCpu.isHeld()) {
+            wlCpu.release();
+            wlCpu = null;
         }
         if (player != null)
             player.setPlayWhenReady(false);
@@ -905,7 +910,7 @@ public class TorrentPlayer {
             edit.commit();
         }
         if (receiver != null) {
-            receiver.run();
+            context.unregisterReceiver(receiver);
             receiver = null;
         }
         handler.removeCallbacksAndMessages(null);

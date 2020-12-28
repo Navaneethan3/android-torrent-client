@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 apply plugin: 'com.github.axet.dxplugin'
 
 android {
-    compileSdkVersion 25
+    compileSdkVersion 29
     buildToolsVersion '28.0.3'
     dexOptions {
         jumboMode = true
@@ -10,16 +10,16 @@ android {
     defaultConfig {
         applicationId "com.github.axet.torrentclient"
         minSdkVersion 10
-        targetSdkVersion 26 // 24+ unable to send file:// Intent's
-        versionCode     709
-        versionName     "3.5.1"
+        targetSdkVersion 29
+        versionCode  710
+        versionName  "3.5.2"
     }
     signingConfigs {
         release {
-            storeFile file(prop('RELEASE_STORE_FILE') ?: 'none')
-            storePassword prop('RELEASE_STORE_PASSWORD')
-            keyAlias prop('RELEASE_KEY_ALIAS')
-            keyPassword prop('RELEASE_KEY_PASSWORD')
+            storeFile file(project.findProperty('RELEASE_STORE_FILE') ?: 'none')
+            storePassword project.findProperty('RELEASE_STORE_PASSWORD')
+            keyAlias project.findProperty('RELEASE_KEY_ALIAS')
+            keyPassword project.findProperty('RELEASE_KEY_PASSWORD')
         }
     }
     buildTypes {
@@ -50,13 +50,13 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.12'
-    implementation 'com.github.axet:android-library:1.32.21' // implementation project(':android-library')
+    implementation 'com.github.axet:android-library:1.33.6' // implementation project(':android-library')
     implementation 'com.android.support:design:25.3.1'
     implementation 'org.apache.commons:commons-math3:3.6.1'
     implementation 'net.i2p.android.ext:floatingactionbutton:1.10.1'
     implementation 'com.google.android:flexbox:0.2.7'
     implementation('com.mikepenz:materialdrawer:5.4.0@aar') { transitive = true } // API 10+
     implementation 'com.github.axet:libtorrent:0.14.2' // compile project(":libtorrent")
-    implementation('com.github.axet:wget:1.4.2') { exclude group: 'com.thoughtworks.xstream', module: 'xstream' }
+    implementation('com.github.axet:wget:1.7.0') { exclude group: 'org.json', module: 'json' }
     assets('com.google.android.exoplayer:exoplayer:2.7.3') { exclude group: 'com.android.support' }
 }
