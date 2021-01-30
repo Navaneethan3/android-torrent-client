@@ -570,12 +570,6 @@ public class TorrentPlayer {
         new ExoLoader(context, true);
 
         receiver = new BroadcastReceiver() {
-            final BroadcastReceiver that = this;
-
-            {
-                context.registerReceiver(that, new IntentFilter(PLAYER_PAUSE));
-            }
-
             @Override
             public void onReceive(Context context, Intent intent) {
                 String a = intent.getAction();
@@ -583,6 +577,7 @@ public class TorrentPlayer {
                     pause();
             }
         };
+        context.registerReceiver(receiver, new IntentFilter(PLAYER_PAUSE));
 
         update();
     }
