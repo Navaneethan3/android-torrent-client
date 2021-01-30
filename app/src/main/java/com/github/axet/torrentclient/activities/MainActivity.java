@@ -444,7 +444,7 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
                 drawer.updateManager();
 
                 if (app.player != null) {
-                    app.player.setContext(MainActivity.this);
+                    // app.player.setContext(MainActivity.this);
                     app.player.notifyProgress(playerReceiver);
                 }
 
