@@ -11,8 +11,8 @@ android {
         applicationId "com.github.axet.torrentclient"
         minSdkVersion 10
         targetSdkVersion 29
-        versionCode  710
-        versionName  "3.5.2"
+        versionCode   711
+        versionName   "3.5.3"
     }
     signingConfigs {
         release {
