@@ -73,7 +73,7 @@ public class TorrentPlayer {
     PlayerFile playingFile;
     Runnable next;
     int video = -1; // index
-    PowerManager.WakeLock wlCpu;
+    AlarmManager.WakeLock wlCpu;
     ProximityPlayer proximity;
     BroadcastReceiver receiver;
     Runnable progress = new Runnable() {
@@ -785,11 +785,10 @@ public class TorrentPlayer {
             }
         };
         proximity.create();
-        if (wlCpu != null && wlCpu.isHeld())
-            wlCpu.release();
-        PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-        wlCpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TorrentPlayer.class.getCanonicalName() + "_" + "_cpulock");
-        wlCpu.acquire();
+        if (wlCpu != null && wlCpu.isLocked())
+            wlCpu.close();
+        wlCpu = new AlarmManager.WakeLock(System.currentTimeMillis());
+        wlCpu.lock(context);
         player.setPlayWhenReady(true);
         progress.run();
         saveDelay();
@@ -848,8 +847,8 @@ public class TorrentPlayer {
             proximity.close();
             proximity = null;
         }
-        if (wlCpu != null && wlCpu.isHeld()) {
-            wlCpu.release();
+        if (wlCpu != null && wlCpu.isLocked()) {
+            wlCpu.close();
             wlCpu = null;
         }
         if (getPlaying() != -1) {
@@ -875,8 +874,8 @@ public class TorrentPlayer {
             proximity.close();
             proximity = null;
         }
-        if (wlCpu != null && wlCpu.isHeld()) {
-            wlCpu.release();
+        if (wlCpu != null && wlCpu.isLocked()) {
+            wlCpu.close();
             wlCpu = null;
         }
         if (player != null)
