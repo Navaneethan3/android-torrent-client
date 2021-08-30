@@ -552,7 +552,7 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
 
         if (OptimizationPreferenceCompat.needKillWarning(this, TorrentApplication.PREFERENCE_NEXT))
             OptimizationPreferenceCompat.buildKilledWarning(new ContextThemeWrapper(this, getAppTheme()), true, TorrentApplication.PREFERENCE_OPTIMIZATION).show();
-        else if (shared.getBoolean(TorrentApplication.PREFERENCE_BOOT, false) && OptimizationPreferenceCompat.needBootWarning(this, TorrentApplication.PREFERENCE_BOOT))
+        else if (shared.getBoolean(TorrentApplication.PREFERENCE_START, false) && OptimizationPreferenceCompat.needBootWarning(this, TorrentApplication.PREFERENCE_BOOT))
             OptimizationPreferenceCompat.buildBootWarning(this, TorrentApplication.PREFERENCE_BOOT).show();
 
         app.createThread(new Runnable() {
