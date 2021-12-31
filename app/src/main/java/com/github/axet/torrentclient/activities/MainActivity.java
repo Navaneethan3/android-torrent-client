@@ -218,10 +218,10 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate");
 
-        setContentView(R.layout.app_bar_main);
+        setContentView(R.layout.activity_main); // app_bar_main
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        drawer = new Drawer(this, toolbar);
+        drawer = new Drawer(this, toolbar, getSupportActionBar());
 
         fab = (FloatingActionsMenu) findViewById(R.id.fab);
 

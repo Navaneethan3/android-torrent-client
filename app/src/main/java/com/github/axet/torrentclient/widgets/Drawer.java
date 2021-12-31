@@ -5,15 +5,25 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
-import android.support.v7.widget.RecyclerView;
+import android.support.annotation.NonNull;
+import android.support.design.widget.NavigationView;
+import android.support.v4.graphics.drawable.DrawableCompat;
+import android.support.v4.view.MenuItemCompat;
+import android.support.v4.widget.DrawerLayout;
+import android.support.v7.app.ActionBar;
+import android.support.v7.app.ActionBarDrawerToggle;
 import android.support.v7.widget.Toolbar;
-import android.support.v7.widget.helper.ItemTouchHelper;
+import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.github.axet.androidlibrary.app.AlarmManager;
@@ -25,20 +35,14 @@ import com.github.axet.androidlibrary.widgets.UnreadCountDrawable;
 import com.github.axet.torrentclient.R;
 import com.github.axet.torrentclient.activities.MainActivity;
 import com.github.axet.torrentclient.navigators.Torrents;
-import com.mikepenz.fastadapter.adapters.ItemAdapter;
-import com.mikepenz.materialdrawer.DrawerBuilder;
-import com.mikepenz.materialdrawer.model.PrimaryDrawerItem;
-import com.mikepenz.materialdrawer.model.SecondaryDrawerItem;
-import com.mikepenz.materialdrawer.model.interfaces.IDrawerItem;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 
 import libtorrent.Libtorrent;
 
-public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemClickListener, UnreadCountDrawable.UnreadCount {
+public class Drawer implements UnreadCountDrawable.UnreadCount {
     public static final String TAG = Drawer.class.getSimpleName();
 
     static final long INFO_MANUAL_REFRESH = 5 * AlarmManager.SEC1; // prevent refresh if button hit often then 5 seconds
@@ -49,24 +53,15 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     Handler handler = new Handler();
     OpenChoicer choicer;
 
+    NavigationView navigationView;
     View navigationHeader;
-    com.mikepenz.materialdrawer.Drawer drawer;
+    DrawerLayout drawer;
     UnreadCountDrawable unread;
-
-    Thread update;
-    Thread updateOne;
-    int updateOneIndex;
 
     Thread infoThread;
     List<String> infoOld;
     Boolean infoPort;
     long infoTime; // last time checked
-
-    HashMap<ProxyDrawerItem, ProxyDrawerItem.ViewHolder> viewList = new HashMap<>();
-
-    ItemTouchHelper touchHelper;
-
-    long counter = 1;
 
     public static boolean signatureCheck(Context context, int[] dd) {
         for (int d : dd) {
@@ -90,71 +85,41 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         return false;
     }
 
-    public Drawer(final MainActivity main, final Toolbar toolbar) {
+    public Drawer(final MainActivity main, final Toolbar toolbar, final ActionBar bar) {
         this.context = main;
         this.main = main;
 
-        LayoutInflater inflater = LayoutInflater.from(context);
+        navigationView = (NavigationView) main.findViewById(R.id.nav_view); // inflater.inflate(R.layout.nav_header_main, null, false);
+        navigationHeader = navigationView.getHeaderView(0);
 
-        navigationHeader = inflater.inflate(R.layout.nav_header_main, null, false);
+        drawer = (DrawerLayout) main.findViewById(R.id.drawer_layout);
 
-        drawer = new DrawerBuilder()
-                .withActivity(main)
-                .withToolbar(toolbar)
-                .withHeader(navigationHeader)
-                .withActionBarDrawerToggle(true)
-                .withActionBarDrawerToggleAnimated(true)
-                .withOnDrawerListener(new com.mikepenz.materialdrawer.Drawer.OnDrawerListener() {
-                    @Override
-                    public void onDrawerSlide(View drawerView, float slideOffset) {
-                        View view = main.getCurrentFocus();
-                        if (view != null) {
-                            InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-                            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-                        }
-                    }
-
-                    @Override
-                    public void onDrawerOpened(View drawerView) {
-                    }
-
-                    @Override
-                    public void onDrawerClosed(View drawerView) {
-                    }
-                })
-                .withOnDrawerItemClickListener(this)
-                .build();
-
-        touchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+        navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
-            public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) {
-                if (!(viewHolder instanceof SearchDrawerItem.ViewHolder))
-                    return false;
-                if (!(target instanceof SearchDrawerItem.ViewHolder))
-                    return false;
-
-                ItemAdapter<IDrawerItem> ad = drawer.getItemAdapter();
-                int i = ad.getFastAdapter().getHolderAdapterPosition(viewHolder);
-                int k = ad.getFastAdapter().getHolderAdapterPosition(target);
-                ad.move(i, k);
-
-                return true;
-            }
-
-            @Override
-            public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
-            }
-
-            @Override
-            public int getMovementFlags(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder) {
-                if (!(viewHolder instanceof SearchDrawerItem.ViewHolder))
-                    return makeMovementFlags(0, 0);
-                return super.getMovementFlags(recyclerView, viewHolder);
+            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+                return onItemClick(item);
             }
         });
-        touchHelper.attachToRecyclerView(drawer.getRecyclerView());
 
         Drawable navigationIcon = toolbar.getNavigationIcon();
+        if (navigationIcon == null) {
+            ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(main, drawer, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close) {
+                public void onDrawerClosed(View view) {
+                    main.supportInvalidateOptionsMenu();
+                    updateManager();
+                }
+
+                public void onDrawerOpened(View drawerView) {
+                    main.supportInvalidateOptionsMenu();
+                    updateManager();
+                }
+            };
+            bar.setDisplayHomeAsUpEnabled(true);
+            toggle.setDrawerIndicatorEnabled(true);
+            drawer.addDrawerListener(toggle);
+            toggle.syncState();
+            navigationIcon = toolbar.getNavigationIcon();
+        }
         unread = new UnreadCountDrawable(context, navigationIcon, Drawer.this);
         unread.setPadding(ThemeUtils.dp2px(main, 15));
         toolbar.setNavigationIcon(unread);
@@ -166,20 +131,16 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     public void close() {
     }
 
-    public void setCheckedItem(long id) {
-        drawer.setSelection(id, false);
-    }
-
     public boolean isDrawerOpen() {
-        return drawer.isDrawerOpen();
+        return drawer.isDrawerOpen(Gravity.LEFT);
     }
 
     public void openDrawer() {
-        drawer.openDrawer();
+        drawer.openDrawer(Gravity.LEFT);
     }
 
     public void closeDrawer() {
-        drawer.closeDrawer();
+        drawer.closeDrawer(Gravity.LEFT);
     }
 
     public void updateUnread() {
@@ -187,80 +148,34 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
     }
 
     public void updateManager() {
-        List<IDrawerItem> list = new ArrayList<>();
+        Menu menu = navigationView.getMenu();
+        menu.clear();
+
+        MenuItem item;
 
         final Torrents torrents = main.getTorrents();
         if (torrents == null) {
-            ProgressDrawerItem progress = new ProgressDrawerItem();
-            progress.withIdentifier(R.id.progress);
-            progress.withSelectable(true);
-            progress.withSetSelected(false);
-            list.add(progress);
-            update(list);
+            item = menu.add("");
+            ProgressBar progressBar = new ProgressBar(context);
+            MenuItemCompat.setActionView(item, progressBar);
             return;
         }
 
-        PrimaryDrawerItem tt = new PrimaryDrawerItem();
-        tt.withIdentifier(R.id.nav_torrents);
-        tt.withName(R.string.torrents);
-        tt.withIcon(new UnreadCountDrawable(context, R.drawable.ic_storage_black_24dp, torrents));
-        tt.withIconTintingEnabled(true);
-        tt.withSelectable(true);
-        tt.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_ALL);
-        list.add(tt);
+        item = menu.add(Menu.NONE, R.id.nav_torrents, Menu.NONE, R.string.torrents);
+        item.setIcon(new UnreadCountDrawable(context, R.drawable.ic_storage_black_24dp, torrents));
+        item.setChecked(torrents.navfilter == Torrents.Filter.FILTER_ALL);
 
-        SecondaryDrawerItem ss = new SecondaryDrawerItem();
-        ss.withIdentifier(R.id.nav_downloading);
-        ss.withName(R.string.status_downloading);
-        ss.withIcon(R.drawable.ic_drag_handle_black_24dp);
-        ss.withIconTintingEnabled(true);
-        ss.withSelectable(true);
-        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_DOWNLOADING);
-        list.add(ss);
+        item = menu.add(Menu.NONE, R.id.nav_downloading, Menu.NONE, R.string.status_downloading);
+        item.setIcon(R.drawable.ic_drag_handle_black_24dp);
+        item.setChecked(torrents.navfilter == Torrents.Filter.FILTER_DOWNLOADING);
 
-        ss = new SecondaryDrawerItem();
-        ss.withIdentifier(R.id.nav_seeding);
-        ss.withName(R.string.status_seeding);
-        ss.withIcon(R.drawable.ic_drag_handle_black_24dp);
-        ss.withIconTintingEnabled(true);
-        ss.withSelectable(true);
-        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_SEEDING);
-        list.add(ss);
+        item = menu.add(Menu.NONE, R.id.nav_seeding, Menu.NONE, R.string.status_seeding);
+        item.setIcon(R.drawable.ic_drag_handle_black_24dp);
+        item.setChecked(torrents.navfilter == Torrents.Filter.FILTER_SEEDING);
 
-        ss = new SecondaryDrawerItem();
-        ss.withIdentifier(R.id.nav_queued);
-        ss.withName(R.string.status_queue);
-        ss.withIcon(R.drawable.ic_drag_handle_black_24dp);
-        ss.withIconTintingEnabled(true);
-        ss.withSelectable(true);
-        ss.withSetSelected(torrents.navfilter == Torrents.Filter.FILTER_QUEUED);
-        list.add(ss);
-
-        update(list);
-    }
-
-    void update(List<IDrawerItem> list) {
-        ItemAdapter<IDrawerItem> ad = drawer.getItemAdapter();
-        for (int i = ad.getAdapterItemCount() - 1; i >= 0; i--) {
-            boolean delete = true;
-            for (int k = 0; k < list.size(); k++) {
-                if (list.get(k).getIdentifier() == ad.getAdapterItem(i).getIdentifier()) {
-                    delete = false;
-                    ad.set(ad.getGlobalPosition(i), list.get(k));
-                }
-            }
-            if (delete)
-                ad.remove(ad.getGlobalPosition(i));
-        }
-        for (int k = 0; k < list.size(); k++) {
-            boolean add = true;
-            for (int i = 0; i < ad.getAdapterItemCount(); i++) {
-                if (list.get(k).getIdentifier() == ad.getAdapterItem(i).getIdentifier())
-                    add = false;
-            }
-            if (add)
-                ad.add(ad.getGlobalPosition(k), list.get(k));
-        }
+        item = menu.add(Menu.NONE, R.id.nav_queued, Menu.NONE, R.string.status_queue);
+        item.setIcon(R.drawable.ic_drag_handle_black_24dp);
+        item.setChecked(torrents.navfilter == Torrents.Filter.FILTER_QUEUED);
     }
 
     public void updateHeader() {
@@ -307,7 +222,7 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         }
 
         if (infoOld == null || !Arrays.equals(info.toArray(), infoOld.toArray())) {
-            if (drawer.isDrawerOpen()) { // only probe port when drawer is open
+            if (isDrawerOpen()) { // only probe port when drawer is open
                 if (infoThread != null)
                     return;
                 infoOld = info;
@@ -356,11 +271,8 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
         }
     }
 
-    @Override
-    public boolean onItemClick(View view, int position, IDrawerItem drawerItem) {
-        long id = drawerItem.getIdentifier();
-
-        // here only two types of adapters, so setup empty view manually here.
+    public boolean onItemClick(MenuItem item) {
+        long id = item.getItemId();
 
         if (id == R.id.nav_torrents) {
             main.openTorrents(Torrents.Filter.FILTER_ALL);
@@ -382,12 +294,6 @@ public class Drawer implements com.mikepenz.materialdrawer.Drawer.OnDrawerItemCl
 
         if (id == R.id.nav_queued) {
             main.openTorrents(Torrents.Filter.FILTER_QUEUED);
-            closeDrawer();
-            return true;
-        }
-
-        if (drawerItem.getTag() != null) {
-            updateManager(); // update proxy list
             closeDrawer();
             return true;
         }
