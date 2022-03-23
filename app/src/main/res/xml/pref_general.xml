@@ -45,7 +45,7 @@
         android:title="@string/pref_screenlock_title" />
 
     <ListPreference
-        android:defaultValue="@string/Theme_Light"
+        android:defaultValue="@string/Theme_System"
         android:entries="@array/themes"
         android:entryValues="@array/themes_values"
         android:key="theme"

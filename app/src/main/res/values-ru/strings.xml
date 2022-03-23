@@ -2,6 +2,7 @@
     <string name="app_name">Торрент Клиент</string>
 
     <string-array name="themes">
+        <item>@string/system_default</item>
         <item>Тема Светлая</item>
         <item>Тема Темная</item>
     </string-array>

@@ -2,6 +2,7 @@
     <string name="app_name">Torrent Client</string>
 
     <string-array name="themes">
+        <item>@string/system_default</item>
         <item>Tema Claro</item>
         <item>Tema Escuro</item>
     </string-array>
