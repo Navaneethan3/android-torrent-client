@@ -1,12 +1,6 @@
 <resources>
     <string name="app_name">Торрент-клієнт</string>
 
-    <string-array name="themes">
-        <item>@string/system_default</item>
-        <item>Світла тема</item>
-        <item>Темна тема</item>
-    </string-array>
-
     <string name="navigation_drawer_open">Відкрити навігаційну панель</string>
     <string name="navigation_drawer_close">Закрити навігаційну панель</string>
     <string name="free">%1$s вільно · ↓ %2$s · ↑ %3$s</string>

@@ -1,12 +1,6 @@
 <resources>
     <string name="app_name">Cliente Torrent</string>
 
-    <string-array name="themes">
-        <item>@string/system_default</item>
-        <item>Tema claro</item>
-        <item>Tema oscuro</item>
-    </string-array>
-
     <string name="navigation_drawer_open">Abrir caja de navegación</string>
     <string name="navigation_drawer_close">Cerrar caja de navegación</string>
     <string name="free">%1$s libres · ↓ %2$s · ↑ %3$s</string>
