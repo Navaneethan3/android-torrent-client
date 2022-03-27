@@ -773,7 +773,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             if (Libtorrent.metaTorrent(t.t)) {
                 if (t.completed()) {
                     if (!t.done && !t.created)
-                        TorrentService.notifyDone(context, t, torrents.indexOf(t));
+                        TorrentService.notifyDone(context, t);
                     t.done = true;
                 } else {
                     t.done = false;

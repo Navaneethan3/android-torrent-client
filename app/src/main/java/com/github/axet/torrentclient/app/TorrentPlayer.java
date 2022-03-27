@@ -28,7 +28,7 @@ import com.github.axet.androidlibrary.widgets.OpenFileDialog;
 import com.github.axet.torrentclient.activities.PlayerActivity;
 import com.github.axet.torrentclient.services.TorrentContentProvider;
 
-import net.lingala.zip4j.core.ZipFile;
+import net.lingala.zip4j.ZipFile;
 
 import org.apache.commons.io.IOUtils;
 
@@ -232,7 +232,7 @@ public class TorrentPlayer {
                     zip = new ZipFile(new ZipSAF(context, torrent.path, u));
                 } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                     File local = Storage.getFile(u);
-                    zip = new ZipFile(new net.lingala.zip4j.core.NativeStorage(local));
+                    zip = new ZipFile(new net.lingala.zip4j.NativeStorage(local));
                 } else {
                     throw new Storage.UnknownUri();
                 }

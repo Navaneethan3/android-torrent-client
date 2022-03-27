@@ -85,7 +85,7 @@ public class TorrentService extends PersistentService {
     }
 
     @SuppressLint("RestrictedApi")
-    public static void notifyDone(Context context, Storage.Torrent t, int i) {
+    public static void notifyDone(Context context, Storage.Torrent t) {
         RemoteNotificationCompat.Builder builder = new RemoteNotificationCompat.Builder(context, R.layout.notifictaion);
 
         PendingIntent main = PendingIntent.getService(context, 0,
@@ -109,7 +109,7 @@ public class TorrentService extends PersistentService {
                 .setSound(alarmSound);
 
         NotificationManagerCompat nm = NotificationManagerCompat.from(context);
-        nm.notify(NOTIFICATION_DOWNLOAD_ICON + i, builder.build());
+        nm.notify(String.valueOf(System.currentTimeMillis()), NOTIFICATION_DOWNLOAD_ICON, builder.build());
     }
 
     public class TorrentReceiver extends BroadcastReceiver {

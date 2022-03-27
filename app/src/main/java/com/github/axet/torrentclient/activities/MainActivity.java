@@ -218,10 +218,10 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate");
 
-        setContentView(R.layout.app_bar_main);
+        setContentView(R.layout.activity_main); // app_bar_main
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        drawer = new Drawer(this, toolbar);
+        drawer = new Drawer(this, toolbar, getSupportActionBar());
 
         fab = (FloatingActionsMenu) findViewById(R.id.fab);
 
@@ -549,10 +549,9 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
             }
         };
 
-
         if (OptimizationPreferenceCompat.needKillWarning(this, TorrentApplication.PREFERENCE_NEXT))
             OptimizationPreferenceCompat.buildKilledWarning(new ContextThemeWrapper(this, getAppTheme()), true, TorrentApplication.PREFERENCE_OPTIMIZATION).show();
-        else if (OptimizationPreferenceCompat.needBootWarning(this, TorrentApplication.PREFERENCE_BOOT))
+        else if (shared.getBoolean(TorrentApplication.PREFERENCE_START, false) && OptimizationPreferenceCompat.needBootWarning(this, TorrentApplication.PREFERENCE_BOOT))
             OptimizationPreferenceCompat.buildBootWarning(this, TorrentApplication.PREFERENCE_BOOT).show();
 
         app.createThread(new Runnable() {
