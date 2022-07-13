@@ -190,9 +190,8 @@ public class TorrentPlayer {
         @Override
         public void clear() {
             try {
-                for (Archive a : aa) {
+                for (Archive a : aa)
                     a.close();
-                }
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
