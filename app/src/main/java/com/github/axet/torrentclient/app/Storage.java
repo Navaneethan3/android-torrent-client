@@ -444,7 +444,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
         public boolean readonly() {
             String s = path.getScheme();
             if (Build.VERSION.SDK_INT >= 21 && s.equals(ContentResolver.SCHEME_CONTENT)) {
-                return Storage.isEjected(context, path, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                return Storage.isEjected(context, path, Storage.SAF_RW);
             } else if (s.equals(ContentResolver.SCHEME_FILE)) {
                 if (Libtorrent.metaTorrent(t) && completed())
                     return false;  // ignore, readonly we fully downloaded
@@ -895,8 +895,7 @@ public class Storage extends com.github.axet.androidlibrary.app.Storage implemen
             Uri uri = Uri.parse(path);
             Uri doc = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri));
             try {
-                final int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-                resolver.takePersistableUriPermission(uri, takeFlags);
+                Storage.takePersistableUriPermission(context, uri, Storage.SAF_RW);
                 Cursor c = resolver.query(doc, null, null, null, null);
                 if (c != null) {
                     c.close();
