@@ -3,6 +3,7 @@ apply plugin: 'com.github.axet.dxplugin'
 
 android {
     compileSdkVersion 29
+    ndkVersion "16.1.4479499" // stripReleaseDebugSymbols
     dexOptions {
         jumboMode = true
     }
@@ -10,8 +11,8 @@ android {
         applicationId "com.github.axet.torrentclient"
         minSdkVersion 9
         targetSdkVersion 29
-        versionCode 712
-        versionName "3.5.4"
+        versionCode 713
+        versionName "3.5.5"
     }
     signingConfigs {
         release {
@@ -49,12 +50,12 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.12'
-    implementation 'com.github.axet:android-library:1.35.14' // implementation project(':android-library')
+    implementation 'com.github.axet:android-library:1.35.21' // implementation project(':android-library')
     implementation 'com.android.support:design:25.3.1'
     implementation 'org.apache.commons:commons-math3:3.6.1'
     implementation 'net.i2p.android.ext:floatingactionbutton:1.10.1'
     implementation 'com.google.android:flexbox:0.2.7'
-    implementation 'com.github.axet:libtorrent:0.14.2' // compile project(":libtorrent")
+    implementation 'com.github.axet:libtorrent:0.14.5' // compile project(":libtorrent")
     implementation('com.github.axet:wget:1.7.0') { exclude group: 'org.json', module: 'json' }
     assets('com.google.android.exoplayer:exoplayer:2.7.3') { exclude group: 'com.android.support' }
 }
