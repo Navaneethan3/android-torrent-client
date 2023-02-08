@@ -6,7 +6,7 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:3.5.4'
-        classpath 'com.github.axet:gradle-android-dx:0.3.1'
+        classpath('com.github.axet:gradle-android-dx:0.3.2')
     }
 }
 
