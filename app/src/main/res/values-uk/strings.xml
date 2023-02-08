@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Торрент-клієнт</string>
+    <string name="app_name">Торренти</string>
 
     <string name="navigation_drawer_open">Відкрити навігаційну панель</string>
     <string name="navigation_drawer_close">Закрити навігаційну панель</string>

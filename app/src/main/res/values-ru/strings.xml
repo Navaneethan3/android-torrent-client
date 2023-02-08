@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Торрент Клиент</string>
+    <string name="app_name">Торренты</string>
 
     <string name="navigation_drawer_open">Открыть навигационную панель</string>
     <string name="navigation_drawer_close">Закрыть навигационную панель</string>

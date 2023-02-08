@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Torrent Client</string>
+    <string name="app_name">Torrents</string>
 
     <string name="navigation_drawer_open">Abrir gaveta de navegação</string>
     <string name="navigation_drawer_close">Fechar gaveta de navegação</string>
