@@ -30,7 +30,7 @@ public class SettingsActivity extends AppCompatSettingsThemeActivity {
 
     @Override
     public int getAppTheme() {
-        return TorrentApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark);
+        return TorrentApplication.getTheme(this, R.style.AppThemeLight, R.style.AppThemeDark, R.style.AppThemeDarkBlack);
     }
 
     @Override

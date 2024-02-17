@@ -195,7 +195,7 @@ public class MainActivity extends AppCompatThemeActivity implements DialogInterf
 
     @Override
     public int getAppTheme() {
-        return TorrentApplication.getTheme(this, R.style.AppThemeLight_NoActionBar, R.style.AppThemeDark_NoActionBar);
+        return TorrentApplication.getTheme(this, R.style.AppThemeLight_NoActionBar, R.style.AppThemeDark_NoActionBar, R.style.AppThemeDarkBlack_NoActionBar);
     }
 
     public RecyclerView.Adapter getAdapter() {

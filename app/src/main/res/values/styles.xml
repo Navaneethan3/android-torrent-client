@@ -3,18 +3,14 @@
     <style name="AppThemeLight" parent="AppThemeLightLib">
         <item name="titleColor">@color/colorPrimary</item>
         <item name="menu_labels_style">@style/menu_labels_style_light</item>
-        <item name="dialogTheme">@style/AppThemeDialogLight</item>
-        <item name="alertDialogTheme">@style/AppThemeDialogLight</item>
+        <item name="dialogTheme">@style/AppThemeDialogLightLib</item>
+        <item name="alertDialogTheme">@style/AppThemeDialogLightLib</item>
         <item name="side_nav_bar">@drawable/side_nav_bar_light</item>
         <item name="unreadColor">@color/unreadLight</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
         <item name="round_corners">@drawable/round_conrners_light</item>
         <item name="player_selection">#FFFFFF00</item>
         <item name="roundlabel">@drawable/roundlabel_light</item>
-    </style>
-
-    <style name="AppThemeDialogLight" parent="@style/Theme.AppCompat.Light.Dialog.Alert">
-        <item name="colorAccent">@color/colorAccentLight</item>
     </style>
 
     <style name="AppThemeLight.NoActionBar">
@@ -36,8 +32,8 @@
     <style name="AppThemeDark" parent="AppThemeDarkLib">
         <item name="titleColor">@android:color/primary_text_dark</item>
         <item name="menu_labels_style">@style/menu_labels_style_dark</item>
-        <item name="dialogTheme">@style/AppThemeDialogDark</item>
-        <item name="alertDialogTheme">@style/AppThemeDialogDark</item>
+        <item name="dialogTheme">@style/AppThemeDialogDarkLib</item>
+        <item name="alertDialogTheme">@style/AppThemeDialogDarkLib</item>
         <item name="side_nav_bar">@drawable/side_nav_bar_dark</item>
         <item name="unreadColor">@color/unreadDark</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
@@ -46,16 +42,32 @@
         <item name="roundlabel">@drawable/roundlabel_dark</item>
     </style>
 
-    <style name="AppThemeDialogDark" parent="@style/Theme.AppCompat.Dialog.Alert">
-        <item name="colorAccent">@color/colorAccentDark</item>
-    </style>
-
     <style name="AppThemeDark.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
 
     <style name="AppThemeDark.PopupOverlay" parent="ThemeOverlay.AppCompat.Dark" />
+
+    <style name="AppThemeDarkBlack" parent="AppThemeDarkBlackLib">
+        <item name="titleColor">@android:color/primary_text_dark</item>
+        <item name="menu_labels_style">@style/menu_labels_style_dark</item>
+        <item name="dialogTheme">@style/AppThemeDialogDarkBlackLib</item>
+        <item name="alertDialogTheme">@style/AppThemeDialogDarkBlackLib</item>
+        <item name="side_nav_bar">@drawable/side_nav_bar_dark</item>
+        <item name="unreadColor">@color/unreadDark</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <item name="round_corners">@drawable/round_conrners_dark</item>
+        <item name="player_selection">#979700</item>
+        <item name="roundlabel">@drawable/roundlabel_dark</item>
+    </style>
+
+    <style name="AppThemeDarkBlack.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="AppThemeDarkBlack.PopupOverlay" parent="ThemeOverlay.AppCompat.Dark" />
 
     <style name="menu_labels_style_dark">
         <item name="android:padding">5dp</item>
