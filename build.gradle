@@ -1,8 +1,12 @@
 buildscript {
     repositories {
         mavenLocal()
+        mavenCentral()
         jcenter()
         google()
+        maven {
+          url = uri("https://maven.scijava.org/content/repositories/public") // flexbox:0.2.7
+        }
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.4.1'
@@ -13,8 +17,12 @@ buildscript {
 allprojects {
     repositories {
         mavenLocal()
+        mavenCentral()
         jcenter()
         google()
+        maven {
+          url = uri("https://maven.scijava.org/content/repositories/public") // flexbox:0.2.7
+        }
     }
 }
 
